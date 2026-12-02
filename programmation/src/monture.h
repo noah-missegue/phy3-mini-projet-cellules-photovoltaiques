@@ -1,0 +1,28 @@
+#pragma once
+// Pilotage des deux servomoteurs, avec déplacement progressif (vitesse limitée).
+#include <ESP32Servo.h>
+#include "geometrie_tracker.h"
+
+class Monture {
+public:
+    void demarrer();
+
+    // Fixe la nouvelle consigne (le mouvement se fait ensuite dans mettreAJour)
+    void viser(const AnglesServos& consigne);
+    void allerPositionNuit();
+
+    // À appeler le plus souvent possible dans loop() : rapproche les servos de la consigne
+    void mettreAJour();
+
+    const AnglesServos& consigne() const { return consigne_; }
+    const AnglesServos& positionActuelle() const { return actuel_; }
+
+private:
+    Servo servoAzimut_;
+    Servo servoInclinaison_;
+    AnglesServos consigne_{};
+    AnglesServos actuel_{};
+    uint32_t dernierInstantMs_ = 0;
+
+    void ecrireServos();
+};
