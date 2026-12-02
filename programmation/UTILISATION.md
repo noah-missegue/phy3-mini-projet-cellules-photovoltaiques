@@ -8,11 +8,15 @@ Tous les réglages se trouvent dans `include/config.h`. Il n'y a rien d'autre à
 |---|---|
 | Servo de rotation (azimut) | 18 |
 | Servo des panneaux (inclinaison) | 19 |
-| Panneaux 1 à 4 (tension, via pont diviseur) | 34, 35, 32, 33 |
+| Panneaux 1 à 4 (+ du panneau, via une résistance de protection de 10 kΩ) | 34, 35, 32, 33 |
 
-- Alimenter les servos en 5 V **à part**, pas depuis l'ESP32, et relier les masses (GND) entre elles.
-- Chaque panneau débite dans une résistance de charge R.
-- La tension qui arrive sur une broche de l'ESP32 doit rester **inférieure à 3,1 V**. Dimensionner le pont diviseur en conséquence.
+- Une seule alimentation 5 V (powerbank, ≥ 2 A) alimente les servos **et** l'ESP32, par sa broche **5V (VIN)**, jamais par la broche 3V3. Le port USB ne sert plus qu'à brancher le PC.
+- Tirer des fils séparés depuis l'alimentation vers l'ESP32 et vers les servos, et mettre un condensateur de 1000 µF sur le 5 V près des servos : sinon, le pic de courant des servos peut faire redémarrer l'ESP32.
+- Relier toutes les masses (GND) entre elles.
+- Le schéma complet est dans `mecanique/schema_cablage.html` (ou `.svg`).
+- Chaque panneau débite dans une résistance de charge R, branchée directement entre son + et son −.
+- Le − de chaque panneau va au GND de l'ESP32. Le + va à sa broche à travers une résistance de 10 kΩ, qui protège l'ESP32 si R se débranche.
+- Sous charge et en plein soleil, la tension aux bornes de R doit rester **inférieure à 3,1 V**, sinon la mesure plafonne et la puissance est fausse. Le vérifier au multimètre. Si elle dépasse, diminuer R (par exemple 4,7 Ω).
 
 ## 2. Logiciel
 
@@ -28,7 +32,7 @@ Tous les réglages se trouvent dans `include/config.h`. Il n'y a rien d'autre à
 | `LATITUDE_DEG`, `LONGITUDE_DEG` | Position du tracker (+ pour Nord / Est) |
 | `DATE_HEURE_DEPART` | Heure locale au moment où l'on allume l'ESP32 |
 | `DECALAGE_UTC_H` | Décalage avec l'heure UTC : 1 en hiver, 2 en été |
-| `RAPPORT_DIVISEUR` | (R1+R2)/R2 du pont diviseur |
+| `RAPPORT_DIVISEUR` | 1.0 sans pont diviseur (montage actuel). Avec un pont : (R1+R2)/R2 |
 | `RESISTANCE_CHARGE_OHM` | Valeur de la résistance de charge R |
 
 ⚠ L'ESP32 ne garde pas l'heure en mémoire. Après un reset ou une coupure de courant, il repart de `DATE_HEURE_DEPART`. Il faut alors corriger cette heure et téléverser de nouveau. Les mesures déjà enregistrées sont conservées.
@@ -60,11 +64,11 @@ En simulation, **l'énergie affichée n'a pas de sens.**
 
 ## 6. Mesure réelle (sans PC)
 
-1. **Le matin** : mettre `SIMULATION = false` et régler `DATE_HEURE_DEPART` sur l'heure du branchement. Téléverser, débrancher le PC, puis alimenter l'ESP32 avec une batterie ou une powerbank.
+1. **Le matin** : mettre `SIMULATION = false` et régler `DATE_HEURE_DEPART` sur l'heure du branchement. Téléverser, brancher l'alimentation 5 V sur la broche VIN, puis débrancher le PC.
 2. **Pendant la journée** : le tracker suit le soleil et enregistre une ligne CSV par minute dans sa mémoire flash :
    `heure, azimut et élévation du soleil, angles des servos, U et P de chaque panneau, P totale, E totale (Wh)`.
    Le fichier n'est pas perdu si le courant est coupé. La mémoire peut contenir plusieurs jours de mesures.
-3. **Le soir** : brancher l'ESP32 au PC **sans couper la batterie**, ouvrir le Serial Monitor et taper :
+3. **Le soir** : brancher l'ESP32 au PC **sans couper l'alimentation** (la plupart des cartes DevKit ont une diode qui le permet ; sinon, débrancher d'abord le +5 V de VIN, les mesures restent en mémoire), ouvrir le Serial Monitor et taper :
 
    | Commande | Effet |
    |---|---|

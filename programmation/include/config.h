@@ -65,13 +65,14 @@ constexpr double NUIT_INCLINAISON_SERVO_DEG = 90.0;  // panneaux à plat
 // -----------------------------------------------------------------------------
 // 4. Mesure de l'énergie des 4 panneaux
 //    Chaque panneau débite dans une résistance de charge R. La tension aux bornes
-//    est ramenée sous 3.1 V par un pont diviseur puis lue par l'ADC.
+//    est lue directement par l'ADC (à travers une résistance de protection de
+//    10 kOhm) : sous charge, elle doit rester sous 3.1 V, sinon la mesure plafonne.
 //    P = U^2 / R, et E = intégrale de P dt.
 //    Utiliser uniquement les broches ADC1 (32..39) : l'ADC2 est inutilisable avec le WiFi.
 // -----------------------------------------------------------------------------
 constexpr int    NB_PANNEAUX = 4;
 constexpr int    PINS_PANNEAUX[NB_PANNEAUX] = {34, 35, 32, 33};
-constexpr double RAPPORT_DIVISEUR      = 2.0;   // (R1 + R2) / R2 du pont diviseur
+constexpr double RAPPORT_DIVISEUR      = 1.0;   // 1.0 = sans pont diviseur ; sinon (R1 + R2) / R2
 constexpr double RESISTANCE_CHARGE_OHM = 10.0;  // résistance de charge de chaque panneau
 constexpr int    ECHANTILLONS_ADC      = 16;    // moyenne pour réduire le bruit
 
