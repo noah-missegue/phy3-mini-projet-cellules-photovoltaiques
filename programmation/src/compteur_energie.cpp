@@ -27,7 +27,7 @@ void CompteurEnergie::mesurer() {
     for (int i = 0; i < NB_PANNEAUX; ++i) {
         const double puissancePrecedente = puissance_[i];
         tension_[i]   = lireTension(PINS_PANNEAUX[i]);
-        puissance_[i] = tension_[i] * tension_[i] / RESISTANCE_CHARGE_OHM;  // P = U²/R
+        puissance_[i] = tension_[i] * tension_[i] / RESISTANCES_CHARGE_OHM[i];  // P = U²/R
 
         if (!premiereMesure_) {
             energie_J_[i] += 0.5 * (puissancePrecedente + puissance_[i]) * dt_s;

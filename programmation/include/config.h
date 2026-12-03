@@ -27,7 +27,7 @@ constexpr double SIMULATION_FACTEUR = 600.0;    // simulation : 1 s réelle = 10
 // 3. Servomoteurs (servos standard 0..180°)
 // -----------------------------------------------------------------------------
 constexpr int PIN_SERVO_AZIMUT      = 18;  // rotation du tracker sur lui-même
-constexpr int PIN_SERVO_INCLINAISON = 19;  // rotation des panneaux
+constexpr int PIN_SERVO_INCLINAISON = 17;  // rotation des panneaux (pas 19/20 : port USB du S3)
 
 constexpr int SERVO_IMPULSION_MIN_US = 500;   // impulsion pour 0°
 constexpr int SERVO_IMPULSION_MAX_US = 2400;  // impulsion pour 180°
@@ -55,25 +55,30 @@ constexpr double CORRECTION_INCLINAISON_DEG = 0.0;
 // Vitesse maximale de déplacement des servos (évite les à-coups)
 constexpr double VITESSE_SERVO_DEG_S = 20.0;
 
-// En dessous de cette élévation du soleil, le tracker se met en position nuit
+// En dessous de cette élévation du soleil (nuit), le tracker se met en position 0.
+// C'est aussi sa position au démarrage, en attente et après Arrêter.
 constexpr double ELEVATION_MIN_SUIVI_DEG = 0.0;
-constexpr double NUIT_AZIMUT_SERVO_DEG      = 0.0;   // tracker vers l'Est (lever)
-constexpr double NUIT_INCLINAISON_SERVO_DEG = 90.0;  // panneaux à plat
+constexpr double ZERO_AZIMUT_SERVO_DEG      = 0.0;  // tracker vers l'Est (lever)
+constexpr double ZERO_INCLINAISON_SERVO_DEG = 0.0;  // panneaux face à l'horizon, vers l'avant
 
 // -----------------------------------------------------------------------------
 // 4. Mesure de l'énergie des 4 panneaux
 //    Cellules sol-expert : 0.5 V / 850 mA au point de puissance max (~0.43 W).
-//    Chaque panneau débite dans une résistance de charge R ≈ 0.5 / 0.85 ≈ 0.6 Ohm.
+//    Chaque panneau débite dans une résistance de charge R = 1 Ohm (l'idéal serait
+//    0.5 / 0.85 ≈ 0.6 Ohm, mais 1 Ohm est la plus petite valeur disponible).
 //    La tension aux bornes est lue directement par l'ADC (à travers une résistance
 //    de protection de 10 kOhm), en plage 0 dB (~0..0.95 V) pour plus de précision :
 //    elle doit rester sous 0.95 V, sinon la mesure plafonne.
 //    P = U^2 / R, et E = intégrale de P dt.
-//    Utiliser uniquement les broches ADC1 (32..39) : l'ADC2 est inutilisable avec le WiFi.
+//    ESP32-S3 : utiliser uniquement les broches ADC1 (GPIO 1..10) ;
+//    l'ADC2 (GPIO 11..20) est inutilisable avec le WiFi.
 // -----------------------------------------------------------------------------
 constexpr int    NB_PANNEAUX = 4;
-constexpr int    PINS_PANNEAUX[NB_PANNEAUX] = {34, 35, 32, 33};
+constexpr int    PINS_PANNEAUX[NB_PANNEAUX] = {4, 5, 6, 7};
 constexpr double RAPPORT_DIVISEUR      = 1.0;   // 1.0 = sans pont diviseur ; sinon (R1 + R2) / R2
-constexpr double RESISTANCE_CHARGE_OHM = 0.56;  // R de charge (valeur MESURÉE), >= 1 W
+// R de charge de chaque panneau (1, 2, 3, 4), >= 1 W. Remplacer 1.0 par la
+// valeur MESURÉE au multimètre de chaque résistance.
+constexpr double RESISTANCES_CHARGE_OHM[NB_PANNEAUX] = {1.0, 1.0, 1.0, 1.0};
 constexpr int    ECHANTILLONS_ADC      = 16;    // moyenne pour réduire le bruit
 
 // -----------------------------------------------------------------------------

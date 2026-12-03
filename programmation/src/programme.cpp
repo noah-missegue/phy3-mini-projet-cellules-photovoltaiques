@@ -42,15 +42,45 @@ uint32_t periodeAjustee(uint32_t periodeMs) {
 
 // -----------------------------------------------------------------------------
 
+// Simulation : recale l'horloge simulée au lever du soleil du jour (local) de
+// "instant", à la position choisie. false si le soleil ne se lève pas ce jour-là
+// (nuit polaire).
+bool allerAuLeverSimule(time_t instant) {
+    const Reglages& r = reglages::courants();
+    const time_t decalage = static_cast<time_t>(r.decalageUtc_h * 3600);
+    const time_t minuitUtc = static_cast<time_t>(horloge::jourLocal(instant)) * 86400 - decalage;
+    auto leve = [&](time_t t) {
+        return calculerPositionSoleil(t, r.latitude_deg, r.longitude_deg).elevation_deg >= ELEVATION_MIN_SUIVI_DEG;
+    };
+    // Recherche par pas de 10 min, puis à la minute près
+    for (time_t t = minuitUtc; t < minuitUtc + 86400; t += 600) {
+        if (!leve(t)) continue;
+        time_t lever = t;
+        for (time_t u = (t - 600 > minuitUtc ? t - 600 : minuitUtc); u < t; u += 60) {
+            if (leve(u)) { lever = u; break; }
+        }
+        horloge::regler(lever + decalage);
+        return true;
+    }
+    return false;
+}
+
 void suivreSoleil(time_t instant) {
     const Reglages& r = reglages::courants();
     soleil = calculerPositionSoleil(instant, r.latitude_deg, r.longitude_deg);
 
+
     if (soleil.elevation_deg >= ELEVATION_MIN_SUIVI_DEG) {
         monture.viser(soleilVersServos(soleil.azimut_deg, soleil.elevation_deg));
     } else {
-        monture.allerPositionNuit();
+        monture.allerPositionZero();
     }
+}
+
+// Simulation : une seule journée, du lever au coucher. Après le coucher du soleil,
+// elle est terminée.
+bool simulationTerminee() {
+    return reglages::courants().simulation && soleil.elevation_deg < ELEVATION_MIN_SUIVI_DEG;
 }
 
 void enregistrerEnTeteCsv() {
@@ -65,6 +95,8 @@ void enregistrerEnTeteCsv() {
 }
 
 void enregistrerLigneCsv(time_t instant) {
+    // Le fichier ne contient que la journée : du lever au coucher du soleil
+    if (soleil.elevation_deg < ELEVATION_MIN_SUIVI_DEG) return;
     const AnglesServos& c = monture.consigne();
     char ligne[256];
     int n = snprintf(ligne, sizeof(ligne), "%s,%.2f,%.2f,%.1f,%.1f,%d",
@@ -111,6 +143,7 @@ void lancer(const Reglages& r, time_t departLocal) {
 
     reglages::enregistrer(r);
     horloge::regler(departLocal);
+    if (r.simulation) allerAuLeverSimule(horloge::maintenantUtc());  // la journée démarre au lever
     compteur.remettreAZero();
 
     const time_t maintenant = horloge::maintenantUtc();
@@ -145,7 +178,15 @@ void arreter() {
     snprintf(repere, sizeof(repere), "# Arrêt à %s", horloge::formaterLocal(maintenant).c_str());
     journal::ecrire(repere);
     actif = false;
-    monture.allerPositionNuit();
+    monture.allerPositionZero();
+}
+
+// Test des moteurs depuis la page : seulement quand le tracker est en attente,
+// pour ne pas perturber une série de mesures. Le déplacement reste progressif.
+bool testerServos(double azimut, double inclinaison) {
+    if (actif) return false;
+    monture.viser({azimut, inclinaison, false});
+    return true;
 }
 
 String etatJson() {
@@ -201,7 +242,7 @@ void setup() {
     journal::demarrer();
     monture.demarrer();
     compteur.demarrer();
-    serveur_web::demarrer({etatJson, lancer, arreter});
+    serveur_web::demarrer({etatJson, lancer, arreter, testerServos});
 
     Serial.println("# En attente : lancer le tracker depuis la page web.");
 }
@@ -214,6 +255,10 @@ void loop() {
         const time_t maintenant = horloge::maintenantUtc();
         verifierChangementDeJour(maintenant);
         suivreSoleil(maintenant);
+        if (simulationTerminee()) {
+            Serial.println("# Simulation terminée (coucher du soleil) : position 0.");
+            arreter();
+        }
     }
 
     // Mesure aussi en attente, pour voir les panneaux en direct sur la page

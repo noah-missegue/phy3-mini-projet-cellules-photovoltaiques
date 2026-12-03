@@ -4,19 +4,23 @@ Le tracker se commande depuis un téléphone (partie 3). Les réglages du montag
 
 ## 1. Câblage
 
-| Élément | Broche ESP32 |
+| Élément | Broche ESP32-S3-DevKitC-1 |
 |---|---|
 | Servo de rotation (azimut) | 18 |
-| Servo des panneaux (inclinaison) | 19 |
-| Panneaux 1 à 4 (haut de R charge, via une résistance de protection de 10 kΩ) | 34, 35, 32, 33 |
+| Servo des panneaux (inclinaison) | 17 |
+| Panneaux 1 à 4 (haut de R charge, via une résistance de protection de 10 kΩ) | 4, 5, 6, 7 |
 
-- Une seule alimentation 5 V (powerbank, ≥ 2 A) alimente les servos **et** l'ESP32, par sa broche **5V (VIN)**, jamais par la broche 3V3. Le port USB ne sert plus qu'à brancher le PC.
+Les deux servos :
+- **Servo azimut (rotation)** : servo du bas, axe **vertical**. Il fait tourner tout le tracker sur lui-même, comme une boussole, pour le mettre face à la **direction** du soleil (Est le matin, Sud à midi, Ouest le soir). L'azimut est cet angle horizontal : 0° = Nord, 90° = Est, 180° = Sud, 270° = Ouest.
+- **Servo inclinaison (panneaux)** : servo du haut, porté par le tracker, axe **horizontal**. Il bascule les panneaux pour suivre la **hauteur** du soleil dans le ciel : bas le matin et le soir, haut à midi.
+
+- Une seule alimentation 5 V (powerbank, ≥ 2 A) alimente les servos **et** l'ESP32, par sa broche **5V**, jamais par la broche 3V3. Les ports USB ne servent plus qu'à brancher le PC (port marqué **UART**).
 - Tirer des fils séparés depuis l'alimentation vers l'ESP32 et vers les servos, et mettre un condensateur de 1000 µF sur le 5 V près des servos : sinon, le pic de courant des servos peut faire redémarrer l'ESP32.
 - Relier toutes les masses (GND) entre elles.
 - Le schéma complet est dans `mecanique/schema_cablage.html` (ou `.svg`).
 - Chaque panneau débite dans une résistance de charge R, branchée directement entre son + et son −.
 - La tension se prend aux bornes de R : le bas de R va au GND de l'ESP32, le haut de R va à sa broche à travers une résistance de 10 kΩ (protection si R se débranche).
-- Cellules sol-expert : 0,5 V / 850 mA (≈ 0,43 W). R de charge ≈ 0,5 / 0,85 ≈ **0,56 Ω, au moins 1 W** (elle chauffe). Avec 10 Ω, la cellule ne fournirait que ~6 % de sa puissance.
+- Cellules sol-expert : 0,5 V / 850 mA (≈ 0,43 W). R de charge = **1 Ω, au moins 1 W** (elle chauffe). L'idéal serait 0,5 / 0,85 ≈ 0,59 Ω ; avec 1 Ω la cellule fournit encore la majeure partie de sa puissance, et la comparaison entre panneaux reste juste (même R partout). Avec 10 Ω, elle ne fournirait que ~6 % de sa puissance.
 - R est si faible que les fils comptent : la souder au plus court sur la cellule, et prendre la tension (fil vers la broche) **directement aux bornes de R**.
 - L'ADC lit de 0 à 0,95 V : la tension aux bornes de R doit rester **inférieure à 0,95 V** (c'est le cas avec une cellule de 0,5 V, même à vide).
 
@@ -24,28 +28,84 @@ Le tracker se commande depuis un téléphone (partie 3). Les réglages du montag
 
 1. Installer l'extension **PlatformIO** dans VS Code.
 2. Ouvrir le dossier `programmation/`.
-3. Cliquer sur **Upload** (→) pour téléverser.
+3. Brancher la carte par le port USB marqué **UART** (ou COM), puis cliquer sur **Upload** (→) pour téléverser.
+   Le port marqué **USB** ne convient pas : l'upload y échoue avec `Failed to connect to ESP32-S3: No serial data received`.
+   Sous **WSL**, la carte doit d'abord être rattachée à Linux (voir ci-dessous).
 4. Le **Serial Monitor** (115200 bauds) reste utile pour voir les données en direct et taper les commandes `lire`, `info` et `effacer` (voir la partie 7), mais il n'est plus nécessaire : tout se commande depuis la page web.
+
+### Téléverser depuis WSL
+
+Si VS Code tourne dans **WSL** (« WSL » écrit en bas à gauche), la carte branchée est vue par **Windows**, pas par WSL. Il faut la rattacher à WSL avec l'outil **usbipd**, sinon l'Upload ne trouve aucun port.
+
+Deux opérations, qui ne durent pas pareil :
+
+| Opération | Commande | Quand |
+|---|---|---|
+| Partage | `usbipd bind --busid 2-6` (PowerShell **administrateur**) | **Une seule fois pour toujours** par carte |
+| Rattachement | `usbipd attach --wsl --busid 2-6` | **À chaque fois** : nouveau branchement du câble, redémarrage du PC ou de WSL, donc chaque nouveau jour |
+
+`2-6` est le numéro (BUSID) de la carte : il s'affiche avec `usbipd list`, sur la ligne « CP2102N USB to UART Bridge ». Il peut changer si on utilise une autre prise du PC.
+
+**Option 1 : avec le script (dans ce projet, rien à faire)**
+
+Le script `rattacher_wsl.py` est déclaré dans `platformio.ini` (`extra_scripts = pre:rattacher_wsl.py`). PlatformIO le lance automatiquement avant chaque **Upload**. Il :
+1. cherche la carte branchée sur le port **UART** (puce CP210x ou CH340/CH343) ;
+2. la partage avec WSL si ce n'est pas déjà fait : une fenêtre administrateur Windows s'ouvre la toute première fois, cliquer sur **Oui** ;
+3. la rattache à WSL et attend que le port série apparaisse ;
+4. laisse PlatformIO téléverser.
+
+Si le câble est sur le port **USB**, il s'arrête avec le message « Port UART introuvable ». En dehors de WSL (PlatformIO sous Windows ou Linux), il ne fait rien.
+
+Au quotidien : brancher le câble sur **UART**, cliquer sur **Upload** (→). Après un rebranchement, faire un **Upload** avant d'ouvrir le **Serial Monitor** : le bouton du moniteur seul ne lance pas le script.
+
+Pour un autre projet : copier `rattacher_wsl.py` à côté de son `platformio.ini` et y ajouter la ligne `extra_scripts = pre:rattacher_wsl.py`.
+
+**Option 2 : à la main, sans le script**
+
+Avant l'Upload, dans PowerShell sous Windows :
+```
+usbipd list
+usbipd attach --wsl --busid 2-6
+```
+À refaire après chaque rebranchement. Pour éviter de le refaire plusieurs fois dans la journée, laisser ouverte une fenêtre PowerShell avec :
+```
+usbipd attach --wsl --busid 2-6 --auto-attach
+```
+Tant que cette fenêtre reste ouverte, la carte est rattachée de nouveau à chaque branchement. Si la carte n'a jamais été partagée (« Not shared » dans `usbipd list`), faire d'abord une fois `usbipd bind --busid 2-6` dans un PowerShell **administrateur**.
 
 ## 3. Commander le tracker depuis un téléphone ou une tablette
 
 L'ESP32 crée son propre réseau WiFi, sans internet.
 
-1. Alimenter l'ESP32. Au démarrage il est **en attente** : position nuit, aucun suivi.
+1. Alimenter l'ESP32. Au démarrage il est **en attente** : position 0 (les deux servos à 0°), aucun suivi.
 2. Sur le téléphone, se connecter au WiFi **`Tracker-Solaire`**, mot de passe **`soleil2026`**.
    Si le téléphone signale « pas d'accès internet », choisir de **rester connecté**. Si la page ne s'ouvre pas, couper les données mobiles.
 3. Ouvrir **http://192.168.4.1** dans le navigateur.
-4. Choisir le mode, vérifier les réglages, puis appuyer sur **Lancer** :
+   Cette adresse ne change jamais. Elle n'est écrite nulle part dans le programme : c'est l'adresse que la bibliothèque WiFi donne par défaut à un ESP32 qui crée son propre réseau. Pour la vérifier, elle s'affiche dans le Serial Monitor au démarrage :
+   `# WiFi "Tracker-Solaire" (mot de passe "soleil2026") -> page http://192.168.4.1`
+4. Choisir le mode (**Suivi du soleil** ou **Simulation**), vérifier les réglages, puis appuyer sur **Lancer**. Le troisième onglet, **Test moteurs**, sert à faire bouger les servos à la main (voir ci-dessous) :
 
    | Champ | Mode suivi du soleil | Mode simulation |
    |---|---|---|
-   | Date / heure | Cocher « Utiliser l'heure du téléphone » (conseillé), ou les saisir | Date et heure de **départ** de la journée simulée |
-   | Latitude, longitude | Position du tracker (+ pour Nord / Est) | idem |
+   | Date / heure | Cocher « Utiliser l'heure du téléphone » (conseillé), ou les saisir | Rien à saisir : la journée simulée est celle **d'aujourd'hui** (date du téléphone) et démarre directement au **lever du soleil** |
+   | Latitude, longitude | Position du tracker : + pour Nord / Est, **−** pour Sud / Ouest. Le bouton **±** à côté du champ change le signe (le clavier des téléphones n'a souvent pas de touche −) | idem |
    | Décalage UTC | Rempli automatiquement d'après le téléphone (1 en hiver, 2 en été) | idem, pour la date choisie |
    | Accélération | — | 600 = 1 s réelle pour 10 min simulées |
 
-5. La partie **En direct** affiche l'heure du tracker, la position du soleil, les angles des servos (actuel → consigne) et, pour chaque panneau, U, P et E. La page se rafraîchit toutes les 2 s.
-6. **Arrêter** remet le tracker en position nuit et écrit le bilan dans le fichier. Appuyer de nouveau sur **Lancer** démarre une nouvelle série et remet l'énergie à zéro.
+5. Les parties **En direct** et **Mesures enregistrées** ne s'affichent que dans l'onglet **Suivi du soleil** (pas en Simulation ni en Test moteurs). La partie **En direct** affiche l'heure du tracker, la position du soleil, les angles des servos (actuel → consigne) et, pour chaque panneau, U, P et E. La page se rafraîchit toutes les 2 s.
+6. **Arrêter** remet le tracker en position 0 et écrit le bilan dans le fichier. Appuyer de nouveau sur **Lancer** démarre une nouvelle série et remet l'énergie à zéro.
+
+### Test moteurs
+
+L'onglet **Test moteurs** permet de vérifier que les deux servos fonctionnent, sans rien lancer.
+
+- Deux curseurs de 0° à 180° : **Servo rotation (azimut)** et **Servo inclinaison (panneaux)**. Le servo suit le curseur pendant qu'on le fait glisser.
+- Des boutons de positions toutes faites : **Position 0** (0° / 0°), **Milieu** (90° / 90°), **Rotation 180°**, **Incl. 0°**, **Incl. 45°**, **Incl. 180°**.
+- Les servos se déplacent à **20°/s au plus** (`VITESSE_SERVO_DEG_S`) : un aller de 0° à 180° prend 9 s. La position réelle s'affiche sous chaque curseur.
+- Ce sont les **angles bruts** des servos, sans les corrections d'étalonnage (`CORRECTION_…`, `SENS_AZIMUT`, `INCLINAISON_INVERSEE`) : c'est ce qu'il faut pour faire l'étalonnage de la partie 5.
+- Rien n'est enregistré dans le fichier de mesures.
+- Les curseurs sont **bloqués tant que le tracker tourne** (suivi ou simulation), pour ne pas perturber une mesure : appuyer d'abord sur **Arrêter**.
+- La position choisie reste jusqu'au prochain **Lancer**, qui reprend le suivi du soleil.
 
 **Une fois lancé, le téléphone n'est plus nécessaire.** On peut se déconnecter, éteindre le téléphone ou s'en aller : le suivi (ou la simulation) continue tout seul dans l'ESP32. On peut se reconnecter à tout moment pour voir l'état. La simulation tourne jusqu'à ce qu'on appuie sur **Arrêter**.
 
@@ -57,19 +117,21 @@ La latitude, la longitude, le décalage UTC, le mode et l'accélération sont **
 
 | Paramètre | Rôle |
 |---|---|
-| `WIFI_NOM`, `WIFI_MOT_DE_PASSE` | Nom et mot de passe du réseau WiFi (8 caractères minimum) |
+| `WIFI_NOM`, `WIFI_MOT_DE_PASSE` | Nom et mot de passe du réseau WiFi, à modifier entre les guillemets puis à téléverser de nouveau. Le mot de passe doit faire **au moins 8 caractères**, sinon le réseau n'est pas créé. L'adresse de la page reste http://192.168.4.1 |
 | `LATITUDE_DEG`, `LONGITUDE_DEG`, `DECALAGE_UTC_H`, `SIMULATION_FACTEUR` | Valeurs **par défaut** de la page web (utilisées tant que rien n'a été lancé) |
 | `RAPPORT_DIVISEUR` | 1.0 sans pont diviseur (montage actuel). Avec un pont : (R1+R2)/R2 |
-| `RESISTANCE_CHARGE_OHM` | Valeur **mesurée** de R (0,56 par défaut). Une erreur de 0,05 Ω fausse P de ~10 % |
+| `RESISTANCES_CHARGE_OHM` | Valeur **mesurée** de R pour chaque panneau, dans l'ordre 1, 2, 3, 4 (1,0 Ω par défaut). Une erreur de 0,05 Ω fausse P de ~5 % |
 
 ## 5. Étalonnage mécanique (une seule fois)
+
+**Position 0** : les deux servos à 0°, donc tracker tourné vers l'Est et panneaux face à l'horizon, vers l'avant (Est). C'est la position du tracker la nuit (soleil couché), au démarrage, en attente, après **Arrêter** et à la fin d'une simulation. Elle se règle dans `config.h` (`ZERO_AZIMUT_SERVO_DEG`, `ZERO_INCLINAISON_SERVO_DEG`).
 
 Convention des servos :
 - **Rotation** : servo à 0° = tracker tourné vers `AZIMUT_REFERENCE_DEG` (90 = Est, par défaut).
 - **Inclinaison** : 0° = panneaux face à l'horizon vers l'avant, 90° = panneaux à plat, 180° = panneaux face à l'horizon vers l'arrière.
 
-Procédure :
-1. Monter le tracker pour que le servo de rotation à 0° regarde vers l'**Est** (utiliser une boussole).
+Procédure (faire bouger les servos avec l'onglet **Test moteurs** de la page, voir la partie 3) :
+1. Mettre le curseur de rotation à 0° (bouton **Position 0**), puis monter le tracker pour que le servo de rotation à 0° regarde vers l'**Est** (utiliser une boussole).
 2. Si l'angle croissant ne fait pas tourner le tracker Est → Sud → Ouest, mettre `SENS_AZIMUT = -1`.
 3. Si l'inclinaison est inversée (0° vers l'arrière), mettre `INCLINAISON_INVERSEE = true`.
 4. Corriger les petits décalages avec `CORRECTION_AZIMUT_DEG` et `CORRECTION_INCLINAISON_DEG`.
@@ -77,25 +139,28 @@ Procédure :
 ## 6. Tester avec la simulation
 
 1. Sur la page web, choisir **Simulation**.
-2. Choisir un départ avant le lever du soleil, par exemple le 21 juin à 04:00:00 (le décalage UTC passe tout seul à 2).
-3. Appuyer sur **Lancer**. Une journée défile en environ 2,5 minutes (×600).
+2. Appuyer sur **Lancer**, à n'importe quel moment (même la nuit). La simulation démarre tout de suite au **lever du soleil** d'aujourd'hui, à la latitude et longitude choisies, puis le temps défile en accéléré : le tracker suit le soleil du lever au coucher.
+3. **Un seul cycle** : au coucher du soleil, la simulation s'arrête toute seule et le tracker revient en **position 0**. Appuyer de nouveau sur **Lancer** pour refaire une journée.
+4. **Arrêter** interrompt la simulation avant la fin, et met aussi le tracker en position 0.
 
-Ce qui est attendu en été :
-- Le tracker suit le soleil du nord-est vers le sud, puis vers le nord-ouest.
-- Il fait un demi-tour avec bascule des panneaux vers 9h et vers 18h. C'est normal : les servos ne couvrent que 180°.
-- Il se met en position nuit (vers l'Est, panneaux à plat) après le coucher du soleil.
+Durée d'une journée (du lever au coucher) : en décembre (~8 h 40 de jour) environ 52 s à ×600 et 31 s à ×1000 ; en juin (~15 h 30) environ 93 s à ×600 et 56 s à ×1000.
 
-En simulation, **l'énergie affichée n'a pas de sens.**
+Ce qui est attendu :
+- En **été**, le tracker suit le soleil du nord-est vers le sud, puis vers le nord-ouest. Il fait un demi-tour avec bascule des panneaux vers 9h et vers 18h : c'est normal, les servos ne couvrent que 180°.
+- En **hiver**, le soleil se lève au sud-est et se couche au sud-ouest : le tracker tourne sans demi-tour, panneaux assez inclinés (soleil bas).
+- Au coucher du soleil, la simulation se termine : position 0.
+
+En simulation, rien n'est enregistré.
 
 ## 7. Mesure réelle
 
-1. **Le matin** : alimenter l'ESP32 par la broche VIN, se connecter avec le téléphone, choisir **Suivi du soleil**, cocher « Utiliser l'heure du téléphone », puis **Lancer**. On peut ensuite partir.
-2. **Pendant la journée** : le tracker suit le soleil et enregistre une ligne CSV par minute dans sa mémoire flash :
+1. **Le matin** : alimenter l'ESP32 par la broche 5V, se connecter avec le téléphone, choisir **Suivi du soleil**, cocher « Utiliser l'heure du téléphone », puis **Lancer**. On peut ensuite partir.
+2. **Pendant la journée** : le tracker suit le soleil et enregistre une ligne CSV par minute dans sa mémoire flash, **seulement quand le soleil est levé** : la première ligne de données est au lever du soleil, la dernière au coucher. On peut donc lancer avant le lever et laisser tourner la nuit, aucune ligne n'est écrite tant que le soleil est couché. Seules les lignes de repère (`# Démarrage…`, bilans `# Panneau…`, `# Arrêt…`) peuvent être écrites de nuit.
    `heure, azimut et élévation du soleil, angles des servos, U et P de chaque panneau, P totale, E totale (Wh)`.
    Le fichier n'est pas perdu si le courant est coupé. La mémoire peut contenir plusieurs jours de mesures.
 3. **Le soir** : le plus simple est d'ouvrir la page web et d'appuyer sur **Télécharger CSV** (ou **Arrêter**, puis **Télécharger CSV**). Le bouton **Effacer** supprime les mesures, **seulement après les avoir récupérées**.
 
-   Autre solution, par câble : brancher l'ESP32 au PC **sans couper l'alimentation** (la plupart des cartes DevKit ont une diode qui le permet ; sinon, débrancher d'abord le +5 V de VIN, les mesures restent en mémoire), ouvrir le Serial Monitor et taper :
+   Autre solution, par câble : débrancher le +5 V de la broche 5V, puis brancher le PC sur le port USB **UART** (l'ESP32 redémarre, les mesures restent en mémoire), ouvrir le Serial Monitor et taper :
 
    | Commande | Effet |
    |---|---|

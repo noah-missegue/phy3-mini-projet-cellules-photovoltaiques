@@ -33,15 +33,17 @@ h2{font-size:1rem;margin:0 0 12px;color:var(--doux);font-weight:600;text-transfo
 .badge.sim{background:var(--sim);color:#fff}
 .badge.perdu{background:var(--danger);color:#fff}
 .carte{background:var(--carte);border:1px solid var(--bord);border-radius:14px;padding:16px;margin-bottom:16px}
-.segments{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bord);border-radius:10px;padding:4px;margin-bottom:16px}
+.segments{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;background:var(--bord);border-radius:10px;padding:4px;margin-bottom:16px}
 .segments input{position:absolute;opacity:0;pointer-events:none}
 .segments label{text-align:center;padding:10px 6px;border-radius:7px;font-weight:600;cursor:pointer;color:var(--doux)}
 .segments input:checked+label{background:var(--carte);color:var(--texte);box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .grille{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .champ{display:flex;flex-direction:column;gap:4px;min-width:0}
 .champ span{font-size:.85rem;color:var(--doux)}
-input[type=number],input[type=date],input[type=time]{width:100%;min-width:0;font:inherit;color:var(--texte);
+input[type=number],input[type=text],input[type=date],input[type=time]{width:100%;min-width:0;font:inherit;color:var(--texte);
   background:var(--champ);border:1px solid var(--bord);border-radius:8px;padding:10px;appearance:none;-webkit-appearance:none}
+.signe{display:flex;gap:6px}
+.signe button{padding:0 14px;font-size:1.1rem;flex:none}
 .case{display:flex;align-items:center;gap:10px;margin-bottom:12px;cursor:pointer}
 .case input{width:20px;height:20px;accent-color:var(--accent)}
 .aide{font-size:.85rem;color:var(--doux);margin:8px 0 0}
@@ -65,6 +67,12 @@ th,td{text-align:right;padding:6px 4px;border-top:1px solid var(--bord)}
 th:first-child,td:first-child{text-align:left}
 th{font-weight:600;color:var(--doux);font-size:.8rem}
 .ligne-boutons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.curseur{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.curseur div{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.curseur span{font-size:.85rem;color:var(--doux)}
+.curseur b{font-variant-numeric:tabular-nums;font-size:1.1rem}
+.curseur input{width:100%;height:32px;accent-color:var(--accent)}
+.curseur input:disabled{opacity:.4}
 </style>
 </head>
 <body>
@@ -81,6 +89,8 @@ th{font-weight:600;color:var(--doux);font-size:.8rem}
     <label for="mode-normal">Suivi du soleil</label>
     <input type="radio" name="mode" id="mode-sim" value="simulation">
     <label for="mode-sim">Simulation</label>
+    <input type="radio" name="mode" id="mode-test" value="test">
+    <label for="mode-test">Test moteurs</label>
   </div>
 
   <label class="case" id="bloc-heure-tel">
@@ -94,22 +104,45 @@ th{font-weight:600;color:var(--doux);font-size:.8rem}
     <label class="champ"><span id="txt-heure">Heure</span><input type="time" id="heure" step="1"></label>
   </div>
 
-  <div class="grille" style="margin-top:12px">
-    <label class="champ"><span>Latitude (° N)</span><input type="number" id="lat" step="any" inputmode="decimal"></label>
-    <label class="champ"><span>Longitude (° E)</span><input type="number" id="lon" step="any" inputmode="decimal"></label>
+  <div class="grille" id="bloc-coords" style="margin-top:12px">
+    <div class="champ"><span>Latitude (° N, − = Sud)</span>
+      <div class="signe"><input type="number" id="lat" step="any" inputmode="decimal"><button type="button" class="secondaire" data-signe="lat" aria-label="Changer le signe de la latitude">±</button></div></div>
+    <div class="champ"><span>Longitude (° E, − = Ouest)</span>
+      <div class="signe"><input type="number" id="lon" step="any" inputmode="decimal"><button type="button" class="secondaire" data-signe="lon" aria-label="Changer le signe de la longitude">±</button></div></div>
     <label class="champ"><span>Décalage UTC (h)</span><input type="number" id="utc" step="0.5" inputmode="decimal"></label>
     <label class="champ" id="bloc-facteur"><span>Accélération (×)</span><input type="number" id="facteur" min="1" max="10000" step="1" inputmode="numeric"></label>
   </div>
+
+  <div id="bloc-test">
+    <label class="curseur">
+      <div><span>Servo rotation (azimut)</span><b id="t-az-v">—</b></div>
+      <span id="t-az-reel">Position réelle : —</span>
+      <input type="range" id="t-az" min="0" max="180" step="1" value="0">
+    </label>
+    <label class="curseur">
+      <div><span>Servo inclinaison (panneaux)</span><b id="t-inc-v">—</b></div>
+      <span id="t-inc-reel">Position réelle : —</span>
+      <input type="range" id="t-inc" min="0" max="180" step="1" value="90">
+    </label>
+    <div class="ligne-boutons" style="grid-template-columns:1fr 1fr 1fr;margin-top:0">
+      <button class="secondaire" data-az="0" data-inc="0">Position 0</button>
+      <button class="secondaire" data-az="90" data-inc="90">Milieu</button>
+      <button class="secondaire" data-az="180" data-inc="90">Rotation 180°</button>
+      <button class="secondaire" data-az="90" data-inc="0">Incl. 0°</button>
+      <button class="secondaire" data-az="90" data-inc="45">Incl. 45°</button>
+      <button class="secondaire" data-az="90" data-inc="180">Incl. 180°</button>
+    </div>
+  </div>
   <p class="aide" id="aide-mode"></p>
 
-  <div class="boutons">
+  <div class="boutons" id="bloc-boutons">
     <button class="principal" id="btn-lancer">Lancer</button>
     <button class="secondaire" id="btn-arreter">Arrêter</button>
   </div>
   <p class="message" id="message"></p>
 </section>
 
-<section class="carte">
+<section class="carte" id="carte-direct">
   <h2>En direct</h2>
   <div class="mesures">
     <div class="mesure large"><span id="txt-heure-tracker">Heure du tracker</span><b id="v-heure">—</b></div>
@@ -126,7 +159,7 @@ th{font-weight:600;color:var(--doux);font-size:.8rem}
   </table>
 </section>
 
-<section class="carte">
+<section class="carte" id="carte-mesures">
   <h2>Mesures enregistrées</h2>
   <p class="aide" id="v-memoire" style="margin:0">—</p>
   <div class="ligne-boutons">
@@ -148,8 +181,9 @@ let utcModifie = false;   // l'utilisateur a changé le décalage à la main
 let premierEtat = true;   // pré-remplir les champs une seule fois
 let dernierEtat = null;
 
-function mode() { return $("mode-sim").checked ? "simulation" : "normal"; }
-function heureTelephone() { return mode() === "normal" && $("heure-tel").checked; }
+function mode() { return $("mode-test").checked ? "test" : $("mode-sim").checked ? "simulation" : "normal"; }
+// Simulation : toujours l'heure du téléphone, la journée simulée démarre à l'appui sur Lancer
+function heureTelephone() { return mode() === "simulation" || (mode() === "normal" && $("heure-tel").checked); }
 
 // Décalage UTC du téléphone pour la date choisie (gère l'heure d'été)
 function decalageTelephone() {
@@ -164,16 +198,24 @@ function majDecalage() { if (!utcModifie) $("utc").value = decalageTelephone(); 
 
 function majAffichageMode() {
   const sim = mode() === "simulation";
-  $("bloc-heure-tel").classList.toggle("cache", sim);
+  const test = mode() === "test";
+  $("bloc-heure-tel").classList.toggle("cache", sim || test);
   $("horloge-tel").classList.toggle("cache", !heureTelephone());
-  $("bloc-date").classList.toggle("cache", heureTelephone());
+  $("bloc-date").classList.toggle("cache", heureTelephone() || test);
+  $("bloc-coords").classList.toggle("cache", test);
+  $("bloc-test").classList.toggle("cache", !test);
+  $("bloc-boutons").classList.toggle("cache", test);
+  // « En direct » et « Mesures enregistrées » : seulement en suivi du soleil
+  $("carte-direct").classList.toggle("cache", mode() !== "normal");
+  $("carte-mesures").classList.toggle("cache", mode() !== "normal");
+  $("btn-lancer").classList.remove("cache");
+  if (test) { majTest(); return; }
   $("bloc-facteur").classList.toggle("cache", !sim);
-  $("txt-date").textContent = sim ? "Date simulée" : "Date";
-  $("txt-heure").textContent = sim ? "Heure de départ" : "Heure";
   const f = Number($("facteur").value) || 600;
   $("aide-mode").textContent = sim
-    ? "Le temps défile ×" + f + " (1 s réelle = " + dureeTexte(f) + "). Rien n'est enregistré, l'énergie n'a pas de sens."
-    : "Le tracker suit le soleil en temps réel et enregistre une ligne par minute.";
+    ? "Journée d'aujourd'hui à cette position, en accéléré ×" + f + " (1 s réelle = " + dureeTexte(f) + ") : "
+      + "elle démarre tout de suite au lever du soleil et s'arrête toute seule au coucher, en position 0. Rien n'est enregistré."
+    : "Le tracker suit le soleil en temps réel et enregistre une ligne par minute, du lever au coucher du soleil.";
   majDecalage();
 }
 function dureeTexte(s) {
@@ -181,6 +223,59 @@ function dureeTexte(s) {
   if (s < 3600) return +(s / 60).toFixed(1) + " min";
   return +(s / 3600).toFixed(2) + " h";
 }
+
+// ----- Test des moteurs -----
+// Les curseurs fixent la consigne ; l'ESP32 y amène les servos à 20°/s au plus.
+let curseursInitialises = false;
+let envoiEnCours = false, envoiEnAttente = false;
+
+function majValeursCurseurs() {
+  $("t-az-v").textContent = $("t-az").value + "°";
+  $("t-inc-v").textContent = $("t-inc").value + "°";
+}
+
+function majTest() {
+  const e = dernierEtat;
+  if (e && !curseursInitialises) {  // partir de la position actuelle des servos
+    curseursInitialises = true;
+    $("t-az").value = Math.round(e.consigne_az);
+    $("t-inc").value = Math.round(e.consigne_inc);
+  }
+  majValeursCurseurs();
+  if (e) {
+    $("t-az-reel").textContent = "Position réelle : " + e.servo_az.toFixed(0) + "°";
+    $("t-inc-reel").textContent = "Position réelle : " + e.servo_inc.toFixed(0) + "°";
+  }
+  const bloque = !e || e.actif;
+  document.querySelectorAll("#bloc-test input, #bloc-test button").forEach(x => x.disabled = bloque);
+  $("bloc-boutons").classList.toggle("cache", !(e && e.actif));  // garder « Arrêter » visible
+  $("btn-lancer").classList.toggle("cache", mode() === "test");
+  $("aide-mode").textContent = !e ? "Connexion à l'ESP32…"
+    : e.actif ? "Le tracker tourne : appuyer sur Arrêter pour tester les moteurs."
+    : "Angles bruts des servos. Rotation : 0° = Est, 90° = Sud, 180° = Ouest. "
+      + "Inclinaison : 0° = panneaux vers l'avant, 90° = à plat, 180° = vers l'arrière. "
+      + "Les servos bougent à 20°/s au plus.";
+}
+
+// Envoie la dernière position des curseurs, sans empiler les requêtes pendant qu'on glisse
+async function envoyerServos() {
+  if (envoiEnCours) { envoiEnAttente = true; return; }
+  envoiEnCours = true;
+  do {
+    envoiEnAttente = false;
+    try { await envoyer("/servos", { az: $("t-az").value, inc: $("t-inc").value }); message("", ""); }
+    catch (e) { message(e.message, "erreur"); break; }
+  } while (envoiEnAttente);
+  envoiEnCours = false;
+}
+
+["t-az", "t-inc"].forEach(id => $(id).oninput = () => { majValeursCurseurs(); envoyerServos(); });
+document.querySelectorAll("#bloc-test button").forEach(b => b.onclick = () => {
+  $("t-az").value = b.dataset.az;
+  $("t-inc").value = b.dataset.inc;
+  majValeursCurseurs();
+  envoyerServos();
+});
 
 function tic() { $("horloge-tel").textContent = dateIso(new Date()) + "  " + heureIso(new Date()); }
 
@@ -221,8 +316,8 @@ $("btn-lancer").onclick = async () => {
 };
 
 $("btn-arreter").onclick = async () => {
-  if (!confirm("Arrêter le tracker ? Il se mettra en position nuit.")) return;
-  try { await envoyer("/arreter"); message("Tracker arrêté.", "ok"); }
+  if (!confirm("Arrêter le tracker ? Il se mettra en position 0 (les deux servos à 0°).")) return;
+  try { await envoyer("/arreter"); curseursInitialises = false; message("Tracker arrêté.", "ok"); }
   catch (e) { message(e.message, "erreur"); }
 };
 
@@ -231,6 +326,16 @@ $("btn-effacer").onclick = async () => {
   try { await envoyer("/effacer"); message("Mesures effacées.", "ok"); }
   catch (e) { message(e.message, "erreur"); }
 };
+
+// Bouton ± : le clavier numérique des téléphones n'a souvent pas de signe moins
+document.querySelectorAll("[data-signe]").forEach(b => b.onclick = () => {
+  const champ = $(b.dataset.signe);
+  const v = parseFloat(champ.value);
+  champ.value = isNaN(v) ? "-" : String(-v);
+  if (isNaN(v)) champ.type = "text";  // pour pouvoir taper la suite après le « - »
+  champ.focus();
+});
+["lat", "lon"].forEach(id => $(id).addEventListener("blur", () => { $(id).type = "number"; }));
 
 document.querySelectorAll("input[name=mode]").forEach(r => r.onchange = majAffichageMode);
 $("heure-tel").onchange = majAffichageMode;
@@ -267,6 +372,8 @@ function afficherEtat(e) {
   $("panneaux").innerHTML = e.panneaux.map((p, i) =>
     "<tr><td>" + (i + 1) + "</td><td>" + p.u.toFixed(3) + "</td><td>" + (p.p * 1000).toFixed(0) +
     "</td><td>" + (p.e * 1000).toFixed(2) + "</td></tr>").join("");
+  $("btn-lancer").classList.toggle("cache", mode() === "test");
+  if (mode() === "test") majTest();
   $("v-memoire").textContent = e.memoire_totale
     ? "Mémoire : " + Math.round(e.memoire_utilisee / 1024) + " / " + Math.round(e.memoire_totale / 1024) + " ko utilisés"
     : "Mémoire flash inaccessible.";

@@ -27,8 +27,8 @@ void Monture::demarrer() {
     servoAzimut_.attach(PIN_SERVO_AZIMUT, SERVO_IMPULSION_MIN_US, SERVO_IMPULSION_MAX_US);
     servoInclinaison_.attach(PIN_SERVO_INCLINAISON, SERVO_IMPULSION_MIN_US, SERVO_IMPULSION_MAX_US);
 
-    // Au démarrage on ne connaît pas la position réelle : on part de la position nuit
-    allerPositionNuit();
+    // Au démarrage on ne connaît pas la position réelle : on part de la position 0
+    allerPositionZero();
     actuel_ = consigne_;
     ecrireServos();
     dernierInstantMs_ = millis();
@@ -38,8 +38,8 @@ void Monture::viser(const AnglesServos& consigne) {
     consigne_ = consigne;
 }
 
-void Monture::allerPositionNuit() {
-    consigne_ = {NUIT_AZIMUT_SERVO_DEG, NUIT_INCLINAISON_SERVO_DEG, false};
+void Monture::allerPositionZero() {
+    consigne_ = {ZERO_AZIMUT_SERVO_DEG, ZERO_INCLINAISON_SERVO_DEG, false};
 }
 
 void Monture::mettreAJour() {

@@ -10,6 +10,8 @@ struct ActionsTracker {
     std::function<String()> etatJson;                               // état en direct
     std::function<void(const Reglages&, time_t departLocal)> lancer;
     std::function<void()> arreter;
+    // Test des moteurs : envoie les servos aux angles donnés. false si le tracker tourne.
+    std::function<bool(double azimut, double inclinaison)> testerServos;
 };
 
 namespace serveur_web {

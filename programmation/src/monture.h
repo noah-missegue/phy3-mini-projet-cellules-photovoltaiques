@@ -9,7 +9,7 @@ public:
 
     // Fixe la nouvelle consigne (le mouvement se fait ensuite dans mettreAJour)
     void viser(const AnglesServos& consigne);
-    void allerPositionNuit();
+    void allerPositionZero();  // position 0 : nuit, attente, arrêt
 
     // À appeler le plus souvent possible dans loop() : rapproche les servos de la consigne
     void mettreAJour();

@@ -59,6 +59,15 @@ void arreter() {
     etat();
 }
 
+void servos() {
+    double azimut, inclinaison;
+    if (!lireNombre("az", 0, 180, azimut))       return erreur("Angle de rotation invalide (0 à 180).");
+    if (!lireNombre("inc", 0, 180, inclinaison)) return erreur("Angle d'inclinaison invalide (0 à 180).");
+    if (!actions_.testerServos(azimut, inclinaison))
+        return erreur("Le tracker tourne : appuyer d'abord sur Arrêter pour tester les moteurs.");
+    etat();
+}
+
 void telecharger() {
     File f = LittleFS.open(journal::FICHIER, "r");
     if (!f) {
@@ -88,6 +97,7 @@ void demarrer(const ActionsTracker& actions) {
     serveur.on("/etat", HTTP_GET, etat);
     serveur.on("/lancer", HTTP_POST, lancer);
     serveur.on("/arreter", HTTP_POST, arreter);
+    serveur.on("/servos", HTTP_POST, servos);
     serveur.on("/mesures.csv", HTTP_GET, telecharger);
     serveur.on("/effacer", HTTP_POST, effacer);
     serveur.onNotFound(pageAccueil);
