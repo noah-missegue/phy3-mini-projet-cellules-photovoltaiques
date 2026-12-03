@@ -5,7 +5,7 @@ void CompteurEnergie::demarrer() {
     analogReadResolution(12);
     for (int i = 0; i < NB_PANNEAUX; ++i) {
         pinMode(PINS_PANNEAUX[i], INPUT);
-        analogSetPinAttenuation(PINS_PANNEAUX[i], ADC_11db);  // plage ~0..3.1 V
+        analogSetPinAttenuation(PINS_PANNEAUX[i], ADC_0db);  // plage ~0..0.95 V (cellule 0.5 V)
     }
     remettreAZero();
 }

@@ -1,5 +1,5 @@
 #include "journal.h"
-#include "config.h"
+#include "reglages.h"
 #include <Arduino.h>
 #include <LittleFS.h>
 
@@ -7,7 +7,6 @@ namespace journal {
 
 namespace {
 
-constexpr const char* FICHIER = "/mesures.csv";
 constexpr size_t MARGE_OCTETS = 4096;  // on arrête d'écrire avant que la mémoire soit pleine
 
 bool memoireOk_ = false;
@@ -40,9 +39,7 @@ void executer(const String& cmd) {
     } else if (cmd == "info") {
         afficherInfo();
     } else if (cmd == "effacer") {
-        LittleFS.remove(FICHIER);
-        memoirePleineSignalee_ = false;
-        Serial.println("# Fichier de mesures effacé.");
+        effacer();
     } else if (cmd.length() > 0) {
         Serial.println("# Commandes : lire | info | effacer");
     }
@@ -63,7 +60,7 @@ void ecrire(const char* ligne) {
     Serial.println(ligne);
 
     // En simulation on n'enregistre pas, pour ne pas mélanger avec les vraies mesures
-    if (!memoireOk_ || SIMULATION) return;
+    if (!memoireOk_ || reglages::courants().simulation) return;
 
     if (LittleFS.totalBytes() - LittleFS.usedBytes() < MARGE_OCTETS) {
         if (!memoirePleineSignalee_) Serial.println("# ATTENTION : mémoire pleine, enregistrement arrêté.");
@@ -76,6 +73,19 @@ void ecrire(const char* ligne) {
         f.println(ligne);
         f.close();  // fermer à chaque fois : rien n'est perdu si le courant est coupé
     }
+}
+
+bool memoire(size_t& utilise, size_t& total) {
+    if (!memoireOk_) return false;
+    utilise = LittleFS.usedBytes();
+    total = LittleFS.totalBytes();
+    return true;
+}
+
+void effacer() {
+    if (memoireOk_) LittleFS.remove(FICHIER);
+    memoirePleineSignalee_ = false;
+    Serial.println("# Fichier de mesures effacé.");
 }
 
 void ecrireEnTete(const char* ligne) {

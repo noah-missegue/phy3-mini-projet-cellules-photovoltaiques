@@ -55,7 +55,7 @@ ol{padding-left:22px;max-width:75ch}ol li{margin-bottom:8px}
 <p class="lead">ESP32, 4 panneaux mesurés séparément, 2 servos, une seule alimentation 5 V. Les broches et les valeurs sont celles de <code>config.h</code>.</p>
 
 <figure>
-<svg viewBox="0 0 1080 780" role="img" aria-label="Câblage complet : pour chaque panneau, la résistance de charge est branchée sur le panneau ; le + du panneau va à une broche ADC de l'ESP32 à travers une résistance de protection de 10 kilo-ohms et le moins de chaque panneau à la masse commune. Les servos reçoivent leur signal des broches 18 et 19 ; l'alimentation 5 V alimente à la fois les servos et la broche 5V (VIN) de l'ESP32.">
+<svg viewBox="0 0 1080 780" role="img" aria-label="Câblage complet : pour chaque panneau (cellule 0,5 V, 850 mA), la résistance de charge de 0,56 ohm est branchée sur le panneau et la tension est prise directement à ses bornes ; le + du panneau va à une broche ADC de l'ESP32 à travers une résistance de protection de 10 kilo-ohms et le moins de chaque panneau à la masse commune. Les servos reçoivent leur signal des broches 18 et 19 ; l'alimentation 5 V alimente à la fois les servos et la broche 5V (VIN) de l'ESP32.">
   <g transform="translate(0,30)">
       <path class="w g" d="M70 20V45M70 105V130"/>
       <rect class="box" x="46" y="45" width="48" height="60" rx="3"/>
@@ -65,14 +65,16 @@ ol{padding-left:22px;max-width:75ch}ol li{margin-bottom:8px}
       <path class="w g" d="M70 20H300V75H360"/>
       <path class="w g" d="M200 20V47M200 103V130"/>
       <rect class="res" x="191" y="47" width="18" height="56"/>
-      <text class="tb" x="217" y="80">R charge</text>
+      <text class="tb" x="217" y="74">R charge</text><text class="ts" x="217" y="92">0,56 Ω · 1 W</text>
       <rect class="res" x="360" y="66" width="56" height="18"/>
       <text class="tb" x="388" y="58" text-anchor="middle">10 kΩ</text>
       <text class="ts" x="388" y="102" text-anchor="middle">R protection</text>
       <path class="w b" d="M416 75H480"/>
-      <path class="w g" d="M20 130H200"/>
+      <path class="w g" d="M70 130H200"/>
+      <path class="w g" d="M200 130V145H20"/>
       <circle class="dot" cx="200" cy="20" r="4"/>
-      <circle class="dot" cx="20" cy="130" r="4"/>
+      <circle class="dot" cx="200" cy="130" r="4"/>
+      <circle class="dot" cx="20" cy="145" r="4"/>
       <circle class="dotb" cx="480" cy="75" r="4"/>
   </g>
   <g transform="translate(0,200)">
@@ -84,14 +86,16 @@ ol{padding-left:22px;max-width:75ch}ol li{margin-bottom:8px}
       <path class="w g" d="M70 20H300V75H360"/>
       <path class="w g" d="M200 20V47M200 103V130"/>
       <rect class="res" x="191" y="47" width="18" height="56"/>
-      <text class="tb" x="217" y="80">R charge</text>
+      <text class="tb" x="217" y="74">R charge</text><text class="ts" x="217" y="92">0,56 Ω · 1 W</text>
       <rect class="res" x="360" y="66" width="56" height="18"/>
       <text class="tb" x="388" y="58" text-anchor="middle">10 kΩ</text>
       <text class="ts" x="388" y="102" text-anchor="middle">R protection</text>
       <path class="w b" d="M416 75H480"/>
-      <path class="w g" d="M20 130H200"/>
+      <path class="w g" d="M70 130H200"/>
+      <path class="w g" d="M200 130V145H20"/>
       <circle class="dot" cx="200" cy="20" r="4"/>
-      <circle class="dot" cx="20" cy="130" r="4"/>
+      <circle class="dot" cx="200" cy="130" r="4"/>
+      <circle class="dot" cx="20" cy="145" r="4"/>
       <circle class="dotb" cx="480" cy="75" r="4"/>
   </g>
   <g transform="translate(0,370)">
@@ -103,14 +107,16 @@ ol{padding-left:22px;max-width:75ch}ol li{margin-bottom:8px}
       <path class="w g" d="M70 20H300V75H360"/>
       <path class="w g" d="M200 20V47M200 103V130"/>
       <rect class="res" x="191" y="47" width="18" height="56"/>
-      <text class="tb" x="217" y="80">R charge</text>
+      <text class="tb" x="217" y="74">R charge</text><text class="ts" x="217" y="92">0,56 Ω · 1 W</text>
       <rect class="res" x="360" y="66" width="56" height="18"/>
       <text class="tb" x="388" y="58" text-anchor="middle">10 kΩ</text>
       <text class="ts" x="388" y="102" text-anchor="middle">R protection</text>
       <path class="w b" d="M416 75H480"/>
-      <path class="w g" d="M20 130H200"/>
+      <path class="w g" d="M70 130H200"/>
+      <path class="w g" d="M200 130V145H20"/>
       <circle class="dot" cx="200" cy="20" r="4"/>
-      <circle class="dot" cx="20" cy="130" r="4"/>
+      <circle class="dot" cx="200" cy="130" r="4"/>
+      <circle class="dot" cx="20" cy="145" r="4"/>
       <circle class="dotb" cx="480" cy="75" r="4"/>
   </g>
   <g transform="translate(0,540)">
@@ -122,22 +128,24 @@ ol{padding-left:22px;max-width:75ch}ol li{margin-bottom:8px}
       <path class="w g" d="M70 20H300V75H360"/>
       <path class="w g" d="M200 20V47M200 103V130"/>
       <rect class="res" x="191" y="47" width="18" height="56"/>
-      <text class="tb" x="217" y="80">R charge</text>
+      <text class="tb" x="217" y="74">R charge</text><text class="ts" x="217" y="92">0,56 Ω · 1 W</text>
       <rect class="res" x="360" y="66" width="56" height="18"/>
       <text class="tb" x="388" y="58" text-anchor="middle">10 kΩ</text>
       <text class="ts" x="388" y="102" text-anchor="middle">R protection</text>
       <path class="w b" d="M416 75H480"/>
-      <path class="w g" d="M20 130H200"/>
+      <path class="w g" d="M70 130H200"/>
+      <path class="w g" d="M200 130V145H20"/>
       <circle class="dot" cx="200" cy="20" r="4"/>
-      <circle class="dot" cx="20" cy="130" r="4"/>
+      <circle class="dot" cx="200" cy="130" r="4"/>
+      <circle class="dot" cx="20" cy="145" r="4"/>
       <circle class="dotb" cx="480" cy="75" r="4"/>
   </g>
-  <text class="tb" x="40" y="38">Panneau 1</text>
-  <text class="tb" x="40" y="208">Panneau 2</text>
-  <text class="tb" x="40" y="378">Panneau 3</text>
-  <text class="tb" x="40" y="548">Panneau 4</text>
+  <text class="tb" x="40" y="38">Panneau 1</text><text class="ts" x="128" y="38">0,5 V · 850 mA</text>
+  <text class="tb" x="40" y="208">Panneau 2</text><text class="ts" x="128" y="208">0,5 V · 850 mA</text>
+  <text class="tb" x="40" y="378">Panneau 3</text><text class="ts" x="128" y="378">0,5 V · 850 mA</text>
+  <text class="tb" x="40" y="548">Panneau 4</text><text class="ts" x="128" y="548">0,5 V · 850 mA</text>
   <!-- Bus de masse -->
-  <path class="w g" d="M20 160V720H770"/>
+  <path class="w g" d="M20 175V720H770"/>
   <text class="t" x="40" y="740">masse commune (GND) : − des 4 panneaux, ESP32, servos, powerbank</text>
 
   <!-- ESP32 -->
@@ -197,23 +205,23 @@ ol{padding-left:22px;max-width:75ch}ol li{margin-bottom:8px}
   <span><i style="border-color:var(--blue)"></i>signal</span>
   <span><i style="border-color:currentColor"></i>masse (GND)</span>
 </div>
-<figcaption>Câblage complet. Pour chaque panneau, R charge est branchée directement sur le panneau, et le + du panneau va à la broche ADC à travers R prot. Un point marque une jonction ; deux fils qui se croisent sans point ne sont pas reliés. Une seule alimentation 5 V alimente les servos et l'ESP32 (broche 5V, aussi appelée VIN) ; le port USB ne sert plus qu'à brancher le PC.</figcaption>
+<figcaption>Câblage complet. Pour chaque panneau, R charge est branchée directement sur le panneau. La tension est prise <strong>aux bornes mêmes de R charge</strong> : le haut de R va à la broche ADC à travers R prot., le bas de R va à la masse commune. Un point marque une jonction ; deux fils qui se croisent sans point ne sont pas reliés. Une seule alimentation 5 V alimente les servos et l'ESP32 (broche 5V, aussi appelée VIN) ; le port USB ne sert plus qu'à brancher le PC.</figcaption>
 </figure>
 
 <h2>Principe d'une voie de mesure</h2>
 <p>Chaque panneau débite dans sa résistance de charge, et la broche ADC lit directement la tension à ses bornes. R prot. ne change pas la mesure (l'ADC ne consomme presque rien) : elle limite seulement le courant dans la broche si la tension dépasse 3,3 V, par exemple si R charge se débranche.</p>
-<p class="note"><strong>Condition indispensable : sous charge, la tension du panneau doit rester sous 3,1 V</strong>, même en plein soleil. Au-delà, la mesure plafonne à 3,1 V et la puissance calculée est fausse. Si c'est le cas, diminuer R charge et reporter la valeur dans <code>RESISTANCE_CHARGE_OHM</code>.</p>
+<p class="note"><strong>Cellules sol-expert 0,5 V / 850 mA : R charge ≈ 0,56 Ω, au moins 1 W.</strong> L'ADC lit de 0 à 0,95 V, ce qui suffit pour une cellule de 0,5 V. R étant très faible, la souder au plus court sur la cellule et prendre la tension directement à ses bornes : la résistance des fils fausserait sinon la puissance.</p>
 
 <h2>Tableau de raccordement</h2>
 <div class="scroll">
 <table class="stack">
 <thead><tr><th>De</th><th>Vers</th><th>Remarque</th></tr></thead>
 <tbody>
-<tr><td>+ panneau 1, via R prot.</td><td class="ks">GPIO 34</td><td>entrée seule, ADC1</td></tr>
-<tr><td>+ panneau 2, via R prot.</td><td class="ks">GPIO 35</td><td>entrée seule, ADC1</td></tr>
-<tr><td>+ panneau 3, via R prot.</td><td class="ks">GPIO 32</td><td>ADC1</td></tr>
-<tr><td>+ panneau 4, via R prot.</td><td class="ks">GPIO 33</td><td>ADC1</td></tr>
-<tr><td>− des 4 panneaux</td><td>GND ESP32</td><td>masse commune</td></tr>
+<tr><td>Haut de R charge 1, via R prot.</td><td class="ks">GPIO 34</td><td>entrée seule, ADC1</td></tr>
+<tr><td>Haut de R charge 2, via R prot.</td><td class="ks">GPIO 35</td><td>entrée seule, ADC1</td></tr>
+<tr><td>Haut de R charge 3, via R prot.</td><td class="ks">GPIO 32</td><td>ADC1</td></tr>
+<tr><td>Haut de R charge 4, via R prot.</td><td class="ks">GPIO 33</td><td>ADC1</td></tr>
+<tr><td>Borne basse de chaque R charge</td><td>GND ESP32</td><td>masse commune, prise sur R et non sur le − du panneau</td></tr>
 <tr><td>Servo azimut, fil orange</td><td class="ks">GPIO 18</td><td>signal</td></tr>
 <tr><td>Servo inclinaison, fil orange</td><td class="ks">GPIO 19</td><td>signal</td></tr>
 <tr><td>Servos, fils rouges</td><td class="k5">+5 V de l'alimentation</td><td>jamais le 5 V ou le 3,3 V de l'ESP32</td></tr>
@@ -229,10 +237,10 @@ ol{padding-left:22px;max-width:75ch}ol li{margin-bottom:8px}
 <h2>Vérifications avant de brancher l'ESP32</h2>
 <ol>
 <li>Au soleil, mesurer au multimètre la <strong>tension à vide</strong> de chaque panneau, sans rien de branché.</li>
-<li>Brancher R charge sur un panneau en plein soleil, puis mesurer la tension à ses bornes : elle doit rester <strong>sous 3,1 V</strong>. Sinon, diminuer R charge.</li>
+<li>Brancher R charge sur un panneau en plein soleil, puis mesurer la tension à ses bornes : environ 0,5 V attendus, et <strong>toujours sous 0,95 V</strong>.</li>
 <li>Vérifier au multimètre (continuité) que le − des panneaux, le GND de l'ESP32 et le GND des servos sont bien reliés.</li>
 <li>Vérifier qu'aucun fil +5 V n'arrive sur une broche GPIO ni sur la broche 3V3.</li>
-<li>Mesurer la vraie valeur de R charge et la reporter dans <code>RESISTANCE_CHARGE_OHM</code> (<code>RAPPORT_DIVISEUR</code> reste à 1.0).</li>
+<li>Mesurer la vraie valeur de R charge (multimètre en mode 4 fils si possible, sinon soustraire la résistance des pointes court-circuitées) et la reporter dans <code>RESISTANCE_CHARGE_OHM</code> (<code>RAPPORT_DIVISEUR</code> reste à 1.0).</li>
 </ol>
 <p class="note">Certaines powerbanks s'éteignent seules quand le courant consommé est faible. Si c'est le cas, l'ESP32 redémarre et l'heure repart de <code>DATE_HEURE_DEPART</code>. Tester la powerbank une heure avant la vraie mesure.</p>
 <p class="note"><strong>Servos et ESP32 sur la même alimentation.</strong> Quand les servos démarrent, ils tirent un pic de courant qui peut faire chuter le 5 V et redémarrer l'ESP32 (l'heure repartirait de <code>DATE_HEURE_DEPART</code>). Pour l'éviter : garder le condensateur de 1000 µF près des servos, tirer des fils séparés depuis l'alimentation vers l'ESP32 et vers les servos, et utiliser une alimentation d'au moins 2 A.</p>

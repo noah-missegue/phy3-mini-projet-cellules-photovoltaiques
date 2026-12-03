@@ -1,12 +1,15 @@
 // =============================================================================
 //  TRACKER SOLAIRE 2 AXES - ESP32
 //
-//  1. Calcule la position du soleil à partir de l'heure et de la position GPS
-//     du tracker (config.h).
+//  0. Crée un réseau WiFi : depuis un téléphone, la page http://192.168.4.1
+//     permet de choisir le mode (normal / simulation), la date, l'heure et les
+//     coordonnées, puis de lancer ou d'arrêter le tracker.
+//  1. Calcule la position du soleil à partir de l'heure et des coordonnées.
 //  2. Oriente les 4 panneaux avec deux servos (rotation + inclinaison).
 //  3. Mesure la puissance de chaque panneau et intègre l'énergie de la journée.
 //  4. Enregistre les données en CSV dans la mémoire flash et les affiche sur le
 //     port série (115200 bauds). Commandes série : lire | info | effacer
+//     Le fichier se télécharge aussi depuis la page web.
 // =============================================================================
 #include <Arduino.h>
 #include "config.h"
@@ -16,11 +19,14 @@
 #include "monture.h"
 #include "compteur_energie.h"
 #include "journal.h"
+#include "reglages.h"
+#include "serveur_web.h"
 
 Monture         monture;
 CompteurEnergie compteur;
 
 PositionSoleil soleil{};
+bool     actif            = false;  // false : en attente d'un lancement depuis la page web
 int      jourCourant      = -1;
 uint32_t dernierSuiviMs   = 0;
 uint32_t derniereMesureMs = 0;
@@ -28,15 +34,17 @@ uint32_t dernierLogMs     = 0;
 
 // En simulation, le temps défile plus vite : on raccourcit les périodes en conséquence
 uint32_t periodeAjustee(uint32_t periodeMs) {
-    if (!SIMULATION) return periodeMs;
-    const uint32_t p = static_cast<uint32_t>(periodeMs / SIMULATION_FACTEUR);
+    const Reglages& r = reglages::courants();
+    if (!r.simulation) return periodeMs;
+    const uint32_t p = static_cast<uint32_t>(periodeMs / r.facteurSimulation);
     return p < 50 ? 50 : p;
 }
 
 // -----------------------------------------------------------------------------
 
 void suivreSoleil(time_t instant) {
-    soleil = calculerPositionSoleil(instant, LATITUDE_DEG, LONGITUDE_DEG);
+    const Reglages& r = reglages::courants();
+    soleil = calculerPositionSoleil(instant, r.latitude_deg, r.longitude_deg);
 
     if (soleil.elevation_deg >= ELEVATION_MIN_SUIVI_DEG) {
         monture.viser(soleilVersServos(soleil.azimut_deg, soleil.elevation_deg));
@@ -96,50 +104,130 @@ void verifierChangementDeJour(time_t instant) {
 }
 
 // -----------------------------------------------------------------------------
+//  Commandes venant de la page web
 
-void setup() {
-    Serial.begin(115200);
-    delay(500);
-    Serial.println("\n# Tracker solaire - démarrage");
-    Serial.printf("# Position : lat %.4f, lon %.4f\n", LATITUDE_DEG, LONGITUDE_DEG);
+void lancer(const Reglages& r, time_t departLocal) {
+    if (actif) enregistrerBilanJournee();  // relance : bilan de la session précédente
 
-    journal::demarrer();
-    horloge::demarrer();
-    monture.demarrer();
-    compteur.demarrer();
+    reglages::enregistrer(r);
+    horloge::regler(departLocal);
+    compteur.remettreAZero();
 
     const time_t maintenant = horloge::maintenantUtc();
     jourCourant = horloge::jourLocal(maintenant);
     suivreSoleil(maintenant);
 
-    // Repère dans le fichier : permet de voir un redémarrage (l'heure repart de zéro)
-    char repere[64];
-    snprintf(repere, sizeof(repere), "# Démarrage à %s", DATE_HEURE_DEPART);
+    // Repère dans le fichier : début d'une nouvelle série de mesures
+    char repere[128];
+    if (r.simulation) {
+        snprintf(repere, sizeof(repere), "# Démarrage à %s (SIMULATION x%.0f, lat %.4f, lon %.4f, UTC%+.1f)",
+                 horloge::formaterLocal(maintenant).c_str(), r.facteurSimulation,
+                 r.latitude_deg, r.longitude_deg, r.decalageUtc_h);
+    } else {
+        snprintf(repere, sizeof(repere), "# Démarrage à %s (lat %.4f, lon %.4f, UTC%+.1f)",
+                 horloge::formaterLocal(maintenant).c_str(),
+                 r.latitude_deg, r.longitude_deg, r.decalageUtc_h);
+    }
     enregistrerEnTeteCsv();
     journal::ecrire(repere);
     enregistrerLigneCsv(maintenant);
+
+    dernierSuiviMs = dernierLogMs = millis();
+    actif = true;
+}
+
+void arreter() {
+    if (!actif) return;
+    const time_t maintenant = horloge::maintenantUtc();
+    enregistrerLigneCsv(maintenant);
+    enregistrerBilanJournee();
+    char repere[64];
+    snprintf(repere, sizeof(repere), "# Arrêt à %s", horloge::formaterLocal(maintenant).c_str());
+    journal::ecrire(repere);
+    actif = false;
+    monture.allerPositionNuit();
+}
+
+String etatJson() {
+    const Reglages& r = reglages::courants();
+    const AnglesServos& c = monture.consigne();
+    const AnglesServos& a = monture.positionActuelle();
+    size_t utilise = 0, total = 0;
+    journal::memoire(utilise, total);
+
+    String json;
+    json.reserve(640);
+    char tampon[160];
+    snprintf(tampon, sizeof(tampon), "{\"actif\":%s,\"simulation\":%s,\"facteur\":%.0f,",
+             actif ? "true" : "false", r.simulation ? "true" : "false", r.facteurSimulation);
+    json += tampon;
+    if (actif) {
+        snprintf(tampon, sizeof(tampon), "\"heure\":\"%s\",\"soleil_az\":%.2f,\"soleil_el\":%.2f,",
+                 horloge::formaterLocal(horloge::maintenantUtc()).c_str(),
+                 soleil.azimut_deg, soleil.elevation_deg);
+    } else {
+        snprintf(tampon, sizeof(tampon), "\"heure\":null,\"soleil_az\":null,\"soleil_el\":null,");
+    }
+    json += tampon;
+    snprintf(tampon, sizeof(tampon),
+             "\"servo_az\":%.1f,\"servo_inc\":%.1f,\"consigne_az\":%.1f,\"consigne_inc\":%.1f,\"retourne\":%s,",
+             a.azimut, a.inclinaison, c.azimut, c.inclinaison, c.retourne ? "true" : "false");
+    json += tampon;
+    json += "\"panneaux\":[";
+    for (int i = 0; i < NB_PANNEAUX; ++i) {
+        snprintf(tampon, sizeof(tampon), "%s{\"u\":%.3f,\"p\":%.4f,\"e\":%.5f}",
+                 i ? "," : "", compteur.tension_V(i), compteur.puissance_W(i), compteur.energie_Wh(i));
+        json += tampon;
+    }
+    snprintf(tampon, sizeof(tampon),
+             "],\"p_tot\":%.4f,\"e_tot\":%.5f,\"memoire_utilisee\":%u,\"memoire_totale\":%u,",
+             compteur.puissanceTotale_W(), compteur.energieTotale_Wh(),
+             static_cast<unsigned>(utilise), static_cast<unsigned>(total));
+    json += tampon;
+    snprintf(tampon, sizeof(tampon), "\"lat\":%.6f,\"lon\":%.6f,\"utc\":%.2f}",
+             r.latitude_deg, r.longitude_deg, r.decalageUtc_h);
+    json += tampon;
+    return json;
+}
+
+// -----------------------------------------------------------------------------
+
+void setup() {
+    Serial.begin(115200);
+    delay(500);
+    Serial.println("\n# Tracker solaire - démarrage");
+
+    reglages::charger();
+    journal::demarrer();
+    monture.demarrer();
+    compteur.demarrer();
+    serveur_web::demarrer({etatJson, lancer, arreter});
+
+    Serial.println("# En attente : lancer le tracker depuis la page web.");
 }
 
 void loop() {
     const uint32_t ms = millis();
 
-    if (ms - dernierSuiviMs >= periodeAjustee(PERIODE_SUIVI_MS)) {
+    if (actif && ms - dernierSuiviMs >= periodeAjustee(PERIODE_SUIVI_MS)) {
         dernierSuiviMs = ms;
         const time_t maintenant = horloge::maintenantUtc();
         verifierChangementDeJour(maintenant);
         suivreSoleil(maintenant);
     }
 
+    // Mesure aussi en attente, pour voir les panneaux en direct sur la page
     if (ms - derniereMesureMs >= PERIODE_MESURE_MS) {
         derniereMesureMs = ms;
         compteur.mesurer();
     }
 
-    if (ms - dernierLogMs >= periodeAjustee(PERIODE_LOG_MS)) {
+    if (actif && ms - dernierLogMs >= periodeAjustee(PERIODE_LOG_MS)) {
         dernierLogMs = ms;
         enregistrerLigneCsv(horloge::maintenantUtc());
     }
 
+    serveur_web::traiter();
     journal::traiterCommandes();
     monture.mettreAJour();
 }

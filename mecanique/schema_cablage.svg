@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="780" viewBox="0 0 1080 780" role="img" aria-label="Câblage complet : pour chaque panneau, la résistance de charge est branchée sur le panneau ; le + du panneau va à une broche ADC de l'ESP32 à travers une résistance de protection de 10 kilo-ohms et le moins de chaque panneau à la masse commune. Les servos reçoivent leur signal des broches 18 et 19 ; l'alimentation 5 V alimente à la fois les servos et la broche 5V (VIN) de l'ESP32.">
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="780" viewBox="0 0 1080 780" role="img" aria-label="Câblage complet : pour chaque panneau (cellule 0,5 V, 850 mA), la résistance de charge de 0,56 ohm est branchée sur le panneau et la tension est prise directement à ses bornes ; le + du panneau va à une broche ADC de l'ESP32 à travers une résistance de protection de 10 kilo-ohms et le moins de chaque panneau à la masse commune. Les servos reçoivent leur signal des broches 18 et 19 ; l'alimentation 5 V alimente à la fois les servos et la broche 5V (VIN) de l'ESP32.">
 <style>
 text{font-family:Literata,Georgia,serif;fill:#10131a}
 .w{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -21,14 +21,16 @@ text{font-family:Literata,Georgia,serif;fill:#10131a}
       <path class="w g" d="M70 20H300V75H360"/>
       <path class="w g" d="M200 20V47M200 103V130"/>
       <rect class="res" x="191" y="47" width="18" height="56"/>
-      <text class="tb" x="217" y="80">R charge</text>
+      <text class="tb" x="217" y="74">R charge</text><text class="ts" x="217" y="92">0,56 Ω · 1 W</text>
       <rect class="res" x="360" y="66" width="56" height="18"/>
       <text class="tb" x="388" y="58" text-anchor="middle">10 kΩ</text>
       <text class="ts" x="388" y="102" text-anchor="middle">R protection</text>
       <path class="w b" d="M416 75H480"/>
-      <path class="w g" d="M20 130H200"/>
+      <path class="w g" d="M70 130H200"/>
+      <path class="w g" d="M200 130V145H20"/>
       <circle class="dot" cx="200" cy="20" r="4"/>
-      <circle class="dot" cx="20" cy="130" r="4"/>
+      <circle class="dot" cx="200" cy="130" r="4"/>
+      <circle class="dot" cx="20" cy="145" r="4"/>
       <circle class="dotb" cx="480" cy="75" r="4"/>
   </g>
   <g transform="translate(0,200)">
@@ -40,14 +42,16 @@ text{font-family:Literata,Georgia,serif;fill:#10131a}
       <path class="w g" d="M70 20H300V75H360"/>
       <path class="w g" d="M200 20V47M200 103V130"/>
       <rect class="res" x="191" y="47" width="18" height="56"/>
-      <text class="tb" x="217" y="80">R charge</text>
+      <text class="tb" x="217" y="74">R charge</text><text class="ts" x="217" y="92">0,56 Ω · 1 W</text>
       <rect class="res" x="360" y="66" width="56" height="18"/>
       <text class="tb" x="388" y="58" text-anchor="middle">10 kΩ</text>
       <text class="ts" x="388" y="102" text-anchor="middle">R protection</text>
       <path class="w b" d="M416 75H480"/>
-      <path class="w g" d="M20 130H200"/>
+      <path class="w g" d="M70 130H200"/>
+      <path class="w g" d="M200 130V145H20"/>
       <circle class="dot" cx="200" cy="20" r="4"/>
-      <circle class="dot" cx="20" cy="130" r="4"/>
+      <circle class="dot" cx="200" cy="130" r="4"/>
+      <circle class="dot" cx="20" cy="145" r="4"/>
       <circle class="dotb" cx="480" cy="75" r="4"/>
   </g>
   <g transform="translate(0,370)">
@@ -59,14 +63,16 @@ text{font-family:Literata,Georgia,serif;fill:#10131a}
       <path class="w g" d="M70 20H300V75H360"/>
       <path class="w g" d="M200 20V47M200 103V130"/>
       <rect class="res" x="191" y="47" width="18" height="56"/>
-      <text class="tb" x="217" y="80">R charge</text>
+      <text class="tb" x="217" y="74">R charge</text><text class="ts" x="217" y="92">0,56 Ω · 1 W</text>
       <rect class="res" x="360" y="66" width="56" height="18"/>
       <text class="tb" x="388" y="58" text-anchor="middle">10 kΩ</text>
       <text class="ts" x="388" y="102" text-anchor="middle">R protection</text>
       <path class="w b" d="M416 75H480"/>
-      <path class="w g" d="M20 130H200"/>
+      <path class="w g" d="M70 130H200"/>
+      <path class="w g" d="M200 130V145H20"/>
       <circle class="dot" cx="200" cy="20" r="4"/>
-      <circle class="dot" cx="20" cy="130" r="4"/>
+      <circle class="dot" cx="200" cy="130" r="4"/>
+      <circle class="dot" cx="20" cy="145" r="4"/>
       <circle class="dotb" cx="480" cy="75" r="4"/>
   </g>
   <g transform="translate(0,540)">
@@ -78,22 +84,24 @@ text{font-family:Literata,Georgia,serif;fill:#10131a}
       <path class="w g" d="M70 20H300V75H360"/>
       <path class="w g" d="M200 20V47M200 103V130"/>
       <rect class="res" x="191" y="47" width="18" height="56"/>
-      <text class="tb" x="217" y="80">R charge</text>
+      <text class="tb" x="217" y="74">R charge</text><text class="ts" x="217" y="92">0,56 Ω · 1 W</text>
       <rect class="res" x="360" y="66" width="56" height="18"/>
       <text class="tb" x="388" y="58" text-anchor="middle">10 kΩ</text>
       <text class="ts" x="388" y="102" text-anchor="middle">R protection</text>
       <path class="w b" d="M416 75H480"/>
-      <path class="w g" d="M20 130H200"/>
+      <path class="w g" d="M70 130H200"/>
+      <path class="w g" d="M200 130V145H20"/>
       <circle class="dot" cx="200" cy="20" r="4"/>
-      <circle class="dot" cx="20" cy="130" r="4"/>
+      <circle class="dot" cx="200" cy="130" r="4"/>
+      <circle class="dot" cx="20" cy="145" r="4"/>
       <circle class="dotb" cx="480" cy="75" r="4"/>
   </g>
-  <text class="tb" x="40" y="38">Panneau 1</text>
-  <text class="tb" x="40" y="208">Panneau 2</text>
-  <text class="tb" x="40" y="378">Panneau 3</text>
-  <text class="tb" x="40" y="548">Panneau 4</text>
+  <text class="tb" x="40" y="38">Panneau 1</text><text class="ts" x="128" y="38">0,5 V · 850 mA</text>
+  <text class="tb" x="40" y="208">Panneau 2</text><text class="ts" x="128" y="208">0,5 V · 850 mA</text>
+  <text class="tb" x="40" y="378">Panneau 3</text><text class="ts" x="128" y="378">0,5 V · 850 mA</text>
+  <text class="tb" x="40" y="548">Panneau 4</text><text class="ts" x="128" y="548">0,5 V · 850 mA</text>
   <!-- Bus de masse -->
-  <path class="w g" d="M20 160V720H770"/>
+  <path class="w g" d="M20 175V720H770"/>
   <text class="t" x="40" y="740">masse commune (GND) : − des 4 panneaux, ESP32, servos, powerbank</text>
 
   <!-- ESP32 -->

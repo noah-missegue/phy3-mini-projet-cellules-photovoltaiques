@@ -6,24 +6,22 @@
 #include <cstdint>
 
 // -----------------------------------------------------------------------------
-// 1. Position du tracker sur Terre (degrés décimaux)
+// 1. Réseau WiFi créé par l'ESP32 (page de commande : http://192.168.4.1)
+//    Se connecter à ce réseau avec un téléphone ou une tablette.
 // -----------------------------------------------------------------------------
-constexpr double LATITUDE_DEG  = 46.5197;   // + Nord / - Sud     (ex. Lausanne)
-constexpr double LONGITUDE_DEG = 6.6323;    // + Est  / - Ouest
+constexpr const char* WIFI_NOM          = "Tracker-Solaire";
+constexpr const char* WIFI_MOT_DE_PASSE = "soleil2026";  // au moins 8 caractères
 
 // -----------------------------------------------------------------------------
-// 2. Date et heure au démarrage de l'ESP32 (heure locale)
-//    L'ESP32 compte ensuite le temps tout seul à partir de cette valeur.
-//    ATTENTION : à chaque redémarrage, il repart de cette heure-là.
+// 2. Valeurs PAR DÉFAUT des réglages
+//    Elles se modifient ensuite depuis la page web, qui les garde en mémoire
+//    (même après une coupure de courant). La date et l'heure se donnent
+//    uniquement depuis la page web, au moment de lancer le tracker.
 // -----------------------------------------------------------------------------
-constexpr const char* DATE_HEURE_DEPART = "2026-12-02 08:00:00";  // "AAAA-MM-JJ HH:MM:SS"
-constexpr double      DECALAGE_UTC_H    = 1.0;  // Suisse : +1 en hiver, +2 en été
-
-// Mode simulation : le temps défile en accéléré à partir de DATE_HEURE_DEPART,
-// pour tester la mécanique sur une journée complète en quelques minutes.
-// (L'énergie mesurée dans ce mode n'a pas de sens physique.)
-constexpr bool   SIMULATION         = false;
-constexpr double SIMULATION_FACTEUR = 600.0;  // 1 s réelle = 10 min simulées
+constexpr double LATITUDE_DEG       = 46.5197;  // + Nord / - Sud     (ex. Lausanne)
+constexpr double LONGITUDE_DEG      = 6.6323;   // + Est  / - Ouest
+constexpr double DECALAGE_UTC_H     = 1.0;      // Suisse : +1 en hiver, +2 en été
+constexpr double SIMULATION_FACTEUR = 600.0;    // simulation : 1 s réelle = 10 min simulées
 
 // -----------------------------------------------------------------------------
 // 3. Servomoteurs (servos standard 0..180°)
@@ -64,16 +62,18 @@ constexpr double NUIT_INCLINAISON_SERVO_DEG = 90.0;  // panneaux à plat
 
 // -----------------------------------------------------------------------------
 // 4. Mesure de l'énergie des 4 panneaux
-//    Chaque panneau débite dans une résistance de charge R. La tension aux bornes
-//    est lue directement par l'ADC (à travers une résistance de protection de
-//    10 kOhm) : sous charge, elle doit rester sous 3.1 V, sinon la mesure plafonne.
+//    Cellules sol-expert : 0.5 V / 850 mA au point de puissance max (~0.43 W).
+//    Chaque panneau débite dans une résistance de charge R ≈ 0.5 / 0.85 ≈ 0.6 Ohm.
+//    La tension aux bornes est lue directement par l'ADC (à travers une résistance
+//    de protection de 10 kOhm), en plage 0 dB (~0..0.95 V) pour plus de précision :
+//    elle doit rester sous 0.95 V, sinon la mesure plafonne.
 //    P = U^2 / R, et E = intégrale de P dt.
 //    Utiliser uniquement les broches ADC1 (32..39) : l'ADC2 est inutilisable avec le WiFi.
 // -----------------------------------------------------------------------------
 constexpr int    NB_PANNEAUX = 4;
 constexpr int    PINS_PANNEAUX[NB_PANNEAUX] = {34, 35, 32, 33};
 constexpr double RAPPORT_DIVISEUR      = 1.0;   // 1.0 = sans pont diviseur ; sinon (R1 + R2) / R2
-constexpr double RESISTANCE_CHARGE_OHM = 10.0;  // résistance de charge de chaque panneau
+constexpr double RESISTANCE_CHARGE_OHM = 0.56;  // R de charge (valeur MESURÉE), >= 1 W
 constexpr int    ECHANTILLONS_ADC      = 16;    // moyenne pour réduire le bruit
 
 // -----------------------------------------------------------------------------

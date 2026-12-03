@@ -1,0 +1,104 @@
+#include "serveur_web.h"
+#include "config.h"
+#include "horloge.h"
+#include "journal.h"
+#include "page_web.h"
+#include <WiFi.h>
+#include <WebServer.h>
+#include <LittleFS.h>
+
+namespace serveur_web {
+
+namespace {
+
+WebServer serveur(80);
+ActionsTracker actions_;
+
+void erreur(const String& message) {
+    serveur.send(400, "text/plain; charset=utf-8", message);
+}
+
+// Lit un nombre du formulaire et vérifie qu'il est dans [min, max]
+bool lireNombre(const char* nom, double min, double max, double& valeur) {
+    if (!serveur.hasArg(nom)) return false;
+    const String texte = serveur.arg(nom);
+    char* fin = nullptr;
+    valeur = strtod(texte.c_str(), &fin);
+    return fin != texte.c_str() && *fin == '\0' && valeur >= min && valeur <= max;
+}
+
+void pageAccueil() {
+    serveur.send_P(200, "text/html; charset=utf-8", PAGE_WEB);
+}
+
+void etat() {
+    serveur.sendHeader("Cache-Control", "no-store");
+    serveur.send(200, "application/json", actions_.etatJson());
+}
+
+void lancer() {
+    Reglages r = reglages::courants();
+    r.simulation = serveur.arg("mode") == "simulation";
+
+    if (!lireNombre("lat", -90, 90, r.latitude_deg))      return erreur("Latitude invalide (-90 à 90).");
+    if (!lireNombre("lon", -180, 180, r.longitude_deg))   return erreur("Longitude invalide (-180 à 180).");
+    if (!lireNombre("utc", -12, 14, r.decalageUtc_h))     return erreur("Décalage UTC invalide (-12 à 14).");
+    if (r.simulation && !lireNombre("facteur", 1, 10000, r.facteurSimulation))
+        return erreur("Facteur de simulation invalide (1 à 10000).");
+
+    time_t departLocal;
+    if (!horloge::lireDateHeure(serveur.arg("date").c_str(), departLocal))
+        return erreur("Date ou heure invalide.");
+
+    actions_.lancer(r, departLocal);
+    etat();
+}
+
+void arreter() {
+    actions_.arreter();
+    etat();
+}
+
+void telecharger() {
+    File f = LittleFS.open(journal::FICHIER, "r");
+    if (!f) {
+        serveur.send(404, "text/plain; charset=utf-8", "Aucune mesure enregistrée.");
+        return;
+    }
+    serveur.sendHeader("Content-Disposition", "attachment; filename=\"mesures.csv\"");
+    serveur.streamFile(f, "text/csv");
+    f.close();
+}
+
+void effacer() {
+    journal::effacer();
+    etat();
+}
+
+}  // namespace
+
+void demarrer(const ActionsTracker& actions) {
+    actions_ = actions;
+
+    WiFi.mode(WIFI_AP);
+    WiFi.softAP(WIFI_NOM, WIFI_MOT_DE_PASSE);
+    WiFi.setSleep(false);  // page plus réactive
+
+    serveur.on("/", HTTP_GET, pageAccueil);
+    serveur.on("/etat", HTTP_GET, etat);
+    serveur.on("/lancer", HTTP_POST, lancer);
+    serveur.on("/arreter", HTTP_POST, arreter);
+    serveur.on("/mesures.csv", HTTP_GET, telecharger);
+    serveur.on("/effacer", HTTP_POST, effacer);
+    serveur.onNotFound(pageAccueil);
+    serveur.begin();
+
+    Serial.printf("# WiFi \"%s\" (mot de passe \"%s\") -> page http://%s\n",
+                  WIFI_NOM, WIFI_MOT_DE_PASSE, WiFi.softAPIP().toString().c_str());
+}
+
+void traiter() {
+    serveur.handleClient();
+}
+
+}  // namespace serveur_web
