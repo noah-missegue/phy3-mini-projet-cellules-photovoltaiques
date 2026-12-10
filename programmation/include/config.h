@@ -99,6 +99,22 @@ constexpr double RESISTANCES_FIXES_OHM[NB_CELLULES_FIXES] = {1.0, 1.0};
 constexpr double FACTEUR_CELLULES_FIXES = 4.0 / NB_CELLULES_FIXES;  // = 2
 
 // -----------------------------------------------------------------------------
+// 4c. Consommation du tracker (énergie tirée à l'alimentation)
+//    Même principe que les cellules : les fils marron des 2 servos passent par
+//    une R mesure de 1 Ohm avant le bornier GND, et le haut de R mesure va
+//    directement à une broche ADC1 (plage 0 dB, ~0..0.95 V, donc I <= ~0.95 A).
+//    I = U / R_mesure ;  P = U_alim x (I + COURANT_ESP32_A) ;  E = intégrale de P dt
+//    U_alim (tension réglée sur l'alimentation) s'entre sur la page web au
+//    lancement du suivi du soleil. Pas de mesure en simulation ni en test moteurs.
+// -----------------------------------------------------------------------------
+constexpr int    PIN_CONSO          = 1;     // haut de R mesure (ADC1)
+constexpr double R_MESURE_CONSO_OHM = 1.0;   // valeur MESURÉE de R mesure
+// Courant de l'ESP32 seul (WiFi actif), qui ne passe pas par R mesure :
+// le mesurer une fois au multimètre en série sur le fil +5 V de la broche 5V.
+constexpr double COURANT_ESP32_A    = 0.10;
+constexpr double TENSION_ALIM_V     = 5.0;   // valeur proposée par défaut sur la page
+
+// -----------------------------------------------------------------------------
 // 5. Cadencement (en temps réel)
 // -----------------------------------------------------------------------------
 constexpr uint32_t PERIODE_MESURE_MS = 1000;   // mesure + intégration de l'énergie

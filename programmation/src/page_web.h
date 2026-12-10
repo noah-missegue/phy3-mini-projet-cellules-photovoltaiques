@@ -111,6 +111,7 @@ th{font-weight:600;color:var(--doux);font-size:.8rem}
       <div class="signe"><input type="number" id="lon" step="any" inputmode="decimal"><button type="button" class="secondaire" data-signe="lon" aria-label="Changer le signe de la longitude">±</button></div></div>
     <label class="champ"><span>Décalage UTC (h)</span><input type="number" id="utc" step="0.5" inputmode="decimal"></label>
     <label class="champ" id="bloc-facteur"><span>Accélération (×)</span><input type="number" id="facteur" min="1" max="10000" step="1" inputmode="numeric"></label>
+    <label class="champ" id="bloc-ualim"><span>Tension de l'alimentation (V)</span><input type="number" id="ualim" min="3" max="7" step="0.01" inputmode="decimal"></label>
   </div>
 
   <div id="bloc-test">
@@ -154,6 +155,9 @@ th{font-weight:600;color:var(--doux);font-size:.8rem}
     <div class="mesure"><span>Énergie totale (mobiles)</span><b id="v-etot">—</b></div>
     <div class="mesure"><span id="txt-ptot-fixes">Puissance totale (fixes)</span><b id="v-ptot-fixes">—</b></div>
     <div class="mesure"><span id="txt-etot-fixes">Énergie totale (fixes)</span><b id="v-etot-fixes">—</b></div>
+    <div class="mesure"><span id="txt-pconso">Consommation (servos + ESP32)</span><b id="v-pconso">—</b></div>
+    <div class="mesure"><span>Énergie consommée</span><b id="v-econso">—</b></div>
+    <div class="mesure large"><span>Bilan net (énergie mobiles − énergie consommée)</span><b id="v-enet">—</b></div>
   </div>
   <table>
     <thead><tr><th>Panneau</th><th>U (V)</th><th>P (mW)</th><th>E (mWh)</th></tr></thead>
@@ -215,11 +219,13 @@ function majAffichageMode() {
   $("btn-lancer").classList.remove("cache");
   if (test) { majTest(); return; }
   $("bloc-facteur").classList.toggle("cache", !sim);
+  $("bloc-ualim").classList.toggle("cache", sim);  // consommation : suivi du soleil seulement
   const f = Number($("facteur").value) || 600;
   $("aide-mode").textContent = sim
     ? "Journée d'aujourd'hui à cette position, en accéléré ×" + f + " (1 s réelle = " + dureeTexte(f) + ") : "
       + "elle démarre tout de suite au lever du soleil et s'arrête toute seule au coucher, en position 0. Rien n'est enregistré."
-    : "Le tracker suit le soleil en temps réel et enregistre une ligne par minute, du lever au coucher du soleil.";
+    : "Le tracker suit le soleil en temps réel et enregistre une ligne par minute, du lever au coucher du soleil. "
+      + "Entrer la tension réglée sur l'alimentation : elle sert à calculer l'énergie consommée.";
   majDecalage();
 }
 function dureeTexte(s) {
@@ -298,6 +304,8 @@ async function envoyer(url, donnees) {
 
 $("btn-lancer").onclick = async () => {
   let date;
+  const u = parseFloat($("ualim").value);
+  if (mode() === "normal" && !(u >= 3 && u <= 7)) return message("Entrer la tension de l'alimentation (3 à 7 V).", "erreur");
   if (heureTelephone()) {
     const d = new Date();
     date = dateIso(d) + " " + heureIso(d);
@@ -312,7 +320,7 @@ $("btn-lancer").onclick = async () => {
   try {
     await envoyer("/lancer", {
       mode: mode(), date: date, lat: $("lat").value, lon: $("lon").value,
-      utc: $("utc").value, facteur: $("facteur").value
+      utc: $("utc").value, facteur: $("facteur").value, ualim: $("ualim").value
     });
     message(mode() === "simulation" ? "Simulation lancée." : "Suivi du soleil lancé.", "ok");
   } catch (e) { message(e.message, "erreur"); }
@@ -357,6 +365,7 @@ function afficherEtat(e) {
     $("lat").value = e.lat;
     $("lon").value = e.lon;
     $("facteur").value = e.facteur;
+    $("ualim").value = e.ualim;
     if (e.actif && e.simulation) $("mode-sim").checked = true;
     majAffichageMode();
   }
@@ -380,6 +389,13 @@ function afficherEtat(e) {
     + e.fixes.map((p, i) => ligne("Fixe " + (i + 1) + " " + fx, p)).join("");
   $("v-ptot-fixes").textContent = fixe(e.p_tot_fixes * 1000, 0, " mW");
   $("v-etot-fixes").textContent = fixe(e.e_tot_fixes * 1000, 2, " mWh");
+  // Consommation : seulement pendant le suivi du soleil
+  $("txt-pconso").textContent = e.conso
+    ? "Consommation (" + e.i_conso.toFixed(3) + " A sous " + e.ualim.toFixed(2) + " V)"
+    : "Consommation (servos + ESP32)";
+  $("v-pconso").textContent = e.conso ? fixe(e.p_conso * 1000, 0, " mW") : "—";
+  $("v-econso").textContent = e.conso ? fixe(e.e_conso * 1000, 2, " mWh") : "—";
+  $("v-enet").textContent = e.conso ? fixe((e.e_tot - e.e_conso) * 1000, 2, " mWh") : "—";
   $("aide-fixes").textContent = "Cellules fixes : P et E sont multipliées par " + e.facteur_fixes
     + " (" + e.fixes.length + " cellules = " + Math.round(e.fixes.length * e.facteur_fixes) + " panneaux fixes équivalents).";
   $("btn-lancer").classList.toggle("cache", mode() === "test");

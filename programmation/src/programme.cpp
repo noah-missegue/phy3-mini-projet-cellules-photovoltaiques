@@ -8,6 +8,7 @@
 //  2. Oriente les 4 panneaux avec deux servos (rotation + inclinaison).
 //  3. Mesure la puissance de chaque panneau et intègre l'énergie de la journée,
 //     ainsi que celle de 2 cellules fixes (x2 = 4 panneaux fixes équivalents).
+//     En suivi du soleil, mesure aussi l'énergie consommée (servos + ESP32).
 //  4. Enregistre les données en CSV dans la mémoire flash (mesures.csv pour les
 //     panneaux mobiles, mesures_fixes.csv pour les cellules fixes) et les affiche
 //     sur le port série (115200 bauds). Commandes série : lire | info | effacer
@@ -20,6 +21,7 @@
 #include "geometrie_tracker.h"
 #include "monture.h"
 #include "compteur_energie.h"
+#include "consommation.h"
 #include "journal.h"
 #include "reglages.h"
 #include "serveur_web.h"
@@ -28,6 +30,7 @@ Monture         monture;
 CompteurEnergie compteur(PINS_PANNEAUX, RESISTANCES_CHARGE_OHM, NB_PANNEAUX);       // panneaux mobiles
 CompteurEnergie compteurFixes(PINS_CELLULES_FIXES, RESISTANCES_FIXES_OHM,
                               NB_CELLULES_FIXES, FACTEUR_CELLULES_FIXES);         // cellules fixes x2
+CompteurConso   conso;                                                             // consommation du tracker
 
 PositionSoleil soleil{};
 bool     actif            = false;  // false : en attente d'un lancement depuis la page web
@@ -42,6 +45,11 @@ uint32_t periodeAjustee(uint32_t periodeMs) {
     if (!r.simulation) return periodeMs;
     const uint32_t p = static_cast<uint32_t>(periodeMs / r.facteurSimulation);
     return p < 50 ? 50 : p;
+}
+
+// La consommation n'est mesurée qu'en suivi du soleil (ni en simulation, ni en test)
+bool mesureConso() {
+    return actif && !reglages::courants().simulation;
 }
 
 // -----------------------------------------------------------------------------
@@ -94,7 +102,7 @@ void enregistrerEnTeteCsv() {
     for (int i = 0; i < NB_PANNEAUX; ++i) {
         n += snprintf(ligne + n, sizeof(ligne) - n, ",U%d_V,P%d_W", i + 1, i + 1);
     }
-    snprintf(ligne + n, sizeof(ligne) - n, ",P_tot_W,E_tot_Wh");
+    snprintf(ligne + n, sizeof(ligne) - n, ",P_tot_W,E_tot_Wh,I_conso_A,P_conso_W,E_conso_Wh");
     journal::ecrireEnTete(journal::FICHIER, ligne);
 
     // Cellules fixes : P et E déjà multipliées par FACTEUR_CELLULES_FIXES
@@ -120,8 +128,9 @@ void enregistrerLigneCsv(time_t instant) {
         n += snprintf(ligne + n, sizeof(ligne) - n, ",%.3f,%.4f",
                       compteur.tension_V(i), compteur.puissance_W(i));
     }
-    snprintf(ligne + n, sizeof(ligne) - n, ",%.4f,%.5f",
-             compteur.puissanceTotale_W(), compteur.energieTotale_Wh());
+    snprintf(ligne + n, sizeof(ligne) - n, ",%.4f,%.5f,%.4f,%.4f,%.5f",
+             compteur.puissanceTotale_W(), compteur.energieTotale_Wh(),
+             conso.courantTotal_A(), conso.puissance_W(), conso.energie_Wh());
     journal::ecrire(journal::FICHIER, ligne);
 
     // Cellules fixes, même instant : U mesurée, P et E x FACTEUR_CELLULES_FIXES
@@ -147,6 +156,15 @@ void enregistrerBilanJournee() {
     snprintf(ligne, sizeof(ligne), "# TOTAL     : %.4f Wh (%.1f J)",
              compteur.energieTotale_Wh(), compteur.energieTotale_Wh() * 3600.0);
     journal::ecrire(journal::FICHIER, ligne);
+    if (!reglages::courants().simulation) {
+        snprintf(ligne, sizeof(ligne), "# Consommation (U_alim %.2f V) : %.4f Wh (%.1f J)",
+                 reglages::courants().tensionAlim_V, conso.energie_Wh(), conso.energie_Wh() * 3600.0);
+        journal::ecrire(journal::FICHIER, ligne);
+        const double net_Wh = compteur.energieTotale_Wh() - conso.energie_Wh();
+        snprintf(ligne, sizeof(ligne), "# Bilan net (production - consommation) : %.4f Wh (%.1f J)",
+                 net_Wh, net_Wh * 3600.0);
+        journal::ecrire(journal::FICHIER, ligne);
+    }
 
     for (int i = 0; i < NB_CELLULES_FIXES; ++i) {
         snprintf(ligne, sizeof(ligne), "# Cellule fixe %d (x%.0f) : %.4f Wh (%.1f J)",
@@ -165,6 +183,7 @@ void verifierChangementDeJour(time_t instant) {
         enregistrerBilanJournee();
         compteur.remettreAZero();
         compteurFixes.remettreAZero();
+        conso.remettreAZero();
     }
     jourCourant = jour;
 }
@@ -180,6 +199,7 @@ void lancer(const Reglages& r, time_t departLocal) {
     if (r.simulation) allerAuLeverSimule(horloge::maintenantUtc());  // la journée démarre au lever
     compteur.remettreAZero();
     compteurFixes.remettreAZero();
+    conso.remettreAZero();
 
     const time_t maintenant = horloge::maintenantUtc();
     jourCourant = horloge::jourLocal(maintenant);
@@ -192,9 +212,9 @@ void lancer(const Reglages& r, time_t departLocal) {
                  horloge::formaterLocal(maintenant).c_str(), r.facteurSimulation,
                  r.latitude_deg, r.longitude_deg, r.decalageUtc_h);
     } else {
-        snprintf(repere, sizeof(repere), "# Démarrage à %s (lat %.4f, lon %.4f, UTC%+.1f)",
+        snprintf(repere, sizeof(repere), "# Démarrage à %s (lat %.4f, lon %.4f, UTC%+.1f, U_alim %.2f V)",
                  horloge::formaterLocal(maintenant).c_str(),
-                 r.latitude_deg, r.longitude_deg, r.decalageUtc_h);
+                 r.latitude_deg, r.longitude_deg, r.decalageUtc_h, r.tensionAlim_V);
     }
     enregistrerEnTeteCsv();
     journal::ecrireTous(repere);
@@ -232,7 +252,7 @@ String etatJson() {
     journal::memoire(utilise, total);
 
     String json;
-    json.reserve(900);
+    json.reserve(1100);
     char tampon[160];
     snprintf(tampon, sizeof(tampon), "{\"actif\":%s,\"simulation\":%s,\"facteur\":%.0f,",
              actif ? "true" : "false", r.simulation ? "true" : "false", r.facteurSimulation);
@@ -268,6 +288,11 @@ String etatJson() {
              compteurFixes.puissanceTotale_W(), compteurFixes.energieTotale_Wh(),
              static_cast<unsigned>(utilise), static_cast<unsigned>(total));
     json += tampon;
+    snprintf(tampon, sizeof(tampon),
+             "\"conso\":%s,\"ualim\":%.2f,\"i_conso\":%.4f,\"p_conso\":%.4f,\"e_conso\":%.5f,",
+             mesureConso() ? "true" : "false", r.tensionAlim_V,
+             conso.courantTotal_A(), conso.puissance_W(), conso.energie_Wh());
+    json += tampon;
     snprintf(tampon, sizeof(tampon), "\"lat\":%.6f,\"lon\":%.6f,\"utc\":%.2f}",
              r.latitude_deg, r.longitude_deg, r.decalageUtc_h);
     json += tampon;
@@ -286,6 +311,7 @@ void setup() {
     monture.demarrer();
     compteur.demarrer();
     compteurFixes.demarrer();
+    conso.demarrer();
     serveur_web::demarrer({etatJson, lancer, arreter, testerServos});
 
     Serial.println("# En attente : lancer le tracker depuis la page web.");
@@ -310,6 +336,7 @@ void loop() {
         derniereMesureMs = ms;
         compteur.mesurer();
         compteurFixes.mesurer();
+        if (mesureConso()) conso.mesurer(reglages::courants().tensionAlim_V);
     }
 
     if (actif && ms - dernierLogMs >= periodeAjustee(PERIODE_LOG_MS)) {

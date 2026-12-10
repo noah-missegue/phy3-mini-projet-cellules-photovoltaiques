@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Schéma du tracker solaire (v5)</title>
+<title>Schéma du tracker solaire (v6)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
    PICTURE: vue d'ensemble du câblage, puis détail d'une voie de mesure
    COLOUR and TYPE: blanc, encre, carmin = +5 V, bleu de Prusse = signaux ; Literata
    LAYOUT: titre, grand schéma, détail, tableau de raccordement, vérifications */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e8ee);--mute:light-dark(#5a6070,#9aa1b2);--line:light-dark(#d9dce3,#2a2f3a);--red:light-dark(#c1121f,#ff6b6b);--blue:light-dark(#0b4f8a,#6fb3ff);--card:light-dark(#f6f7f9,#161a22)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e8ee);--mute:light-dark(#5a6070,#9aa1b2);--line:light-dark(#d9dce3,#2a2f3a);--red:light-dark(#c1121f,#ff6b6b);--blue:light-dark(#0b4f8a,#6fb3ff);--card:light-dark(#f6f7f9,#161a22);--orange:light-dark(#e07000,#ffa24d);--brun:light-dark(#8a4b1c,#d08a55)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
@@ -36,6 +36,7 @@ svg text{font-family:Literata,Georgia,serif;fill:currentColor}
 .dot{fill:currentColor}.dotr{fill:var(--red)}.dotb{fill:var(--blue)}
 .t{font-size:13px}.ts{font-size:12px;fill:var(--mute)!important}.tb{font-size:15px;font-weight:600}
 .tr{fill:var(--red)!important}.tbl{fill:var(--blue)!important}
+.m{stroke:var(--brun)}.new{fill:var(--card);stroke:var(--orange);stroke-width:2}.tn{fill:var(--orange)!important;font-weight:600}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:600;border-bottom:2px solid currentColor}
@@ -51,10 +52,10 @@ ol,ul{padding-left:22px;max-width:75ch}ol li,ul li{margin-bottom:8px}
 <body>
 <main class="band">
 <h1>Schéma de raccordement du tracker solaire</h1>
-<p class="lead">ESP32-S3-DevKitC-1, 4 panneaux mobiles et 2 cellules fixes de référence mesurés séparément, 2 servos, une seule alimentation 5 V et une seule masse commune. Les broches et les valeurs sont celles de <code>config.h</code>. On lit la tension aux bornes de chaque R charge sur la broche ADC, et on en tire la puissance avec P = U² / R.</p>
+<p class="lead">ESP32-S3-DevKitC-1, 4 panneaux mobiles et 2 cellules fixes de référence mesurés séparément, 2 servos, une seule alimentation 5 V et une seule masse commune. Les broches et les valeurs sont celles de <code>config.h</code>. On lit la tension aux bornes de chaque R charge sur la broche ADC, et on en tire la puissance avec P = U² / R. La consommation des servos se mesure de la même façon, avec une R mesure de 1 Ω sur leur fil de masse.</p>
 
 <figure>
-<svg viewBox="0 0 1080 1130" role="img" aria-label="Câblage complet : 4 panneaux mobiles (broches 4 à 7) et 2 cellules fixes de référence (broches 8 et 9). Pour chaque cellule (0,5 V, 850 mA), la résistance de charge de 1 ohm est branchée sur le panneau et la tension est prise directement à ses bornes ; le haut de chaque résistance de charge va directement à une broche ADC de l'ESP32, sans aucun composant. Une seule masse commune : le bas des 6 résistances de charge, les masses des servos, de l'alimentation 5 V et du condensateur de 1000 microfarads se rejoignent sur un bornier GND, et un seul fil court relie ce bornier à la broche GND de l'ESP32. Les servos reçoivent leur signal des broches 18 et 17. L'alimentation 5 V alimente les servos et la broche 5V de l'ESP32-S3.">
+<svg viewBox="0 0 1080 1190" role="img" aria-label="Câblage complet : 4 panneaux mobiles (broches 4 à 7) et 2 cellules fixes de référence (broches 8 et 9), chacune avec sa résistance de charge de 1 ohm dont le haut va directement à une broche ADC. Les servos reçoivent leur signal des broches 18 et 17 et leur +5 V de l'alimentation. Mesure de la consommation : les fils marron des deux servos arrivent sur un point GND servos, relié au bornier GND par une résistance de mesure de 1 ohm ; le haut de cette résistance va directement à la broche ADC GPIO 1. Le bas des 6 résistances de charge, la résistance de mesure et le GND de l'alimentation arrivent sur le bornier GND, relié par un seul fil court à la broche GND de l'ESP32. L'alimentation 5 V alimente aussi la broche 5V de l'ESP32-S3.">
   <g transform="translate(0,30)">
       <path class="w g" d="M70 20V45M70 105V130"/>
       <rect class="box" x="46" y="45" width="48" height="60" rx="3"/>
@@ -173,8 +174,11 @@ ol,ul{padding-left:22px;max-width:75ch}ol li,ul li{margin-bottom:8px}
   <circle class="dot" cx="20" cy="515" r="4"/><circle class="dot" cx="20" cy="685" r="4"/>
   <circle class="dot" cx="20" cy="855" r="4"/><circle class="dot" cx="20" cy="1025" r="4"/>
   <text class="t" x="40" y="1053">bornier GND (masse commune)</text>
-  <text class="t" x="40" y="1090">Masse commune (GND) : bas des 6 R charge, servos, alimentation et 1000 µF arrivent sur le même bornier.</text>
+  <text class="t" x="40" y="1090">Bornier GND : bas des 6 R charge, alimentation et bas de la R mesure.</text>
   <text class="t" x="40" y="1110">Un seul fil court relie ce bornier à la broche GND de l'ESP32. Le GND des servos ne passe jamais par l'ESP32.</text>
+  <text class="t tn" x="40" y="1140">Mesure de la consommation (en orange) :</text>
+  <text class="t" x="40" y="1160">comme pour les cellules : marron des 2 servos → « GND servos » → R mesure 1 Ω · 1 W → bornier GND ; haut de R mesure → GPIO 1 (fil direct).</text>
+  <text class="t" x="40" y="1180">I = U(GPIO 1) / R mesure ;  P = U_alim × (I + I_ESP32) ;  E = ∫ P dt   (U_alim : tension de l'alimentation, entrée sur la page web)</text>
 
   <!-- ESP32 -->
   <rect class="box" x="480" y="20" width="200" height="1000" rx="8"/>
@@ -204,17 +208,24 @@ ol,ul{padding-left:22px;max-width:75ch}ol li,ul li{margin-bottom:8px}
   <!-- Rail +5 V -->
   <path class="w r" d="M830 85H880M830 255H880M830 85V560H880"/>
   <!-- GND : servos et alimentation, rejoignent le bornier -->
-  <path class="w g" d="M770 110H880M770 280H880M770 110V1065M770 600H880"/>
-  <circle class="dot" cx="770" cy="280" r="4"/><circle class="dot" cx="770" cy="420" r="4"/>
+  <path class="w m" d="M770 110H880M770 280H880M770 110V455"/>
+  <path class="w g" d="M770 545V1065M770 600H880"/>
+  <!-- NOUVEAU : R mesure 1 ohm entre GND servos et GND reference (meme principe que les cellules) -->
+  <path class="w m" d="M770 455V470"/>
+  <path class="w g" d="M770 530V545"/>
+  <rect class="new" x="761" y="470" width="18" height="60"/>
+  <circle class="dot" cx="770" cy="545" r="4"/>
+  <text class="t tn" x="752" y="485" text-anchor="end">R mesure</text>
+  <text class="ts" x="752" y="502" text-anchor="end">1 Ω · 1 W</text>
+  <!-- NOUVEAU : mesure du courant des servos -> GPIO 1 -->
+  <path class="w b" d="M770 440H680"/>
+  <circle class="dotb" cx="770" cy="440" r="4"/><circle class="dotb" cx="680" cy="440" r="4"/>
+  <text class="t" x="668" y="444" text-anchor="end">GPIO 1</text>
+  <text class="ts" x="762" y="380" text-anchor="end" style="fill:#8a4b1c;font-weight:600">GND</text>
+  <text class="ts" x="762" y="394" text-anchor="end" style="fill:#8a4b1c;font-weight:600">servos</text>
+  <circle class="dot" cx="770" cy="280" r="4" style="fill:#8a4b1c"/>
   <circle class="dot" cx="770" cy="600" r="4"/>
-  <circle class="dotr" cx="830" cy="255" r="4"/><circle class="dotr" cx="830" cy="420" r="4"/>
-  <!-- Condensateur 1000 µF près des servos -->
-  <path class="w g" d="M770 420H794"/><path class="w r" d="M806 420H830"/>
-  <path class="w g" d="M794 404V436" style="stroke-width:3"/><path class="w r" d="M806 404V436" style="stroke-width:3"/>
-  <text class="t tr" x="809" y="399">+</text>
-  <text class="t" x="842" y="416">1000 µF</text>
-  <text class="ts" x="842" y="434">≥ 10 V</text>
-  <text class="ts" x="842" y="452">près des servos</text>
+  <circle class="dotr" cx="830" cy="255" r="4"/>
   <text class="t tr" x="838" y="170">+5 V</text>
   <text class="t tr" x="838" y="500">+5 V</text>
 
@@ -231,7 +242,7 @@ ol,ul{padding-left:22px;max-width:75ch}ol li,ul li{margin-bottom:8px}
   <!-- Powerbank -->
   <rect class="box" x="880" y="520" width="180" height="120" rx="10"/>
   <text class="tb" x="970" y="545" text-anchor="middle">Alimentation 5 V</text>
-  <text class="ts" x="1048" y="630" text-anchor="end">powerbank, ≥ 2 A</text>
+  <text class="ts" x="1048" y="630" text-anchor="end">secteur / labo, ≥ 2 A</text>
   <text class="ts" x="892" y="564">+5 V</text>
   <text class="ts" x="892" y="604">GND</text>
   <!-- 5 V -> broche 5V de l'ESP32 (fil séparé de celui des servos) -->
@@ -243,8 +254,10 @@ ol,ul{padding-left:22px;max-width:75ch}ol li,ul li{margin-bottom:8px}
   <span><i style="border-color:var(--red)"></i>+5 V servos</span>
   <span><i style="border-color:var(--blue)"></i>signal</span>
   <span><i style="border-color:currentColor"></i>cellule, masse commune (GND)</span>
+  <span><i style="border-color:var(--brun)"></i>GND servos (avant la R mesure)</span>
+  <span><i style="border-color:var(--orange)"></i>mesure de la consommation</span>
 </div>
-<figcaption>Câblage complet. Les 2 cellules fixes (GPIO 8 et 9) sont câblées exactement comme les panneaux mobiles, mais restent immobiles à côté du tracker : elles donnent l'énergie qu'on aurait sans suivi. Pour chaque cellule, R charge est branchée directement sur la cellule et la tension est prise <strong>aux bornes mêmes de R charge</strong> : le haut va directement à la broche ADC, le bas va à la masse commune. Toutes les masses (bas des 6 R charge, servos, alimentation, condensateur de 1000 µF) se rejoignent sur un bornier GND, et un seul fil court relie ce bornier à la broche GND de l'ESP32. Un point marque une jonction ; deux fils qui se croisent sans point ne sont pas reliés. Une seule alimentation 5 V alimente les servos et l'ESP32-S3 (broche 5V) ; les ports USB ne servent plus qu'à brancher le PC.</figcaption>
+<figcaption>Câblage complet. Les 2 cellules fixes (GPIO 8 et 9) sont câblées exactement comme les panneaux mobiles, mais restent immobiles à côté du tracker : elles donnent l'énergie qu'on aurait sans suivi. Pour chaque cellule, R charge est branchée directement sur la cellule et la tension est prise <strong>aux bornes mêmes de R charge</strong> : le haut va directement à la broche ADC, le bas va à la masse commune. Les fils marron des 2 servos arrivent sur un point « GND servos », relié au bornier GND par la <strong>R mesure</strong> de 1 Ω ; le haut de R mesure va directement à GPIO 1. Le bas des 6 R charge, le bas de R mesure et le GND de l'alimentation se rejoignent sur le bornier GND, et un seul fil court relie ce bornier à la broche GND de l'ESP32. Un point marque une jonction ; deux fils qui se croisent sans point ne sont pas reliés. Une seule alimentation 5 V alimente les servos et l'ESP32-S3 (broche 5V) ; les ports USB ne servent plus qu'à brancher le PC.</figcaption>
 </figure>
 
 <h2>Principe d'une voie de mesure</h2>
@@ -253,12 +266,17 @@ ol,ul{padding-left:22px;max-width:75ch}ol li,ul li{margin-bottom:8px}
 <p class="note"><strong>Cellules sol-expert 0,5 V / 850 mA : R charge = 1 Ω, au moins 1 W.</strong> La valeur idéale serait 0,5 / 0,85 ≈ 0,59 Ω (point de puissance maximale) ; avec 1 Ω, la cellule travaille un peu au-dessus de ce point (environ 0,55 V et 0,55 A en plein soleil) et fournit encore la majeure partie de sa puissance. Les 6 cellules ayant la même R, la comparaison reste juste. L'ADC lit de 0 à 0,95 V, ce qui suffit pour une cellule de 0,5 V. R étant très faible, la souder au plus court sur la cellule et prendre la tension directement à ses bornes : la résistance des fils fausserait sinon la puissance.</p>
 <p><strong>Rien entre R charge et la broche ADC.</strong> Une cellule silicium reste autour de 0,6 V, même débranchée de R charge (la vérification 1 le confirme), sous la limite de 0,95 V de l'ADC : la broche ne risque aucune surtension. Vu de l'ADC, la source est la cellule en parallèle avec R charge, soit environ 1 Ω : ni résistance ni condensateur ne sont indispensables. Le bruit de l'ADC se traite dans le code, par la moyenne de plusieurs lectures.</p>
 
+<h2>Mesure de la consommation</h2>
+<p>Même principe que les cellules : une résistance et un fil direct vers l'ADC, sans autre composant. Les fils marron des 2 servos ne vont plus directement au bornier GND : ils arrivent sur un point « GND servos », relié au bornier par la <strong>R mesure</strong> (1 Ω · 1 W, la même que les R charge). Tout le courant des servos la traverse, et le haut de R mesure va à <strong>GPIO 1</strong>.</p>
+<p>La formule n'est pas celle des cellules : R mesure ne sert qu'à connaître le courant. L'ESP32 calcule <strong>I = U(GPIO 1) / R mesure</strong>, puis <strong>P = U_alim × (I + I_ESP32)</strong> et <strong>E = ∫ P dt</strong>. U_alim est la tension réglée sur l'alimentation : elle s'entre sur la page web, avec les coordonnées, au lancement du suivi du soleil. I_ESP32 (environ 0,1 A avec le WiFi) ne passe pas par R mesure : on le mesure une fois au multimètre et on le reporte dans <code>COURANT_ESP32_A</code>.</p>
+<p class="note"><strong>Limite : environ 0,95 A.</strong> L'ADC lit au plus 0,95 V, soit 0,95 A dans 1 Ω. C'est suffisant pour des petits servos (SG90 : quelques centaines de mA en mouvement) ; avec des gros servos (MG996R), les pics de démarrage seront coupés. Pendant un mouvement, le GND des servos monte de quelques centaines de mV : c'est sans conséquence pour les servos ni pour leur signal.</p>
+
 <h2>Une masse commune, câblée avec soin</h2>
 <p>Tout le montage partage une seule masse. Un seul point demande de l'attention : l'ADC mesure la tension par rapport au GND de l'ESP32, donc tout courant qui traverse le fil de l'ESP32 s'ajoute à la mesure (1 A dans 50 mΩ de fil donne 50 mV, presque 10 % d'un signal de 0,55 V). Trois règles suffisent :</p>
 <ul>
-<li><strong>Un seul bornier GND.</strong> Le bas des 6 R charge (4 panneaux mobiles, 2 cellules fixes), les 2 servos, l'alimentation et le condensateur de 1000 µF arrivent tous dessus.</li>
+<li><strong>Un seul bornier GND.</strong> Le bas des 6 R charge (4 panneaux mobiles, 2 cellules fixes), le bas de R mesure (qui ramène le courant des 2 servos) et l'alimentation arrivent tous dessus.</li>
 <li><strong>Un seul fil court vers l'ESP32</strong> (quelques centimètres, 0,5 mm² si possible). Il ne porte que le courant de l'ESP32, soit une erreur de 1 à 2 % au pire. Cette erreur est la même sur les 6 cellules, donc elle fausse à peine la comparaison entre eux.</li>
-<li><strong>Jamais le GND des servos sur une broche de l'ESP32.</strong> Leur courant traverserait la carte et fausserait la mesure à chaque mouvement.</li>
+<li><strong>Jamais le GND des servos sur une broche de l'ESP32.</strong> Leur courant traverserait la carte et fausserait la mesure à chaque mouvement. Seul le fil de mesure (haut de R mesure) va sur GPIO 1, et il ne porte aucun courant.</li>
 </ul>
 
 <h2>Tableau de raccordement</h2>
@@ -276,8 +294,9 @@ ol,ul{padding-left:22px;max-width:75ch}ol li,ul li{margin-bottom:8px}
 <tr><td>Servo azimut, fil orange</td><td class="ks">GPIO 18</td><td>signal</td></tr>
 <tr><td>Servo inclinaison, fil orange</td><td class="ks">GPIO 17</td><td>signal</td></tr>
 <tr><td>Servos, fils rouges</td><td class="k5">+5 V de l'alimentation</td><td>jamais le 5 V ou le 3,3 V de l'ESP32</td></tr>
-<tr><td>Servos, fils marron (2 fils)</td><td>bornier GND</td><td>jamais sur l'ESP32</td></tr>
-<tr><td>Condensateur 1000 µF</td><td>entre +5 V et bornier GND, près des servos</td><td>patte longue (+) sur le +5 V</td></tr>
+<tr><td>Servos, fils marron (2 fils)</td><td>haut de R mesure (« GND servos »)</td><td>jamais sur l'ESP32</td></tr>
+<tr><td>Haut de R mesure</td><td class="ks">GPIO 1</td><td>ADC1, fil direct (mesure du courant des servos)</td></tr>
+<tr><td>Bas de R mesure</td><td>bornier GND</td><td>1 Ω · 1 W, côté alimentation du bornier</td></tr>
 <tr><td>+5 V de l'alimentation</td><td class="k5">broche 5V de l'ESP32-S3</td><td>fil séparé de celui des servos ; jamais sur la broche 3V3</td></tr>
 <tr><td>GND de l'alimentation</td><td>bornier GND</td><td>ce fil ramène le courant de tout le montage</td></tr>
 <tr><td>Bornier GND</td><td>broche GND de l'ESP32 (J1)</td><td>un seul fil court</td></tr>
@@ -288,20 +307,20 @@ ol,ul{padding-left:22px;max-width:75ch}ol li,ul li{margin-bottom:8px}
 <p class="ts" style="font-size:14px;color:var(--mute)">Couleurs des fils des servos SG90 et MG996R. Sur d'autres modèles : noir = GND, rouge = +5 V, blanc ou jaune = signal.</p>
 
 <h2>Montage conseillé</h2>
-<p>Monter l'ESP32 sur des barrettes femelles, pour pouvoir le récupérer. Le bornier GND reçoit 11 fils : 6 R charge, 2 servos, l'alimentation, le 1000 µF et le fil de l'ESP32. Il faut donc deux borniers ou Wago reliés par un fil court. Répartir ainsi : d'un côté le fil de l'ESP32 et les 6 fils des R charge, de l'autre les servos, le 1000 µF et l'alimentation. Le courant des servos ne traverse alors jamais le côté de la mesure.</p>
+<p>Monter l'ESP32 sur des barrettes femelles, pour pouvoir le récupérer. Le bornier GND reçoit 9 fils : 6 R charge, le bas de R mesure, l'alimentation et le fil de l'ESP32. Il faut donc deux borniers ou Wago reliés par un fil court. Répartir ainsi : d'un côté le fil de l'ESP32 et les 6 fils des R charge, de l'autre le bas de R mesure et l'alimentation. Le courant des servos ne traverse alors jamais le côté de la mesure. Les 2 fils marron des servos et le haut de R mesure se rejoignent sur un petit bornier séparé (« GND servos »), d'où part aussi le fil vers GPIO 1.</p>
 
 <h2>Vérifications avant de brancher l'ESP32</h2>
 <ol>
 <li>Au soleil, mesurer au multimètre la <strong>tension à vide</strong> de chaque panneau, sans rien de branché (environ 0,6 V attendus).</li>
 <li>Brancher R charge sur un panneau en plein soleil, puis mesurer la tension à ses bornes : environ 0,5 V attendus, et <strong>toujours sous 0,95 V</strong>.</li>
-<li>Vérifier au multimètre (continuité) que le bas des 6 R charge, le GND des servos, le GND de l'alimentation et le fil vers l'ESP32 sont bien tous reliés au bornier GND.</li>
+<li>Vérifier au multimètre (continuité) que le bas des 6 R charge, le bas de R mesure, le GND de l'alimentation et le fil vers l'ESP32 sont bien tous reliés au bornier GND, et que les fils marron des servos arrivent sur le haut de R mesure (et pas directement au bornier).</li>
 <li>Vérifier qu'aucun fil +5 V n'arrive sur une broche GPIO ni sur la broche 3V3.</li>
 <li>Mesurer la vraie valeur de chaque R charge (multimètre en mode 4 fils si possible, sinon soustraire la résistance des pointes court-circuitées) et la reporter, panneau par panneau, dans <code>RESISTANCES_CHARGE_OHM</code> (cellules fixes : <code>RESISTANCES_FIXES_OHM</code>) ; <code>RAPPORT_DIVISEUR</code> reste à 1.0.</li>
+<li>Mesurer de même la vraie valeur de R mesure et la reporter dans <code>R_MESURE_CONSO_OHM</code>. Mesurer une fois le courant de l'ESP32 seul (multimètre en série sur le fil +5 V de la broche 5V, WiFi actif) et le reporter dans <code>COURANT_ESP32_A</code>.</li>
 </ol>
 <p class="note"><strong>Côté logiciel.</strong> Régler l'atténuation de chaque entrée à 0 dB (plage de 0 à 950 mV), lire en millivolts calibrés (<code>analogReadMilliVolts()</code> sous Arduino) et faire la moyenne de 32 à 64 lectures. La puissance de chaque panneau vaut U² / R charge, avec la valeur mesurée de chaque R.</p>
-<p class="note">Certaines powerbanks s'éteignent seules quand le courant consommé est faible. Si c'est le cas, l'ESP32 redémarre et l'heure repart de <code>DATE_HEURE_DEPART</code>. Tester la powerbank une heure avant la vraie mesure.</p>
-<p class="note"><strong>Servos et ESP32 sur la même alimentation.</strong> Quand les servos démarrent, ils tirent un pic de courant qui peut faire chuter le 5 V et redémarrer l'ESP32 (l'heure repartirait de <code>DATE_HEURE_DEPART</code>). Pour l'éviter : garder le condensateur de 1000 µF près des servos, tirer des fils séparés depuis l'alimentation vers l'ESP32 et vers les servos, et utiliser une alimentation d'au moins 2 A.</p>
-<p class="note"><strong>Le soir, pour brancher le PC</strong> : utiliser le port USB marqué <strong>UART</strong> (ou COM), c'est lui qui porte le Serial Monitor. Pour ne pas mettre en parallèle le 5 V du PC et celui de la powerbank, débrancher d'abord le fil +5 V de la broche 5V, puis brancher le PC. Ce changement coupe toute l'alimentation : l'ESP32-S3 redémarre à froid. Les mesures ne survivent que si elles sont écrites en flash (LittleFS ou NVS) toutes les quelques minutes, et l'heure repart de <code>DATE_HEURE_DEPART</code>, sauf avec un module RTC DS3231.</p>
+<p class="note"><strong>Servos et ESP32 sur la même alimentation.</strong> Quand les servos démarrent, ils tirent un pic de courant qui peut faire chuter le 5 V et redémarrer l'ESP32 (l'heure repartirait de <code>DATE_HEURE_DEPART</code>). Pour l'éviter : tirer des fils séparés depuis l'alimentation vers l'ESP32 et vers les servos, et utiliser une alimentation d'au moins 2 A.</p>
+<p class="note"><strong>Le soir, pour brancher le PC</strong> : utiliser le port USB marqué <strong>UART</strong> (ou COM), c'est lui qui porte le Serial Monitor. Pour ne pas mettre en parallèle le 5 V du PC et celui de l'alimentation, débrancher d'abord le fil +5 V de la broche 5V, puis brancher le PC. Ce changement coupe toute l'alimentation : l'ESP32-S3 redémarre à froid. Les mesures ne survivent que si elles sont écrites en flash (LittleFS ou NVS) toutes les quelques minutes, et l'heure repart de <code>DATE_HEURE_DEPART</code>, sauf avec un module RTC DS3231.</p>
 </main>
 </body>
 </html>

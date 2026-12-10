@@ -5,7 +5,7 @@
 namespace reglages {
 
 namespace {
-Reglages courants_{LATITUDE_DEG, LONGITUDE_DEG, DECALAGE_UTC_H, false, SIMULATION_FACTEUR};
+Reglages courants_{LATITUDE_DEG, LONGITUDE_DEG, DECALAGE_UTC_H, false, SIMULATION_FACTEUR, TENSION_ALIM_V};
 constexpr const char* ESPACE = "tracker";
 }  // namespace
 
@@ -17,6 +17,7 @@ void charger() {
     courants_.decalageUtc_h     = p.getDouble("utc", DECALAGE_UTC_H);
     courants_.simulation        = p.getBool("sim", false);
     courants_.facteurSimulation = p.getDouble("fact", SIMULATION_FACTEUR);
+    courants_.tensionAlim_V     = p.getDouble("ualim", TENSION_ALIM_V);
     p.end();
 }
 
@@ -29,6 +30,7 @@ void enregistrer(const Reglages& r) {
     p.putDouble("utc", r.decalageUtc_h);
     p.putBool("sim", r.simulation);
     p.putDouble("fact", r.facteurSimulation);
+    p.putDouble("ualim", r.tensionAlim_V);
     p.end();
 }
 

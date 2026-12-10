@@ -10,6 +10,7 @@ Le tracker se commande depuis un téléphone (partie 3). Les réglages du montag
 | Servo des panneaux (inclinaison) | 17 |
 | Panneaux 1 à 4, **mobiles** (haut de R charge, fil direct) | 4, 5, 6, 7 |
 | Cellules fixes 1 et 2 (haut de R charge, fil direct) | 8, 9 |
+| Mesure de la consommation (haut de R mesure, fil direct) | 1 |
 
 **Cellules fixes** : 2 cellules identiques aux panneaux, qui **ne bougent pas** (posées à côté du tracker, même orientation pour les deux). Elles donnent l'énergie qu'on aurait sans suivi du soleil. Câblage identique à un panneau mobile (R charge 1 Ω, bas de R au bornier GND). Le programme multiplie leur P et leur E par **2** (2 cellules × 2 = 4 panneaux fixes équivalents) avant de les enregistrer, dans un fichier à part (partie 7).
 
@@ -17,9 +18,10 @@ Les deux servos :
 - **Servo azimut (rotation)** : servo du bas, axe **vertical**. Il fait tourner tout le tracker sur lui-même, comme une boussole, pour le mettre face à la **direction** du soleil (Est le matin, Sud à midi, Ouest le soir). L'azimut est cet angle horizontal : 0° = Nord, 90° = Est, 180° = Sud, 270° = Ouest.
 - **Servo inclinaison (panneaux)** : servo du haut, porté par le tracker, axe **horizontal**. Il bascule les panneaux pour suivre la **hauteur** du soleil dans le ciel : bas le matin et le soir, haut à midi.
 
-- Une seule alimentation 5 V (powerbank, ≥ 2 A) alimente les servos **et** l'ESP32, par sa broche **5V**, jamais par la broche 3V3. Les ports USB ne servent plus qu'à brancher le PC (port marqué **UART**).
-- Tirer des fils séparés depuis l'alimentation vers l'ESP32 et vers les servos, et mettre un condensateur de 1000 µF sur le 5 V près des servos : sinon, le pic de courant des servos peut faire redémarrer l'ESP32.
-- **Une seule masse commune** : le bas des 6 R charge (4 mobiles + 2 fixes), les GND des 2 servos, le GND de l'alimentation et le condensateur de 1000 µF arrivent tous sur un **bornier GND** (deux borniers/Wago reliés par un fil court : d'un côté le fil de l'ESP32 et les 6 R charge, de l'autre les servos, le 1000 µF et l'alimentation).
+- Une seule alimentation 5 V (secteur / labo, ≥ 2 A) alimente les servos **et** l'ESP32, par sa broche **5V**, jamais par la broche 3V3. Les ports USB ne servent plus qu'à brancher le PC (port marqué **UART**).
+- Tirer des fils séparés depuis l'alimentation vers l'ESP32 et vers les servos : sinon, le pic de courant des servos peut faire redémarrer l'ESP32.
+- **Une seule masse commune** : le bas des 6 R charge (4 mobiles + 2 fixes), le bas de la R mesure (qui ramène le courant des servos) et le GND de l'alimentation arrivent tous sur un **bornier GND** (deux borniers/Wago reliés par un fil court : d'un côté le fil de l'ESP32 et les 6 R charge, de l'autre la R mesure et l'alimentation).
+- **Mesure de la consommation**, même principe que les cellules : les fils marron (GND) des 2 servos arrivent sur un petit bornier « GND servos », relié au bornier GND par une **R mesure de 1 Ω, au moins 1 W**. Le haut de R mesure va **directement** à la broche **1** (ADC1). L'ESP32 en déduit le courant des servos : I = U / R mesure. Limite : environ **0,95 A** (0,95 V dans 1 Ω), suffisant pour des SG90 ; avec des gros servos (MG996R), les pics de démarrage sont coupés.
 - **Un seul fil court** (quelques cm) relie ce bornier à la broche GND de l'ESP32. Ne jamais brancher le GND des servos sur l'ESP32 : leur courant traverserait la carte et fausserait la mesure.
 - Le schéma complet est dans `mecanique/schema_cablage.html` (ou `.svg`).
 - Chaque panneau (ou cellule fixe) débite dans une résistance de charge R, branchée directement entre son + et son −.
@@ -95,8 +97,11 @@ L'ESP32 crée son propre réseau WiFi, sans internet.
    | Latitude, longitude | Position du tracker : + pour Nord / Est, **−** pour Sud / Ouest. Le bouton **±** à côté du champ change le signe (le clavier des téléphones n'a souvent pas de touche −) | idem |
    | Décalage UTC | Rempli automatiquement d'après le téléphone (1 en hiver, 2 en été) | idem, pour la date choisie |
    | Accélération | — | 600 = 1 s réelle pour 10 min simulées |
+   | Tension de l'alimentation | Tension **réglée sur l'alimentation** (ex. 5.00 V, entre 3 et 7 V) : sert à calculer l'énergie consommée | — (pas demandée) |
 
-5. Les parties **En direct** et **Mesures enregistrées** ne s'affichent que dans l'onglet **Suivi du soleil** (pas en Simulation ni en Test moteurs). La partie **En direct** affiche l'heure du tracker, la position du soleil, les angles des servos (actuel → consigne) et, pour chaque panneau, U, P et E. Le tableau montre aussi les 2 cellules fixes (**Fixe 1 ×2**, **Fixe 2 ×2** : P et E déjà multipliées par 2), avec leurs totaux à part (« fixes »), pour comparer directement avec les 4 panneaux mobiles. La page se rafraîchit toutes les 2 s.
+   La tension de l'alimentation n'est demandée qu'en **Suivi du soleil** : la consommation n'est mesurée ni en Simulation, ni en Test moteurs.
+
+5. Les parties **En direct** et **Mesures enregistrées** ne s'affichent que dans l'onglet **Suivi du soleil** (pas en Simulation ni en Test moteurs). La partie **En direct** affiche l'heure du tracker, la position du soleil, les angles des servos (actuel → consigne) et, pour chaque panneau, U, P et E. Le tableau montre aussi les 2 cellules fixes (**Fixe 1 ×2**, **Fixe 2 ×2** : P et E déjà multipliées par 2), avec leurs totaux à part (« fixes »), pour comparer directement avec les 4 panneaux mobiles. Pendant le suivi du soleil, elle affiche aussi la **consommation** (courant total et puissance tirés à l'alimentation), l'**énergie consommée** et le **bilan net** (énergie des panneaux mobiles − énergie consommée). La page se rafraîchit toutes les 2 s.
 6. **Arrêter** remet le tracker en position 0 et écrit le bilan dans les deux fichiers. Appuyer de nouveau sur **Lancer** démarre une nouvelle série et remet l'énergie à zéro.
 
 ### Test moteurs
@@ -113,7 +118,7 @@ L'onglet **Test moteurs** permet de vérifier que les deux servos fonctionnent, 
 
 **Une fois lancé, le téléphone n'est plus nécessaire.** On peut se déconnecter, éteindre le téléphone ou s'en aller : le suivi (ou la simulation) continue tout seul dans l'ESP32. On peut se reconnecter à tout moment pour voir l'état. La simulation tourne jusqu'à ce qu'on appuie sur **Arrêter**.
 
-La latitude, la longitude, le décalage UTC, le mode et l'accélération sont **gardés en mémoire**, même après une coupure de courant. L'heure, elle, ne l'est pas.
+La latitude, la longitude, le décalage UTC, le mode, l'accélération et la tension de l'alimentation sont **gardés en mémoire**, même après une coupure de courant. L'heure, elle, ne l'est pas.
 
 ⚠ Après un reset ou une coupure de courant, l'ESP32 revient **en attente** (il ne connaît plus l'heure). Il faut se reconnecter et appuyer de nouveau sur **Lancer**. Les mesures déjà enregistrées sont conservées.
 
@@ -128,6 +133,10 @@ La latitude, la longitude, le décalage UTC, le mode et l'accélération sont **
 | `PINS_CELLULES_FIXES` | Broches des 2 cellules fixes (8, 9). Uniquement GPIO 1 à 10 (ADC1) |
 | `RESISTANCES_FIXES_OHM` | Valeur **mesurée** de R pour les cellules fixes 1 et 2 |
 | `FACTEUR_CELLULES_FIXES` | Multiplicateur de P et E des cellules fixes : 4 / 2 = **2** (4 panneaux fixes équivalents) |
+| `PIN_CONSO` | Broche de mesure de la consommation (1, haut de R mesure). Uniquement GPIO 1 à 10 (ADC1) |
+| `R_MESURE_CONSO_OHM` | Valeur **mesurée** de R mesure (1,0 Ω par défaut) |
+| `COURANT_ESP32_A` | Courant de l'ESP32 seul, qui ne passe pas par R mesure : à **mesurer une fois** au multimètre, en série sur le fil +5 V de la broche 5V, WiFi actif (0,10 A par défaut) |
+| `TENSION_ALIM_V` | Tension de l'alimentation proposée par défaut sur la page (5,0 V) |
 
 ## 5. Étalonnage mécanique (une seule fois)
 
@@ -165,10 +174,11 @@ En simulation, rien n'est enregistré.
 2. **Pendant la journée** : le tracker suit le soleil et enregistre chaque minute une ligne dans **chacun des deux fichiers CSV** de sa mémoire flash, **seulement quand le soleil est levé** : la première ligne de données est au lever du soleil, la dernière au coucher. On peut donc lancer avant le lever et laisser tourner la nuit, aucune ligne n'est écrite tant que le soleil est couché. Seules les lignes de repère (`# Démarrage…`, bilans `# Panneau…`, `# Arrêt…`) peuvent être écrites de nuit.
    | Fichier | Contenu (une ligne par minute) |
    |---|---|
-   | `mesures.csv` | panneaux **mobiles** (GPIO 4 à 7) : heure, azimut et élévation du soleil, angles des servos, U et P de chaque panneau, `P_tot_W`, `E_tot_Wh` |
+   | `mesures.csv` | panneaux **mobiles** (GPIO 4 à 7) : heure, azimut et élévation du soleil, angles des servos, U et P de chaque panneau, `P_tot_W`, `E_tot_Wh`, puis la consommation : `I_conso_A` (servos + ESP32), `P_conso_W`, `E_conso_Wh` |
    | `mesures_fixes.csv` | cellules **fixes** (GPIO 8, 9) : heure, azimut et élévation du soleil, `U_F1_V`, `P_F1_x2_W`, `U_F2_V`, `P_F2_x2_W`, `P_tot_fixes_W`, `E_tot_fixes_Wh` |
 
    Dans `mesures_fixes.csv`, U est la tension mesurée, mais **P et E sont déjà multipliées par 2** : `E_tot_fixes_Wh` est l'énergie de 4 panneaux fixes, directement comparable à `E_tot_Wh` des 4 panneaux mobiles. Les deux fichiers ont les mêmes heures, ligne pour ligne.
+   ⚠ L'en-tête des colonnes n'est écrit que dans un fichier vide : si `mesures.csv` contient encore des mesures faites avant l'ajout de la consommation, le récupérer puis l'**effacer** avant la nouvelle mesure, sinon les nouvelles colonnes n'ont pas de titre.
    Les fichiers ne sont pas perdus si le courant est coupé. La mémoire peut contenir plusieurs jours de mesures.
 3. **Le soir** : le plus simple est d'ouvrir la page web (**Arrêter** si on veut le bilan) et d'appuyer sur **CSV panneaux mobiles** puis **CSV cellules fixes**. Le bouton **Effacer les deux fichiers** supprime toutes les mesures, **seulement après les avoir récupérées**.
 
@@ -181,11 +191,12 @@ En simulation, rien n'est enregistré.
    | `effacer` | supprime les deux fichiers (**seulement après les avoir récupérés**) |
 
    Ce qu'affiche `lire` est enregistré automatiquement dans `programmation/platformio-device-monitor-<date>.log`. Garder les lignes entre `DEBUT DU FICHIER /mesures.csv` et `FIN…` pour l'un, entre `DEBUT DU FICHIER /mesures_fixes.csv` et `FIN…` pour l'autre, puis les enregistrer en `.csv`.
-4. **Énergie de la journée** : dernière valeur de `E_tot_Wh` (mobiles) et de `E_tot_fixes_Wh` (4 fixes équivalents). Si le tracker tourne encore à minuit, il écrit aussi un bilan dans chaque fichier (`# Panneau 1 : ... Wh`, `# Cellule fixe 1 (x2) : ... Wh`), puis remet les compteurs à zéro.
+4. **Énergie de la journée** : dernière valeur de `E_tot_Wh` (mobiles), de `E_tot_fixes_Wh` (4 fixes équivalents) et de `E_conso_Wh` (énergie consommée). Le bilan dans `mesures.csv` donne aussi `# Consommation (U_alim ... V) : ... Wh` et `# Bilan net (production - consommation) : ... Wh`. Si le tracker tourne encore à minuit, il écrit aussi un bilan dans chaque fichier (`# Panneau 1 : ... Wh`, `# Cellule fixe 1 (x2) : ... Wh`), puis remet les compteurs à zéro.
 
-Chaque **Lancer** écrit une ligne `# Démarrage à ... (lat, lon, UTC)` dans les deux fichiers, et chaque **Arrêter** une ligne `# Arrêt à ...` précédée du bilan.
+Chaque **Lancer** écrit une ligne `# Démarrage à ... (lat, lon, UTC, U_alim)` dans les deux fichiers, et chaque **Arrêter** une ligne `# Arrêt à ...` précédée du bilan.
 
 ⚠ Un reset (bouton EN, coupure de courant ou nouveau téléversement) remet le tracker **en attente** : le suivi s'arrête jusqu'au prochain **Lancer** depuis la page.
 En simulation, rien n'est enregistré en mémoire.
 
 Calcul : P = U²/R, mesurée chaque seconde, et E = ∫P dt (méthode des trapèzes). Cellules fixes : P = 2 × U²/R et E = ∫P dt (donc aussi × 2).
+Consommation (suivi du soleil seulement) : I = U(broche 1) / R mesure, P = U_alim × (I + `COURANT_ESP32_A`), mesurée chaque seconde, et E = ∫P dt. U_alim est la tension entrée sur la page.

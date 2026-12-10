@@ -45,6 +45,9 @@ void lancer() {
     if (!lireNombre("utc", -12, 14, r.decalageUtc_h))     return erreur("Décalage UTC invalide (-12 à 14).");
     if (r.simulation && !lireNombre("facteur", 1, 10000, r.facteurSimulation))
         return erreur("Facteur de simulation invalide (1 à 10000).");
+    // Tension de l'alimentation : seulement pour le suivi du soleil (mesure de la consommation)
+    if (!r.simulation && !lireNombre("ualim", 3, 7, r.tensionAlim_V))
+        return erreur("Tension de l'alimentation invalide (3 à 7 V).");
 
     time_t departLocal;
     if (!horloge::lireDateHeure(serveur.arg("date").c_str(), departLocal))

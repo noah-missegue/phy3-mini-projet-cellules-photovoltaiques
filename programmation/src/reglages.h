@@ -8,6 +8,7 @@ struct Reglages {
     double decalageUtc_h;      // heure locale = UTC + décalage
     bool   simulation;         // true : le temps défile en accéléré
     double facteurSimulation;  // 1 s réelle = facteur s simulées
+    double tensionAlim_V;      // tension réglée sur l'alimentation (suivi du soleil)
 };
 
 namespace reglages {
