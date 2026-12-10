@@ -372,6 +372,7 @@ function afficherEtat(e) {
   const b = $("badge");
   if (!e.actif) { b.textContent = "En attente"; b.className = "badge"; }
   else if (e.simulation) { b.textContent = "Simulation ×" + e.facteur; b.className = "badge sim"; }
+  else if (!e.journee) { b.textContent = "Attente du lever du soleil"; b.className = "badge actif"; }
   else { b.textContent = "Suivi du soleil"; b.className = "badge actif"; }
 
   $("txt-heure-tracker").textContent = e.simulation && e.actif ? "Heure simulée" : "Heure du tracker";

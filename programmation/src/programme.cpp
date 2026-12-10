@@ -34,6 +34,7 @@ CompteurConso   conso;                                                          
 
 PositionSoleil soleil{};
 bool     actif            = false;  // false : en attente d'un lancement depuis la page web
+bool     journee          = false;  // true : soleil levé, mesures en cours (du lever au coucher)
 int      jourCourant      = -1;
 uint32_t dernierSuiviMs   = 0;
 uint32_t derniereMesureMs = 0;
@@ -47,9 +48,10 @@ uint32_t periodeAjustee(uint32_t periodeMs) {
     return p < 50 ? 50 : p;
 }
 
-// La consommation n'est mesurée qu'en suivi du soleil (ni en simulation, ni en test)
+// La consommation n'est mesurée qu'en suivi du soleil (ni en simulation, ni en test),
+// et seulement pendant la journée de mesure (du lever au coucher du soleil)
 bool mesureConso() {
-    return actif && !reglages::courants().simulation;
+    return actif && journee && !reglages::courants().simulation;
 }
 
 // -----------------------------------------------------------------------------
@@ -89,11 +91,6 @@ void suivreSoleil(time_t instant) {
     }
 }
 
-// Simulation : une seule journée, du lever au coucher. Après le coucher du soleil,
-// elle est terminée.
-bool simulationTerminee() {
-    return reglages::courants().simulation && soleil.elevation_deg < ELEVATION_MIN_SUIVI_DEG;
-}
 
 void enregistrerEnTeteCsv() {
     char ligne[256];
@@ -117,7 +114,7 @@ void enregistrerEnTeteCsv() {
 
 void enregistrerLigneCsv(time_t instant) {
     // Le fichier ne contient que la journée : du lever au coucher du soleil
-    if (soleil.elevation_deg < ELEVATION_MIN_SUIVI_DEG) return;
+    if (!journee) return;
     const AnglesServos& c = monture.consigne();
     char ligne[256];
     int n = snprintf(ligne, sizeof(ligne), "%s,%.2f,%.2f,%.1f,%.1f,%d",
@@ -176,10 +173,11 @@ void enregistrerBilanJournee() {
     journal::ecrire(journal::FICHIER_FIXES, ligne);
 }
 
-// Nouvelle journée (minuit local) : bilan de la veille puis remise à zéro
+// Minuit local pendant une journée de mesure (seulement possible près des pôles,
+// où le soleil ne se couche pas) : bilan puis remise à zéro
 void verifierChangementDeJour(time_t instant) {
     const int jour = horloge::jourLocal(instant);
-    if (jourCourant != -1 && jour != jourCourant) {
+    if (journee && jourCourant != -1 && jour != jourCourant) {
         enregistrerBilanJournee();
         compteur.remettreAZero();
         compteurFixes.remettreAZero();
@@ -188,11 +186,45 @@ void verifierChangementDeJour(time_t instant) {
     jourCourant = jour;
 }
 
+// Début de la journée de mesure : au lever du soleil, ou tout de suite si le
+// tracker est lancé alors que le soleil est déjà levé. Les énergies partent de zéro.
+void debuterJournee(time_t instant, bool dejaLeve) {
+    compteur.remettreAZero();
+    compteurFixes.remettreAZero();
+    conso.remettreAZero();
+    journee = true;
+    jourCourant = horloge::jourLocal(instant);
+
+    char repere[96];
+    snprintf(repere, sizeof(repere), "# Début des mesures à %s (%s)",
+             horloge::formaterLocal(instant).c_str(),
+             dejaLeve ? "soleil déjà levé au lancement" : "lever du soleil");
+    journal::ecrireTous(repere);
+    enregistrerLigneCsv(instant);
+    dernierLogMs = millis();
+}
+
+void arreter();
+
+// Lever et coucher du soleil, aux coordonnées choisies :
+//  - soleil levé, journée pas commencée -> début des mesures ;
+//  - soleil couché, journée en cours    -> bilan, position 0, le tracker s'arrête.
+void verifierLeverCoucher(time_t instant, bool auLancement) {
+    const bool leve = soleil.elevation_deg >= ELEVATION_MIN_SUIVI_DEG;
+    if (!journee && leve) {
+        debuterJournee(instant, auLancement && !reglages::courants().simulation);
+    } else if (journee && !leve) {
+        Serial.println("# Coucher du soleil : fin des mesures, position 0.");
+        arreter();
+    }
+}
+
 // -----------------------------------------------------------------------------
 //  Commandes venant de la page web
 
 void lancer(const Reglages& r, time_t departLocal) {
-    if (actif) enregistrerBilanJournee();  // relance : bilan de la session précédente
+    if (actif && journee) enregistrerBilanJournee();  // relance : bilan de la session précédente
+    journee = false;
 
     reglages::enregistrer(r);
     horloge::regler(departLocal);
@@ -204,6 +236,7 @@ void lancer(const Reglages& r, time_t departLocal) {
     const time_t maintenant = horloge::maintenantUtc();
     jourCourant = horloge::jourLocal(maintenant);
     suivreSoleil(maintenant);
+    actif = true;
 
     // Repère dans le fichier : début d'une nouvelle série de mesures
     char repere[128];
@@ -218,21 +251,33 @@ void lancer(const Reglages& r, time_t departLocal) {
     }
     enregistrerEnTeteCsv();
     journal::ecrireTous(repere);
-    enregistrerLigneCsv(maintenant);
-
     dernierSuiviMs = dernierLogMs = millis();
-    actif = true;
+
+    if (soleil.elevation_deg >= ELEVATION_MIN_SUIVI_DEG) {
+        verifierLeverCoucher(maintenant, true);
+    } else if (r.simulation) {
+        // Simulation sans lever du soleil ce jour-là (nuit polaire) : rien à simuler
+        Serial.println("# Simulation : le soleil ne se lève pas ce jour-là.");
+        arreter();
+    } else {
+        Serial.println("# En attente du lever du soleil.");
+    }
 }
 
+// Fin des mesures : bouton Arrêter, ou coucher du soleil
 void arreter() {
     if (!actif) return;
     const time_t maintenant = horloge::maintenantUtc();
-    enregistrerLigneCsv(maintenant);
-    enregistrerBilanJournee();
+    if (journee) {
+        enregistrerLigneCsv(maintenant);
+        enregistrerBilanJournee();
+    }
     char repere[64];
-    snprintf(repere, sizeof(repere), "# Arrêt à %s", horloge::formaterLocal(maintenant).c_str());
+    snprintf(repere, sizeof(repere), "# Arrêt à %s%s", horloge::formaterLocal(maintenant).c_str(),
+             journee && soleil.elevation_deg < ELEVATION_MIN_SUIVI_DEG ? " (coucher du soleil)" : "");
     journal::ecrireTous(repere);
     actif = false;
+    journee = false;
     monture.allerPositionZero();
 }
 
@@ -254,8 +299,9 @@ String etatJson() {
     String json;
     json.reserve(1100);
     char tampon[160];
-    snprintf(tampon, sizeof(tampon), "{\"actif\":%s,\"simulation\":%s,\"facteur\":%.0f,",
-             actif ? "true" : "false", r.simulation ? "true" : "false", r.facteurSimulation);
+    snprintf(tampon, sizeof(tampon), "{\"actif\":%s,\"journee\":%s,\"simulation\":%s,\"facteur\":%.0f,",
+             actif ? "true" : "false", journee ? "true" : "false",
+             r.simulation ? "true" : "false", r.facteurSimulation);
     json += tampon;
     if (actif) {
         snprintf(tampon, sizeof(tampon), "\"heure\":\"%s\",\"soleil_az\":%.2f,\"soleil_el\":%.2f,",
@@ -325,10 +371,7 @@ void loop() {
         const time_t maintenant = horloge::maintenantUtc();
         verifierChangementDeJour(maintenant);
         suivreSoleil(maintenant);
-        if (simulationTerminee()) {
-            Serial.println("# Simulation terminée (coucher du soleil) : position 0.");
-            arreter();
-        }
+        verifierLeverCoucher(maintenant, false);
     }
 
     // Mesure aussi en attente, pour voir les panneaux en direct sur la page

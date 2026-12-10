@@ -69,7 +69,7 @@ constexpr double ZERO_INCLINAISON_SERVO_DEG = 0.0;  // panneaux face à l'horizo
 //    La tension aux bornes de R est lue directement par l'ADC (fil direct, aucun
 //    composant entre R et la broche), en plage 0 dB (~0..0.95 V) pour plus de
 //    précision : elle doit rester sous 0.95 V, sinon la mesure plafonne.
-//    Le bas de chaque R va au bornier GND commun (voir mecanique/schema_cablage.html).
+//    Le bas de chaque R va au bornier GND commun (voir hardware/schema_cablage.html).
 //    P = U^2 / R, et E = intégrale de P dt.
 //    ESP32-S3 : utiliser uniquement les broches ADC1 (GPIO 1..10) ;
 //    l'ADC2 (GPIO 11..20) est inutilisable avec le WiFi.
