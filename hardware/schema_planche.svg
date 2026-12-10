@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Planche de montage, vue de dessus. Échelle : 2 px = 1 mm.
+     Axe du tracker en (330, 370). Le module fixe est dessiné avec L = 140 mm et
+     l = 120 mm UNIQUEMENT pour l'illustration : à remplacer par ses vraies cotes. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="830" viewBox="0 0 1000 830" font-family="Georgia, serif" role="img" aria-label="Planche de montage vue de dessus : tracker (socle 150 x 150 mm) côté nord, module fixe côté sud, socle à 35 mm des bords, module fixe à 45 mm du socle et 20 mm du bord sud. Le bord marqué EST est tourné vers l'est.">
+  <defs>
+    <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#10131a"/>
+    </marker>
+    <marker id="fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#c1121f"/>
+    </marker>
+  </defs>
+  <style>
+    .t{font-size:15px;fill:#10131a}
+    .s{font-size:13px;fill:#5a6070}
+    .c{font-size:14px;fill:#10131a;text-anchor:middle}
+    .pt{font-size:20px;font-weight:bold;fill:#c1121f;text-anchor:middle}
+    .cote{stroke:#10131a;stroke-width:1.2;marker-start:url(#fl);marker-end:url(#fl)}
+    .rappel{stroke:#9aa1b2;stroke-width:1;stroke-dasharray:3 3}
+  </style>
+
+  <rect width="1000" height="830" fill="#ffffff"/>
+  <text x="500" y="34" class="c" style="font-size:22px;font-weight:bold">Planche de montage — vue de dessus</text>
+  <text x="500" y="58" class="c" style="fill:#5a6070">toutes les longueurs sont en millimètres (mm)</text>
+
+  <!-- Points cardinaux -->
+  <text x="500" y="118" class="pt">EST  (bord à tourner vers l'est)</text>
+  <text x="500" y="622" class="pt">OUEST</text>
+  <text class="pt" transform="translate(80 370) rotate(-90)">NORD</text>
+  <text class="pt" transform="translate(955 370) rotate(90)">SUD</text>
+
+  <!-- Planche -->
+  <rect x="110" y="150" width="780" height="440" fill="#f1e3c8" stroke="#8a4b1c" stroke-width="3"/>
+  <!-- bord EST marqué -->
+  <line x1="110" y1="150" x2="890" y2="150" stroke="#c1121f" stroke-width="7"/>
+
+  <!-- Zone balayée par la partie mobile -->
+  <circle cx="330" cy="370" r="192" fill="none" stroke="#0b4f8a" stroke-width="1.5" stroke-dasharray="8 6"/>
+  <text x="330" y="582" class="c" style="fill:#0b4f8a;font-size:13px">zone balayée par les panneaux, r ≈ 96 mm</text>
+
+  <!-- Socle -->
+  <rect x="180" y="220" width="300" height="300" fill="#d9dce3" stroke="#10131a" stroke-width="2"/>
+  <text x="330" y="455" class="c" style="font-weight:bold">TRACKER</text>
+  <text x="330" y="475" class="c" style="fill:#5a6070;font-size:13px">socle 150 × 150 mm</text>
+
+  <!-- Axe de rotation -->
+  <line x1="318" y1="370" x2="342" y2="370" stroke="#10131a" stroke-width="1.5"/>
+  <line x1="330" y1="358" x2="330" y2="382" stroke="#10131a" stroke-width="1.5"/>
+  <circle cx="330" cy="370" r="4" fill="#10131a"/>
+  <text x="340" y="395" class="s">axe</text>
+
+  <!-- Panneaux en position 0 (verticaux, face à l'est) -->
+  <rect x="194" y="356" width="272" height="10" fill="#0b4f8a"/>
+  <line x1="330" y1="352" x2="330" y2="262" stroke="#c1121f" stroke-width="3" marker-end="url(#fb)"/>
+  <text x="340" y="300" class="s" style="fill:#c1121f">position 0 :</text>
+  <text x="340" y="316" class="s" style="fill:#c1121f">panneaux face à l'est</text>
+
+  <!-- Module fixe (cotes provisoires) -->
+  <rect x="570" y="250" width="280" height="240" fill="#fff7e0" stroke="#e07000" stroke-width="2.5" stroke-dasharray="10 5"/>
+  <text x="710" y="355" class="c" style="font-weight:bold">MODULE FIXE</text>
+  <text x="710" y="377" class="c" style="fill:#5a6070;font-size:13px">2 cellules à plat</text>
+  <text x="710" y="397" class="c" style="fill:#e07000;font-size:13px">L × l (mm) à mesurer</text>
+
+  <!-- Cotes horizontales (sous la planche) : bord à bord -->
+  <line class="rappel" x1="110" y1="590" x2="110" y2="770"/>
+  <line class="rappel" x1="180" y1="520" x2="180" y2="720"/>
+  <line class="rappel" x1="480" y1="520" x2="480" y2="720"/>
+  <line class="rappel" x1="570" y1="490" x2="570" y2="720"/>
+  <line class="rappel" x1="850" y1="490" x2="850" y2="720"/>
+  <line class="rappel" x1="890" y1="590" x2="890" y2="770"/>
+
+  <line class="cote" x1="110" y1="710" x2="180" y2="710"/>
+  <text x="145" y="702" class="c">35 mm</text>
+  <line class="cote" x1="180" y1="710" x2="480" y2="710"/>
+  <text x="330" y="702" class="c">150 mm (socle)</text>
+  <line class="cote" x1="480" y1="710" x2="570" y2="710"/>
+  <text x="525" y="702" class="c" style="font-weight:bold">45 mm</text>
+  <line class="cote" x1="570" y1="710" x2="850" y2="710"/>
+  <text x="710" y="702" class="c" style="fill:#e07000;font-weight:bold">L (mm)</text>
+  <line class="cote" x1="850" y1="710" x2="890" y2="710"/>
+  <text x="870" y="702" class="c">20 mm</text>
+
+  <line class="cote" x1="110" y1="760" x2="890" y2="760"/>
+  <text x="500" y="752" class="c" style="font-weight:bold">longueur planche = 250 mm + L</text>
+
+  <!-- Cotes verticales du socle (bord EST / OUEST de la planche → bord du socle) -->
+  <line class="cote" x1="200" y1="150" x2="200" y2="220"/>
+  <text x="208" y="190" class="t">35 mm</text>
+  <line class="cote" x1="200" y1="520" x2="200" y2="590"/>
+  <text x="208" y="560" class="t">35 mm</text>
+
+  <!-- Cotes verticales du module fixe -->
+  <line class="cote" x1="600" y1="150" x2="600" y2="250"/>
+  <text x="608" y="205" class="t" style="fill:#e07000">(220 − l) / 2</text>
+  <line class="cote" x1="600" y1="490" x2="600" y2="590"/>
+  <text x="608" y="545" class="t" style="fill:#e07000">(220 − l) / 2</text>
+
+  <!-- Cote verticale (largeur planche) -->
+  <line class="rappel" x1="890" y1="150" x2="905" y2="150"/>
+  <line class="rappel" x1="890" y1="590" x2="905" y2="590"/>
+  <line class="cote" x1="900" y1="150" x2="900" y2="590"/>
+  <text x="908" y="470" class="t" style="font-weight:bold">220 mm</text>
+
+  <!-- Notes -->
+  <text x="110" y="800" class="s">Toutes les cotes vont du bord d'un module au bord de la planche (ou au module voisin). L'axe du tracker est au centre du socle.</text>
+  <text x="110" y="818" class="s">45 mm entre socle et module fixe = 120 mm depuis l'axe (cercle balayé 96 mm + marge). Module fixe centré en largeur ; planche à élargir si l > 180 mm.</text>
+</svg>
