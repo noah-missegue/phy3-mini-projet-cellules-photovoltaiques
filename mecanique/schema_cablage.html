@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Schéma du tracker solaire</title>
+<title>Schéma du tracker solaire (v5)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
@@ -36,13 +36,12 @@ svg text{font-family:Literata,Georgia,serif;fill:currentColor}
 .dot{fill:currentColor}.dotr{fill:var(--red)}.dotb{fill:var(--blue)}
 .t{font-size:13px}.ts{font-size:12px;fill:var(--mute)!important}.tb{font-size:15px;font-weight:600}
 .tr{fill:var(--red)!important}.tbl{fill:var(--blue)!important}
-.usb{fill:none;stroke:var(--mute);stroke-width:5;stroke-linecap:round;stroke-dasharray:1 9}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:600;border-bottom:2px solid currentColor}
 td:first-child{font-weight:600;white-space:nowrap}
 .k5{color:var(--red);font-weight:600}.ks{color:var(--blue);font-weight:600}
-ol{padding-left:22px;max-width:75ch}ol li{margin-bottom:8px}
+ol,ul{padding-left:22px;max-width:75ch}ol li,ul li{margin-bottom:8px}
 .note{border-left:3px solid var(--red);padding:4px 0 4px 14px;max-width:75ch;margin:16px 0}
 .scroll{overflow-x:auto}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:400;color:var(--mute)}.stack td:empty{display:none}}
@@ -52,25 +51,21 @@ ol{padding-left:22px;max-width:75ch}ol li{margin-bottom:8px}
 <body>
 <main class="band">
 <h1>Schéma de raccordement du tracker solaire</h1>
-<p class="lead">ESP32-S3-DevKitC-1, 4 panneaux mesurés séparément, 2 servos, une seule alimentation 5 V. Les broches et les valeurs sont celles de <code>config.h</code>.</p>
+<p class="lead">ESP32-S3-DevKitC-1, 4 panneaux mobiles et 2 cellules fixes de référence mesurés séparément, 2 servos, une seule alimentation 5 V et une seule masse commune. Les broches et les valeurs sont celles de <code>config.h</code>. On lit la tension aux bornes de chaque R charge sur la broche ADC, et on en tire la puissance avec P = U² / R.</p>
 
 <figure>
-<svg viewBox="0 0 1080 780" role="img" aria-label="Câblage complet : pour chaque panneau (cellule 0,5 V, 850 mA), la résistance de charge de 1 ohm est branchée sur le panneau et la tension est prise directement à ses bornes ; le + du panneau va à une broche ADC de l'ESP32 à travers une résistance de protection de 10 kilo-ohms et le moins de chaque panneau à la masse commune. Les servos reçoivent leur signal des broches 18 et 17 ; l'alimentation 5 V alimente à la fois les servos et la broche 5V de l'ESP32-S3.">
+<svg viewBox="0 0 1080 1130" role="img" aria-label="Câblage complet : 4 panneaux mobiles (broches 4 à 7) et 2 cellules fixes de référence (broches 8 et 9). Pour chaque cellule (0,5 V, 850 mA), la résistance de charge de 1 ohm est branchée sur le panneau et la tension est prise directement à ses bornes ; le haut de chaque résistance de charge va directement à une broche ADC de l'ESP32, sans aucun composant. Une seule masse commune : le bas des 6 résistances de charge, les masses des servos, de l'alimentation 5 V et du condensateur de 1000 microfarads se rejoignent sur un bornier GND, et un seul fil court relie ce bornier à la broche GND de l'ESP32. Les servos reçoivent leur signal des broches 18 et 17. L'alimentation 5 V alimente les servos et la broche 5V de l'ESP32-S3.">
   <g transform="translate(0,30)">
       <path class="w g" d="M70 20V45M70 105V130"/>
       <rect class="box" x="46" y="45" width="48" height="60" rx="3"/>
       <path class="w g" d="M52 75H88M70 51V99" style="stroke-width:1;opacity:.4"/>
       <text class="tb" x="70" y="80" text-anchor="middle">PV</text>
       <text class="t" x="102" y="42">+</text><text class="t" x="102" y="124">−</text>
-      <path class="w g" d="M70 20H300V75H360"/>
-      <path class="w g" d="M200 20V47M200 103V130"/>
+      <path class="w g" d="M70 20H200M200 20V47M200 103V130M70 130H200"/>
+      <path class="w b" d="M200 20H300V75H480"/>
+      <text class="ts" x="390" y="66" text-anchor="middle">vers l'ADC</text>
       <rect class="res" x="191" y="47" width="18" height="56"/>
       <text class="tb" x="217" y="74">R charge</text><text class="ts" x="217" y="92">1 Ω · 1 W</text>
-      <rect class="res" x="360" y="66" width="56" height="18"/>
-      <text class="tb" x="388" y="58" text-anchor="middle">10 kΩ</text>
-      <text class="ts" x="388" y="102" text-anchor="middle">R protection</text>
-      <path class="w b" d="M416 75H480"/>
-      <path class="w g" d="M70 130H200"/>
       <path class="w g" d="M200 130V145H20"/>
       <circle class="dot" cx="200" cy="20" r="4"/>
       <circle class="dot" cx="200" cy="130" r="4"/>
@@ -83,15 +78,11 @@ ol{padding-left:22px;max-width:75ch}ol li{margin-bottom:8px}
       <path class="w g" d="M52 75H88M70 51V99" style="stroke-width:1;opacity:.4"/>
       <text class="tb" x="70" y="80" text-anchor="middle">PV</text>
       <text class="t" x="102" y="42">+</text><text class="t" x="102" y="124">−</text>
-      <path class="w g" d="M70 20H300V75H360"/>
-      <path class="w g" d="M200 20V47M200 103V130"/>
+      <path class="w g" d="M70 20H200M200 20V47M200 103V130M70 130H200"/>
+      <path class="w b" d="M200 20H300V75H480"/>
+      <text class="ts" x="390" y="66" text-anchor="middle">vers l'ADC</text>
       <rect class="res" x="191" y="47" width="18" height="56"/>
       <text class="tb" x="217" y="74">R charge</text><text class="ts" x="217" y="92">1 Ω · 1 W</text>
-      <rect class="res" x="360" y="66" width="56" height="18"/>
-      <text class="tb" x="388" y="58" text-anchor="middle">10 kΩ</text>
-      <text class="ts" x="388" y="102" text-anchor="middle">R protection</text>
-      <path class="w b" d="M416 75H480"/>
-      <path class="w g" d="M70 130H200"/>
       <path class="w g" d="M200 130V145H20"/>
       <circle class="dot" cx="200" cy="20" r="4"/>
       <circle class="dot" cx="200" cy="130" r="4"/>
@@ -104,15 +95,11 @@ ol{padding-left:22px;max-width:75ch}ol li{margin-bottom:8px}
       <path class="w g" d="M52 75H88M70 51V99" style="stroke-width:1;opacity:.4"/>
       <text class="tb" x="70" y="80" text-anchor="middle">PV</text>
       <text class="t" x="102" y="42">+</text><text class="t" x="102" y="124">−</text>
-      <path class="w g" d="M70 20H300V75H360"/>
-      <path class="w g" d="M200 20V47M200 103V130"/>
+      <path class="w g" d="M70 20H200M200 20V47M200 103V130M70 130H200"/>
+      <path class="w b" d="M200 20H300V75H480"/>
+      <text class="ts" x="390" y="66" text-anchor="middle">vers l'ADC</text>
       <rect class="res" x="191" y="47" width="18" height="56"/>
       <text class="tb" x="217" y="74">R charge</text><text class="ts" x="217" y="92">1 Ω · 1 W</text>
-      <rect class="res" x="360" y="66" width="56" height="18"/>
-      <text class="tb" x="388" y="58" text-anchor="middle">10 kΩ</text>
-      <text class="ts" x="388" y="102" text-anchor="middle">R protection</text>
-      <path class="w b" d="M416 75H480"/>
-      <path class="w g" d="M70 130H200"/>
       <path class="w g" d="M200 130V145H20"/>
       <circle class="dot" cx="200" cy="20" r="4"/>
       <circle class="dot" cx="200" cy="130" r="4"/>
@@ -125,15 +112,45 @@ ol{padding-left:22px;max-width:75ch}ol li{margin-bottom:8px}
       <path class="w g" d="M52 75H88M70 51V99" style="stroke-width:1;opacity:.4"/>
       <text class="tb" x="70" y="80" text-anchor="middle">PV</text>
       <text class="t" x="102" y="42">+</text><text class="t" x="102" y="124">−</text>
-      <path class="w g" d="M70 20H300V75H360"/>
-      <path class="w g" d="M200 20V47M200 103V130"/>
+      <path class="w g" d="M70 20H200M200 20V47M200 103V130M70 130H200"/>
+      <path class="w b" d="M200 20H300V75H480"/>
+      <text class="ts" x="390" y="66" text-anchor="middle">vers l'ADC</text>
       <rect class="res" x="191" y="47" width="18" height="56"/>
       <text class="tb" x="217" y="74">R charge</text><text class="ts" x="217" y="92">1 Ω · 1 W</text>
-      <rect class="res" x="360" y="66" width="56" height="18"/>
-      <text class="tb" x="388" y="58" text-anchor="middle">10 kΩ</text>
-      <text class="ts" x="388" y="102" text-anchor="middle">R protection</text>
-      <path class="w b" d="M416 75H480"/>
-      <path class="w g" d="M70 130H200"/>
+      <path class="w g" d="M200 130V145H20"/>
+      <circle class="dot" cx="200" cy="20" r="4"/>
+      <circle class="dot" cx="200" cy="130" r="4"/>
+      <circle class="dot" cx="20" cy="145" r="4"/>
+      <circle class="dotb" cx="480" cy="75" r="4"/>
+  </g>
+  <g transform="translate(0,710)">
+      <path class="w g" d="M70 20V45M70 105V130"/>
+      <rect class="box" x="46" y="45" width="48" height="60" rx="3"/>
+      <path class="w g" d="M52 75H88M70 51V99" style="stroke-width:1;opacity:.4"/>
+      <text class="tb" x="70" y="80" text-anchor="middle">PV</text>
+      <text class="t" x="102" y="42">+</text><text class="t" x="102" y="124">−</text>
+      <path class="w g" d="M70 20H200M200 20V47M200 103V130M70 130H200"/>
+      <path class="w b" d="M200 20H300V75H480"/>
+      <text class="ts" x="390" y="66" text-anchor="middle">vers l'ADC</text>
+      <rect class="res" x="191" y="47" width="18" height="56"/>
+      <text class="tb" x="217" y="74">R charge</text><text class="ts" x="217" y="92">1 Ω · 1 W</text>
+      <path class="w g" d="M200 130V145H20"/>
+      <circle class="dot" cx="200" cy="20" r="4"/>
+      <circle class="dot" cx="200" cy="130" r="4"/>
+      <circle class="dot" cx="20" cy="145" r="4"/>
+      <circle class="dotb" cx="480" cy="75" r="4"/>
+  </g>
+  <g transform="translate(0,880)">
+      <path class="w g" d="M70 20V45M70 105V130"/>
+      <rect class="box" x="46" y="45" width="48" height="60" rx="3"/>
+      <path class="w g" d="M52 75H88M70 51V99" style="stroke-width:1;opacity:.4"/>
+      <text class="tb" x="70" y="80" text-anchor="middle">PV</text>
+      <text class="t" x="102" y="42">+</text><text class="t" x="102" y="124">−</text>
+      <path class="w g" d="M70 20H200M200 20V47M200 103V130M70 130H200"/>
+      <path class="w b" d="M200 20H300V75H480"/>
+      <text class="ts" x="390" y="66" text-anchor="middle">vers l'ADC</text>
+      <rect class="res" x="191" y="47" width="18" height="56"/>
+      <text class="tb" x="217" y="74">R charge</text><text class="ts" x="217" y="92">1 Ω · 1 W</text>
       <path class="w g" d="M200 130V145H20"/>
       <circle class="dot" cx="200" cy="20" r="4"/>
       <circle class="dot" cx="200" cy="130" r="4"/>
@@ -144,48 +161,70 @@ ol{padding-left:22px;max-width:75ch}ol li{margin-bottom:8px}
   <text class="tb" x="40" y="208">Panneau 2</text><text class="ts" x="128" y="208">0,5 V · 850 mA</text>
   <text class="tb" x="40" y="378">Panneau 3</text><text class="ts" x="128" y="378">0,5 V · 850 mA</text>
   <text class="tb" x="40" y="548">Panneau 4</text><text class="ts" x="128" y="548">0,5 V · 850 mA</text>
-  <!-- Bus de masse -->
-  <path class="w g" d="M20 175V720H770"/>
-  <text class="t" x="40" y="740">masse commune (GND) : − des 4 panneaux, ESP32, servos, powerbank</text>
+  <!-- Cellules fixes (référence, ne bougent pas) -->
+  <path class="w g" d="M40 697H460" style="stroke-width:1;stroke-dasharray:5 5;opacity:.5"/>
+  <text class="tb" x="40" y="718">Cellule fixe 1</text><text class="ts" x="160" y="718">0,5 V · 850 mA · ne bouge pas</text>
+  <text class="tb" x="40" y="888">Cellule fixe 2</text><text class="ts" x="160" y="888">0,5 V · 850 mA · ne bouge pas</text>
+
+  <!-- Masse commune : un bornier GND pour tout le montage -->
+  <path class="w g" d="M20 175V1065H770"/>
+  <path class="w g" d="M20 1065H770" style="stroke-width:5"/>
+  <circle class="dot" cx="20" cy="175" r="4"/><circle class="dot" cx="20" cy="345" r="4"/>
+  <circle class="dot" cx="20" cy="515" r="4"/><circle class="dot" cx="20" cy="685" r="4"/>
+  <circle class="dot" cx="20" cy="855" r="4"/><circle class="dot" cx="20" cy="1025" r="4"/>
+  <text class="t" x="40" y="1053">bornier GND (masse commune)</text>
+  <text class="t" x="40" y="1090">Masse commune (GND) : bas des 6 R charge, servos, alimentation et 1000 µF arrivent sur le même bornier.</text>
+  <text class="t" x="40" y="1110">Un seul fil court relie ce bornier à la broche GND de l'ESP32. Le GND des servos ne passe jamais par l'ESP32.</text>
 
   <!-- ESP32 -->
-  <rect class="box" x="480" y="20" width="200" height="680" rx="8"/>
+  <rect class="box" x="480" y="20" width="200" height="1000" rx="8"/>
   <text class="tb" x="580" y="350" text-anchor="middle">ESP32-S3</text>
   <text class="ts" x="580" y="370" text-anchor="middle">DevKitC-1</text>
   <text class="t" x="492" y="109">GPIO 4</text>
   <text class="t" x="492" y="279">GPIO 5</text>
   <text class="t" x="492" y="449">GPIO 6</text>
   <text class="t" x="492" y="619">GPIO 7</text>
+  <text class="t" x="492" y="789">GPIO 8</text>
+  <text class="t" x="492" y="959">GPIO 9</text>
   <text class="t" x="668" y="64" text-anchor="end">GPIO 18</text>
   <text class="t" x="668" y="234" text-anchor="end">GPIO 17</text>
-  <text class="t" x="668" y="644" text-anchor="end">GND</text>
   <text class="t" x="668" y="564" text-anchor="end">5V</text>
-  <text class="ts" x="580" y="690" text-anchor="middle">USB « UART » : seulement pour le PC</text>
-  <circle class="dotb" cx="680" cy="60" r="4"/><circle class="dotb" cx="680" cy="230" r="4"/><circle class="dot" cx="680" cy="640" r="4"/>
+  <text class="ts" x="580" y="640" text-anchor="middle">USB « UART » :</text>
+  <text class="ts" x="580" y="656" text-anchor="middle">seulement pour le PC</text>
+  <text class="t" x="580" y="1000" text-anchor="middle">GND</text>
+  <circle class="dotb" cx="680" cy="60" r="4"/><circle class="dotb" cx="680" cy="230" r="4"/>
+
+  <!-- Un seul fil court entre l'ESP32 et le bornier -->
+  <path class="w g" d="M580 1020V1065"/>
+  <circle class="dot" cx="580" cy="1020" r="4"/><circle class="dot" cx="580" cy="1065" r="5"/>
+  <text class="ts" x="594" y="1048">un seul fil court</text>
 
   <!-- Signaux servos -->
   <path class="w b" d="M680 60H880M680 230H880"/>
-  <!-- Rails servos -->
+  <!-- Rail +5 V -->
   <path class="w r" d="M830 85H880M830 255H880M830 85V560H880"/>
-  <path class="w g" d="M770 110H880M770 280H880M770 110V720M680 640H770M770 600H880"/>
-  <circle class="dot" cx="770" cy="280" r="4"/><circle class="dot" cx="770" cy="420" r="4"/><circle class="dot" cx="770" cy="600" r="4"/><circle class="dot" cx="770" cy="640" r="4"/><circle class="dot" cx="770" cy="720" r="4"/>
+  <!-- GND : servos et alimentation, rejoignent le bornier -->
+  <path class="w g" d="M770 110H880M770 280H880M770 110V1065M770 600H880"/>
+  <circle class="dot" cx="770" cy="280" r="4"/><circle class="dot" cx="770" cy="420" r="4"/>
+  <circle class="dot" cx="770" cy="600" r="4"/>
   <circle class="dotr" cx="830" cy="255" r="4"/><circle class="dotr" cx="830" cy="420" r="4"/>
-  <!-- Condensateur -->
+  <!-- Condensateur 1000 µF près des servos -->
   <path class="w g" d="M770 420H794"/><path class="w r" d="M806 420H830"/>
   <path class="w g" d="M794 404V436" style="stroke-width:3"/><path class="w r" d="M806 404V436" style="stroke-width:3"/>
   <text class="t tr" x="809" y="399">+</text>
   <text class="t" x="842" y="416">1000 µF</text>
   <text class="ts" x="842" y="434">≥ 10 V</text>
+  <text class="ts" x="842" y="452">près des servos</text>
   <text class="t tr" x="838" y="170">+5 V</text>
   <text class="t tr" x="838" y="500">+5 V</text>
 
   <!-- Servos -->
   <rect class="box" x="880" y="35" width="180" height="100" rx="6"/>
-  <text class="tb" x="970" y="70" text-anchor="middle">Servo azimut</text>
+  <text class="tb" x="992" y="70" text-anchor="middle">Servo azimut</text>
   <text class="ts" x="892" y="64">orange</text><text class="ts" x="892" y="89">rouge</text><text class="ts" x="892" y="114">marron</text>
   <text class="ts" x="1048" y="114" text-anchor="end">rotation</text>
   <rect class="box" x="880" y="205" width="180" height="100" rx="6"/>
-  <text class="tb" x="970" y="240" text-anchor="middle">Servo incl.</text>
+  <text class="tb" x="992" y="240" text-anchor="middle">Servo incl.</text>
   <text class="ts" x="892" y="234">orange</text><text class="ts" x="892" y="259">rouge</text><text class="ts" x="892" y="284">marron</text>
   <text class="ts" x="1048" y="284" text-anchor="end">panneaux</text>
 
@@ -195,7 +234,7 @@ ol{padding-left:22px;max-width:75ch}ol li{margin-bottom:8px}
   <text class="ts" x="1048" y="630" text-anchor="end">powerbank, ≥ 2 A</text>
   <text class="ts" x="892" y="564">+5 V</text>
   <text class="ts" x="892" y="604">GND</text>
-  <!-- 5 V -> broche 5V de l'ESP32 -->
+  <!-- 5 V -> broche 5V de l'ESP32 (fil séparé de celui des servos) -->
   <path class="w r" d="M680 560H830"/>
   <circle class="dotr" cx="680" cy="560" r="4"/><circle class="dotr" cx="830" cy="560" r="4"/>
 </svg>
@@ -203,49 +242,66 @@ ol{padding-left:22px;max-width:75ch}ol li{margin-bottom:8px}
 <div class="legend">
   <span><i style="border-color:var(--red)"></i>+5 V servos</span>
   <span><i style="border-color:var(--blue)"></i>signal</span>
-  <span><i style="border-color:currentColor"></i>masse (GND)</span>
+  <span><i style="border-color:currentColor"></i>cellule, masse commune (GND)</span>
 </div>
-<figcaption>Câblage complet. Pour chaque panneau, R charge est branchée directement sur le panneau. La tension est prise <strong>aux bornes mêmes de R charge</strong> : le haut de R va à la broche ADC à travers R prot., le bas de R va à la masse commune. Un point marque une jonction ; deux fils qui se croisent sans point ne sont pas reliés. Une seule alimentation 5 V alimente les servos et l'ESP32-S3 (broche 5V) ; les ports USB ne servent plus qu'à brancher le PC.</figcaption>
+<figcaption>Câblage complet. Les 2 cellules fixes (GPIO 8 et 9) sont câblées exactement comme les panneaux mobiles, mais restent immobiles à côté du tracker : elles donnent l'énergie qu'on aurait sans suivi. Pour chaque cellule, R charge est branchée directement sur la cellule et la tension est prise <strong>aux bornes mêmes de R charge</strong> : le haut va directement à la broche ADC, le bas va à la masse commune. Toutes les masses (bas des 6 R charge, servos, alimentation, condensateur de 1000 µF) se rejoignent sur un bornier GND, et un seul fil court relie ce bornier à la broche GND de l'ESP32. Un point marque une jonction ; deux fils qui se croisent sans point ne sont pas reliés. Une seule alimentation 5 V alimente les servos et l'ESP32-S3 (broche 5V) ; les ports USB ne servent plus qu'à brancher le PC.</figcaption>
 </figure>
 
 <h2>Principe d'une voie de mesure</h2>
-<p>Chaque panneau débite dans sa résistance de charge, et la broche ADC lit directement la tension à ses bornes. R prot. ne change pas la mesure (l'ADC ne consomme presque rien) : elle limite seulement le courant dans la broche si la tension dépasse 3,3 V, par exemple si R charge se débranche.</p>
-<p class="note"><strong>Cellules sol-expert 0,5 V / 850 mA : R charge = 1 Ω, au moins 1 W.</strong> La valeur idéale serait 0,5 / 0,85 ≈ 0,59 Ω (point de puissance maximale) ; avec 1 Ω, la cellule travaille un peu au-dessus de ce point (environ 0,55 V et 0,55 A en plein soleil) et fournit encore la majeure partie de sa puissance. Les 4 panneaux ayant la même R, la comparaison reste juste. L'ADC lit de 0 à 0,95 V, ce qui suffit pour une cellule de 0,5 V. R étant très faible, la souder au plus court sur la cellule et prendre la tension directement à ses bornes : la résistance des fils fausserait sinon la puissance.</p>
+<p>Chaque panneau débite dans sa résistance de charge, et la broche ADC lit directement la tension à ses bornes. Le courant de la cellule reste dans la boucle cellule, R charge : il ne passe pas dans les fils de masse.</p>
+<p><strong>Cellules fixes.</strong> Les 2 cellules fixes servent de référence : elles restent immobiles (posées à côté du tracker, même orientation pour les deux) et donnent l'énergie produite sans suivi du soleil. Le programme multiplie leur puissance et leur énergie par 2, pour les comparer à 4 panneaux fixes, et les enregistre dans un fichier séparé, <code>mesures_fixes.csv</code>.</p>
+<p class="note"><strong>Cellules sol-expert 0,5 V / 850 mA : R charge = 1 Ω, au moins 1 W.</strong> La valeur idéale serait 0,5 / 0,85 ≈ 0,59 Ω (point de puissance maximale) ; avec 1 Ω, la cellule travaille un peu au-dessus de ce point (environ 0,55 V et 0,55 A en plein soleil) et fournit encore la majeure partie de sa puissance. Les 6 cellules ayant la même R, la comparaison reste juste. L'ADC lit de 0 à 0,95 V, ce qui suffit pour une cellule de 0,5 V. R étant très faible, la souder au plus court sur la cellule et prendre la tension directement à ses bornes : la résistance des fils fausserait sinon la puissance.</p>
+<p><strong>Rien entre R charge et la broche ADC.</strong> Une cellule silicium reste autour de 0,6 V, même débranchée de R charge (la vérification 1 le confirme), sous la limite de 0,95 V de l'ADC : la broche ne risque aucune surtension. Vu de l'ADC, la source est la cellule en parallèle avec R charge, soit environ 1 Ω : ni résistance ni condensateur ne sont indispensables. Le bruit de l'ADC se traite dans le code, par la moyenne de plusieurs lectures.</p>
+
+<h2>Une masse commune, câblée avec soin</h2>
+<p>Tout le montage partage une seule masse. Un seul point demande de l'attention : l'ADC mesure la tension par rapport au GND de l'ESP32, donc tout courant qui traverse le fil de l'ESP32 s'ajoute à la mesure (1 A dans 50 mΩ de fil donne 50 mV, presque 10 % d'un signal de 0,55 V). Trois règles suffisent :</p>
+<ul>
+<li><strong>Un seul bornier GND.</strong> Le bas des 6 R charge (4 panneaux mobiles, 2 cellules fixes), les 2 servos, l'alimentation et le condensateur de 1000 µF arrivent tous dessus.</li>
+<li><strong>Un seul fil court vers l'ESP32</strong> (quelques centimètres, 0,5 mm² si possible). Il ne porte que le courant de l'ESP32, soit une erreur de 1 à 2 % au pire. Cette erreur est la même sur les 6 cellules, donc elle fausse à peine la comparaison entre eux.</li>
+<li><strong>Jamais le GND des servos sur une broche de l'ESP32.</strong> Leur courant traverserait la carte et fausserait la mesure à chaque mouvement.</li>
+</ul>
 
 <h2>Tableau de raccordement</h2>
 <div class="scroll">
 <table class="stack">
 <thead><tr><th>De</th><th>Vers</th><th>Remarque</th></tr></thead>
 <tbody>
-<tr><td>Haut de R charge 1, via R prot.</td><td class="ks">GPIO 4</td><td>ADC1</td></tr>
-<tr><td>Haut de R charge 2, via R prot.</td><td class="ks">GPIO 5</td><td>ADC1</td></tr>
-<tr><td>Haut de R charge 3, via R prot.</td><td class="ks">GPIO 6</td><td>ADC1</td></tr>
-<tr><td>Haut de R charge 4, via R prot.</td><td class="ks">GPIO 7</td><td>ADC1</td></tr>
-<tr><td>Borne basse de chaque R charge</td><td>GND ESP32</td><td>masse commune, prise sur R et non sur le − du panneau</td></tr>
+<tr><td>Haut de R charge 1</td><td class="ks">GPIO 4</td><td>ADC1, fil direct</td></tr>
+<tr><td>Haut de R charge 2</td><td class="ks">GPIO 5</td><td>ADC1, fil direct</td></tr>
+<tr><td>Haut de R charge 3</td><td class="ks">GPIO 6</td><td>ADC1, fil direct</td></tr>
+<tr><td>Haut de R charge 4</td><td class="ks">GPIO 7</td><td>ADC1, fil direct</td></tr>
+<tr><td>Haut de R charge cellule fixe 1</td><td class="ks">GPIO 8</td><td>ADC1, fil direct</td></tr>
+<tr><td>Haut de R charge cellule fixe 2</td><td class="ks">GPIO 9</td><td>ADC1, fil direct</td></tr>
+<tr><td>Bas de chaque R charge (6 fils)</td><td>bornier GND</td><td>côté ESP32 du bornier, avec le fil de l'ESP32</td></tr>
 <tr><td>Servo azimut, fil orange</td><td class="ks">GPIO 18</td><td>signal</td></tr>
 <tr><td>Servo inclinaison, fil orange</td><td class="ks">GPIO 17</td><td>signal</td></tr>
 <tr><td>Servos, fils rouges</td><td class="k5">+5 V de l'alimentation</td><td>jamais le 5 V ou le 3,3 V de l'ESP32</td></tr>
-<tr><td>Servos, fils marron</td><td>GND de l'alimentation</td><td>relié aussi au GND de l'ESP32</td></tr>
-<tr><td>Condensateur 1000 µF</td><td>entre +5 V et GND des servos</td><td>patte longue (+) sur le +5 V</td></tr>
-<tr><td>+5 V de l'alimentation</td><td class="k5">broche 5V de l'ESP32-S3</td><td>jamais sur la broche 3V3</td></tr>
-<tr><td>GND de l'alimentation</td><td>GND de l'ESP32</td><td>fil séparé, pas en passant par les servos</td></tr>
+<tr><td>Servos, fils marron (2 fils)</td><td>bornier GND</td><td>jamais sur l'ESP32</td></tr>
+<tr><td>Condensateur 1000 µF</td><td>entre +5 V et bornier GND, près des servos</td><td>patte longue (+) sur le +5 V</td></tr>
+<tr><td>+5 V de l'alimentation</td><td class="k5">broche 5V de l'ESP32-S3</td><td>fil séparé de celui des servos ; jamais sur la broche 3V3</td></tr>
+<tr><td>GND de l'alimentation</td><td>bornier GND</td><td>ce fil ramène le courant de tout le montage</td></tr>
+<tr><td>Bornier GND</td><td>broche GND de l'ESP32 (J1)</td><td>un seul fil court</td></tr>
 </tbody>
 </table>
 </div>
-<p class="note"><strong>Repérage sur la carte ESP32-S3-DevKitC-1</strong> (ports USB en bas) : GPIO 4, 5, 6, 7 se suivent sur le connecteur de gauche, juste sous RST ; GPIO 17 et 18 sont un peu plus bas sur le même connecteur ; la broche 5V est l'avant-dernière en bas à gauche, GND la dernière. À éviter : GPIO 19 et 20 (port USB), GPIO 11 à 20 pour les mesures (ADC2, inutilisable avec le WiFi), GPIO 35 à 37 (réservées à la mémoire sur certaines versions de la carte).</p>
+<p class="note"><strong>Repérage sur la carte ESP32-S3-DevKitC-1</strong> (ports USB en bas) : GPIO 4, 5, 6, 7 se suivent sur le connecteur de gauche (J1), juste sous RST ; GPIO 17 et 18 sont un peu plus bas sur le même connecteur, GPIO 8 juste sous GPIO 18 et GPIO 9 trois broches plus bas (après GPIO 3 et 46) ; la broche 5V est l'avant-dernière en bas à gauche, GND la dernière : c'est elle qui reçoit le fil du bornier. À éviter : GPIO 19 et 20 (port USB), GPIO 11 à 20 pour les mesures (ADC2, inutilisable avec le WiFi), GPIO 35 à 37 (réservées à la mémoire sur certaines versions de la carte).</p>
 <p class="ts" style="font-size:14px;color:var(--mute)">Couleurs des fils des servos SG90 et MG996R. Sur d'autres modèles : noir = GND, rouge = +5 V, blanc ou jaune = signal.</p>
+
+<h2>Montage conseillé</h2>
+<p>Monter l'ESP32 sur des barrettes femelles, pour pouvoir le récupérer. Le bornier GND reçoit 11 fils : 6 R charge, 2 servos, l'alimentation, le 1000 µF et le fil de l'ESP32. Il faut donc deux borniers ou Wago reliés par un fil court. Répartir ainsi : d'un côté le fil de l'ESP32 et les 6 fils des R charge, de l'autre les servos, le 1000 µF et l'alimentation. Le courant des servos ne traverse alors jamais le côté de la mesure.</p>
 
 <h2>Vérifications avant de brancher l'ESP32</h2>
 <ol>
-<li>Au soleil, mesurer au multimètre la <strong>tension à vide</strong> de chaque panneau, sans rien de branché.</li>
+<li>Au soleil, mesurer au multimètre la <strong>tension à vide</strong> de chaque panneau, sans rien de branché (environ 0,6 V attendus).</li>
 <li>Brancher R charge sur un panneau en plein soleil, puis mesurer la tension à ses bornes : environ 0,5 V attendus, et <strong>toujours sous 0,95 V</strong>.</li>
-<li>Vérifier au multimètre (continuité) que le − des panneaux, le GND de l'ESP32 et le GND des servos sont bien reliés.</li>
+<li>Vérifier au multimètre (continuité) que le bas des 6 R charge, le GND des servos, le GND de l'alimentation et le fil vers l'ESP32 sont bien tous reliés au bornier GND.</li>
 <li>Vérifier qu'aucun fil +5 V n'arrive sur une broche GPIO ni sur la broche 3V3.</li>
-<li>Mesurer la vraie valeur de chaque R charge (multimètre en mode 4 fils si possible, sinon soustraire la résistance des pointes court-circuitées) et la reporter, panneau par panneau, dans <code>RESISTANCES_CHARGE_OHM</code> (<code>RAPPORT_DIVISEUR</code> reste à 1.0).</li>
+<li>Mesurer la vraie valeur de chaque R charge (multimètre en mode 4 fils si possible, sinon soustraire la résistance des pointes court-circuitées) et la reporter, panneau par panneau, dans <code>RESISTANCES_CHARGE_OHM</code> (cellules fixes : <code>RESISTANCES_FIXES_OHM</code>) ; <code>RAPPORT_DIVISEUR</code> reste à 1.0.</li>
 </ol>
+<p class="note"><strong>Côté logiciel.</strong> Régler l'atténuation de chaque entrée à 0 dB (plage de 0 à 950 mV), lire en millivolts calibrés (<code>analogReadMilliVolts()</code> sous Arduino) et faire la moyenne de 32 à 64 lectures. La puissance de chaque panneau vaut U² / R charge, avec la valeur mesurée de chaque R.</p>
 <p class="note">Certaines powerbanks s'éteignent seules quand le courant consommé est faible. Si c'est le cas, l'ESP32 redémarre et l'heure repart de <code>DATE_HEURE_DEPART</code>. Tester la powerbank une heure avant la vraie mesure.</p>
 <p class="note"><strong>Servos et ESP32 sur la même alimentation.</strong> Quand les servos démarrent, ils tirent un pic de courant qui peut faire chuter le 5 V et redémarrer l'ESP32 (l'heure repartirait de <code>DATE_HEURE_DEPART</code>). Pour l'éviter : garder le condensateur de 1000 µF près des servos, tirer des fils séparés depuis l'alimentation vers l'ESP32 et vers les servos, et utiliser une alimentation d'au moins 2 A.</p>
-<p class="note"><strong>Le soir, pour brancher le PC</strong> : utiliser le port USB marqué <strong>UART</strong> (ou COM), c'est lui qui porte le Serial Monitor. Pour ne pas mettre en parallèle le 5 V du PC et celui de la powerbank, débrancher d'abord le fil +5 V de la broche 5V, puis brancher le PC : l'ESP32-S3 redémarre, mais les mesures restent dans la mémoire.</p>
+<p class="note"><strong>Le soir, pour brancher le PC</strong> : utiliser le port USB marqué <strong>UART</strong> (ou COM), c'est lui qui porte le Serial Monitor. Pour ne pas mettre en parallèle le 5 V du PC et celui de la powerbank, débrancher d'abord le fil +5 V de la broche 5V, puis brancher le PC. Ce changement coupe toute l'alimentation : l'ESP32-S3 redémarre à froid. Les mesures ne survivent que si elles sont écrites en flash (LittleFS ou NVS) toutes les quelques minutes, et l'heure repart de <code>DATE_HEURE_DEPART</code>, sauf avec un module RTC DS3231.</p>
 </main>
 </body>
 </html>

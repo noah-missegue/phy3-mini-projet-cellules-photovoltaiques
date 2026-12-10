@@ -150,21 +150,25 @@ th{font-weight:600;color:var(--doux);font-size:.8rem}
     <div class="mesure"><span>Soleil : élévation</span><b id="v-sel">—</b></div>
     <div class="mesure"><span>Servo rotation</span><b id="v-raz">—</b></div>
     <div class="mesure"><span>Servo inclinaison</span><b id="v-rinc">—</b></div>
-    <div class="mesure"><span>Puissance totale</span><b id="v-ptot">—</b></div>
-    <div class="mesure"><span>Énergie totale</span><b id="v-etot">—</b></div>
+    <div class="mesure"><span>Puissance totale (mobiles)</span><b id="v-ptot">—</b></div>
+    <div class="mesure"><span>Énergie totale (mobiles)</span><b id="v-etot">—</b></div>
+    <div class="mesure"><span id="txt-ptot-fixes">Puissance totale (fixes)</span><b id="v-ptot-fixes">—</b></div>
+    <div class="mesure"><span id="txt-etot-fixes">Énergie totale (fixes)</span><b id="v-etot-fixes">—</b></div>
   </div>
   <table>
     <thead><tr><th>Panneau</th><th>U (V)</th><th>P (mW)</th><th>E (mWh)</th></tr></thead>
     <tbody id="panneaux"></tbody>
   </table>
+  <p class="aide" id="aide-fixes">Cellules fixes : P et E sont multipliées par 2 (2 cellules = 4 panneaux fixes équivalents).</p>
 </section>
 
 <section class="carte" id="carte-mesures">
   <h2>Mesures enregistrées</h2>
   <p class="aide" id="v-memoire" style="margin:0">—</p>
   <div class="ligne-boutons">
-    <a class="bouton secondaire" href="/mesures.csv" download="mesures.csv">Télécharger CSV</a>
-    <button class="danger" id="btn-effacer">Effacer</button>
+    <a class="bouton secondaire" href="/mesures.csv" download="mesures.csv">CSV panneaux mobiles</a>
+    <a class="bouton secondaire" href="/mesures_fixes.csv" download="mesures_fixes.csv">CSV cellules fixes</a>
+    <button class="danger" id="btn-effacer" style="grid-column:1/-1">Effacer les deux fichiers</button>
   </div>
 </section>
 </main>
@@ -322,7 +326,7 @@ $("btn-arreter").onclick = async () => {
 };
 
 $("btn-effacer").onclick = async () => {
-  if (!confirm("Effacer TOUTES les mesures enregistrées ?\nLes avoir téléchargées avant !")) return;
+  if (!confirm("Effacer TOUTES les mesures enregistrées (les deux fichiers) ?\nLes avoir téléchargées avant !")) return;
   try { await envoyer("/effacer"); message("Mesures effacées.", "ok"); }
   catch (e) { message(e.message, "erreur"); }
 };
@@ -369,9 +373,15 @@ function afficherEtat(e) {
   $("v-rinc").textContent = e.servo_inc.toFixed(0) + "° → " + e.consigne_inc.toFixed(0) + "°" + (e.retourne ? " ↺" : "");
   $("v-ptot").textContent = fixe(e.p_tot * 1000, 0, " mW");
   $("v-etot").textContent = fixe(e.e_tot * 1000, 2, " mWh");
-  $("panneaux").innerHTML = e.panneaux.map((p, i) =>
-    "<tr><td>" + (i + 1) + "</td><td>" + p.u.toFixed(3) + "</td><td>" + (p.p * 1000).toFixed(0) +
-    "</td><td>" + (p.e * 1000).toFixed(2) + "</td></tr>").join("");
+  const ligne = (nom, p) => "<tr><td>" + nom + "</td><td>" + p.u.toFixed(3) + "</td><td>" + (p.p * 1000).toFixed(0) +
+    "</td><td>" + (p.e * 1000).toFixed(2) + "</td></tr>";
+  const fx = "×" + e.facteur_fixes;
+  $("panneaux").innerHTML = e.panneaux.map((p, i) => ligne(i + 1, p)).join("")
+    + e.fixes.map((p, i) => ligne("Fixe " + (i + 1) + " " + fx, p)).join("");
+  $("v-ptot-fixes").textContent = fixe(e.p_tot_fixes * 1000, 0, " mW");
+  $("v-etot-fixes").textContent = fixe(e.e_tot_fixes * 1000, 2, " mWh");
+  $("aide-fixes").textContent = "Cellules fixes : P et E sont multipliées par " + e.facteur_fixes
+    + " (" + e.fixes.length + " cellules = " + Math.round(e.fixes.length * e.facteur_fixes) + " panneaux fixes équivalents).";
   $("btn-lancer").classList.toggle("cache", mode() === "test");
   if (mode() === "test") majTest();
   $("v-memoire").textContent = e.memoire_totale

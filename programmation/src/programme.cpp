@@ -6,10 +6,12 @@
 //     coordonnées, puis de lancer ou d'arrêter le tracker.
 //  1. Calcule la position du soleil à partir de l'heure et des coordonnées.
 //  2. Oriente les 4 panneaux avec deux servos (rotation + inclinaison).
-//  3. Mesure la puissance de chaque panneau et intègre l'énergie de la journée.
-//  4. Enregistre les données en CSV dans la mémoire flash et les affiche sur le
-//     port série (115200 bauds). Commandes série : lire | info | effacer
-//     Le fichier se télécharge aussi depuis la page web.
+//  3. Mesure la puissance de chaque panneau et intègre l'énergie de la journée,
+//     ainsi que celle de 2 cellules fixes (x2 = 4 panneaux fixes équivalents).
+//  4. Enregistre les données en CSV dans la mémoire flash (mesures.csv pour les
+//     panneaux mobiles, mesures_fixes.csv pour les cellules fixes) et les affiche
+//     sur le port série (115200 bauds). Commandes série : lire | info | effacer
+//     Les fichiers se téléchargent aussi depuis la page web.
 // =============================================================================
 #include <Arduino.h>
 #include "config.h"
@@ -23,7 +25,9 @@
 #include "serveur_web.h"
 
 Monture         monture;
-CompteurEnergie compteur;
+CompteurEnergie compteur(PINS_PANNEAUX, RESISTANCES_CHARGE_OHM, NB_PANNEAUX);       // panneaux mobiles
+CompteurEnergie compteurFixes(PINS_CELLULES_FIXES, RESISTANCES_FIXES_OHM,
+                              NB_CELLULES_FIXES, FACTEUR_CELLULES_FIXES);         // cellules fixes x2
 
 PositionSoleil soleil{};
 bool     actif            = false;  // false : en attente d'un lancement depuis la page web
@@ -91,7 +95,16 @@ void enregistrerEnTeteCsv() {
         n += snprintf(ligne + n, sizeof(ligne) - n, ",U%d_V,P%d_W", i + 1, i + 1);
     }
     snprintf(ligne + n, sizeof(ligne) - n, ",P_tot_W,E_tot_Wh");
-    journal::ecrireEnTete(ligne);
+    journal::ecrireEnTete(journal::FICHIER, ligne);
+
+    // Cellules fixes : P et E déjà multipliées par FACTEUR_CELLULES_FIXES
+    const int facteur = static_cast<int>(FACTEUR_CELLULES_FIXES + 0.5);
+    n = snprintf(ligne, sizeof(ligne), "heure_locale,azimut_soleil,elevation_soleil");
+    for (int i = 0; i < NB_CELLULES_FIXES; ++i) {
+        n += snprintf(ligne + n, sizeof(ligne) - n, ",U_F%d_V,P_F%d_x%d_W", i + 1, i + 1, facteur);
+    }
+    snprintf(ligne + n, sizeof(ligne) - n, ",P_tot_fixes_W,E_tot_fixes_Wh");
+    journal::ecrireEnTete(journal::FICHIER_FIXES, ligne);
 }
 
 void enregistrerLigneCsv(time_t instant) {
@@ -109,20 +122,40 @@ void enregistrerLigneCsv(time_t instant) {
     }
     snprintf(ligne + n, sizeof(ligne) - n, ",%.4f,%.5f",
              compteur.puissanceTotale_W(), compteur.energieTotale_Wh());
-    journal::ecrire(ligne);
+    journal::ecrire(journal::FICHIER, ligne);
+
+    // Cellules fixes, même instant : U mesurée, P et E x FACTEUR_CELLULES_FIXES
+    n = snprintf(ligne, sizeof(ligne), "%s,%.2f,%.2f",
+                 horloge::formaterLocal(instant).c_str(), soleil.azimut_deg, soleil.elevation_deg);
+    for (int i = 0; i < NB_CELLULES_FIXES; ++i) {
+        n += snprintf(ligne + n, sizeof(ligne) - n, ",%.3f,%.4f",
+                      compteurFixes.tension_V(i), compteurFixes.puissance_W(i));
+    }
+    snprintf(ligne + n, sizeof(ligne) - n, ",%.4f,%.5f",
+             compteurFixes.puissanceTotale_W(), compteurFixes.energieTotale_Wh());
+    journal::ecrire(journal::FICHIER_FIXES, ligne);
 }
 
 void enregistrerBilanJournee() {
-    char ligne[96];
-    journal::ecrire("# ===== Bilan de la journée =====");
+    char ligne[112];
+    journal::ecrireTous("# ===== Bilan de la journée =====");
     for (int i = 0; i < NB_PANNEAUX; ++i) {
         snprintf(ligne, sizeof(ligne), "# Panneau %d : %.4f Wh (%.1f J)",
                  i + 1, compteur.energie_Wh(i), compteur.energie_Wh(i) * 3600.0);
-        journal::ecrire(ligne);
+        journal::ecrire(journal::FICHIER, ligne);
     }
     snprintf(ligne, sizeof(ligne), "# TOTAL     : %.4f Wh (%.1f J)",
              compteur.energieTotale_Wh(), compteur.energieTotale_Wh() * 3600.0);
-    journal::ecrire(ligne);
+    journal::ecrire(journal::FICHIER, ligne);
+
+    for (int i = 0; i < NB_CELLULES_FIXES; ++i) {
+        snprintf(ligne, sizeof(ligne), "# Cellule fixe %d (x%.0f) : %.4f Wh (%.1f J)",
+                 i + 1, FACTEUR_CELLULES_FIXES, compteurFixes.energie_Wh(i), compteurFixes.energie_Wh(i) * 3600.0);
+        journal::ecrire(journal::FICHIER_FIXES, ligne);
+    }
+    snprintf(ligne, sizeof(ligne), "# TOTAL FIXES (4 panneaux équivalents) : %.4f Wh (%.1f J)",
+             compteurFixes.energieTotale_Wh(), compteurFixes.energieTotale_Wh() * 3600.0);
+    journal::ecrire(journal::FICHIER_FIXES, ligne);
 }
 
 // Nouvelle journée (minuit local) : bilan de la veille puis remise à zéro
@@ -131,6 +164,7 @@ void verifierChangementDeJour(time_t instant) {
     if (jourCourant != -1 && jour != jourCourant) {
         enregistrerBilanJournee();
         compteur.remettreAZero();
+        compteurFixes.remettreAZero();
     }
     jourCourant = jour;
 }
@@ -145,6 +179,7 @@ void lancer(const Reglages& r, time_t departLocal) {
     horloge::regler(departLocal);
     if (r.simulation) allerAuLeverSimule(horloge::maintenantUtc());  // la journée démarre au lever
     compteur.remettreAZero();
+    compteurFixes.remettreAZero();
 
     const time_t maintenant = horloge::maintenantUtc();
     jourCourant = horloge::jourLocal(maintenant);
@@ -162,7 +197,7 @@ void lancer(const Reglages& r, time_t departLocal) {
                  r.latitude_deg, r.longitude_deg, r.decalageUtc_h);
     }
     enregistrerEnTeteCsv();
-    journal::ecrire(repere);
+    journal::ecrireTous(repere);
     enregistrerLigneCsv(maintenant);
 
     dernierSuiviMs = dernierLogMs = millis();
@@ -176,7 +211,7 @@ void arreter() {
     enregistrerBilanJournee();
     char repere[64];
     snprintf(repere, sizeof(repere), "# Arrêt à %s", horloge::formaterLocal(maintenant).c_str());
-    journal::ecrire(repere);
+    journal::ecrireTous(repere);
     actif = false;
     monture.allerPositionZero();
 }
@@ -197,7 +232,7 @@ String etatJson() {
     journal::memoire(utilise, total);
 
     String json;
-    json.reserve(640);
+    json.reserve(900);
     char tampon[160];
     snprintf(tampon, sizeof(tampon), "{\"actif\":%s,\"simulation\":%s,\"facteur\":%.0f,",
              actif ? "true" : "false", r.simulation ? "true" : "false", r.facteurSimulation);
@@ -220,9 +255,17 @@ String etatJson() {
                  i ? "," : "", compteur.tension_V(i), compteur.puissance_W(i), compteur.energie_Wh(i));
         json += tampon;
     }
+    snprintf(tampon, sizeof(tampon), "],\"p_tot\":%.4f,\"e_tot\":%.5f,\"facteur_fixes\":%.1f,\"fixes\":[",
+             compteur.puissanceTotale_W(), compteur.energieTotale_Wh(), FACTEUR_CELLULES_FIXES);
+    json += tampon;
+    for (int i = 0; i < NB_CELLULES_FIXES; ++i) {
+        snprintf(tampon, sizeof(tampon), "%s{\"u\":%.3f,\"p\":%.4f,\"e\":%.5f}",
+                 i ? "," : "", compteurFixes.tension_V(i), compteurFixes.puissance_W(i), compteurFixes.energie_Wh(i));
+        json += tampon;
+    }
     snprintf(tampon, sizeof(tampon),
-             "],\"p_tot\":%.4f,\"e_tot\":%.5f,\"memoire_utilisee\":%u,\"memoire_totale\":%u,",
-             compteur.puissanceTotale_W(), compteur.energieTotale_Wh(),
+             "],\"p_tot_fixes\":%.4f,\"e_tot_fixes\":%.5f,\"memoire_utilisee\":%u,\"memoire_totale\":%u,",
+             compteurFixes.puissanceTotale_W(), compteurFixes.energieTotale_Wh(),
              static_cast<unsigned>(utilise), static_cast<unsigned>(total));
     json += tampon;
     snprintf(tampon, sizeof(tampon), "\"lat\":%.6f,\"lon\":%.6f,\"utc\":%.2f}",
@@ -242,6 +285,7 @@ void setup() {
     journal::demarrer();
     monture.demarrer();
     compteur.demarrer();
+    compteurFixes.demarrer();
     serveur_web::demarrer({etatJson, lancer, arreter, testerServos});
 
     Serial.println("# En attente : lancer le tracker depuis la page web.");
@@ -265,6 +309,7 @@ void loop() {
     if (ms - derniereMesureMs >= PERIODE_MESURE_MS) {
         derniereMesureMs = ms;
         compteur.mesurer();
+        compteurFixes.mesurer();
     }
 
     if (actif && ms - dernierLogMs >= periodeAjustee(PERIODE_LOG_MS)) {

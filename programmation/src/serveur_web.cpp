@@ -68,16 +68,20 @@ void servos() {
     etat();
 }
 
-void telecharger() {
-    File f = LittleFS.open(journal::FICHIER, "r");
+// fichier : chemin dans la mémoire, par ex. "/mesures.csv" (nom téléchargé sans le "/")
+void envoyerFichier(const char* fichier) {
+    File f = LittleFS.open(fichier, "r");
     if (!f) {
         serveur.send(404, "text/plain; charset=utf-8", "Aucune mesure enregistrée.");
         return;
     }
-    serveur.sendHeader("Content-Disposition", "attachment; filename=\"mesures.csv\"");
+    serveur.sendHeader("Content-Disposition", String("attachment; filename=\"") + (fichier + 1) + "\"");
     serveur.streamFile(f, "text/csv");
     f.close();
 }
+
+void telecharger()      { envoyerFichier(journal::FICHIER); }        // panneaux mobiles
+void telechargerFixes() { envoyerFichier(journal::FICHIER_FIXES); }  // cellules fixes
 
 void effacer() {
     journal::effacer();
@@ -99,6 +103,7 @@ void demarrer(const ActionsTracker& actions) {
     serveur.on("/arreter", HTTP_POST, arreter);
     serveur.on("/servos", HTTP_POST, servos);
     serveur.on("/mesures.csv", HTTP_GET, telecharger);
+    serveur.on("/mesures_fixes.csv", HTTP_GET, telechargerFixes);
     serveur.on("/effacer", HTTP_POST, effacer);
     serveur.onNotFound(pageAccueil);
     serveur.begin();

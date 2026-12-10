@@ -66,9 +66,10 @@ constexpr double ZERO_INCLINAISON_SERVO_DEG = 0.0;  // panneaux face à l'horizo
 //    Cellules sol-expert : 0.5 V / 850 mA au point de puissance max (~0.43 W).
 //    Chaque panneau débite dans une résistance de charge R = 1 Ohm (l'idéal serait
 //    0.5 / 0.85 ≈ 0.6 Ohm, mais 1 Ohm est la plus petite valeur disponible).
-//    La tension aux bornes est lue directement par l'ADC (à travers une résistance
-//    de protection de 10 kOhm), en plage 0 dB (~0..0.95 V) pour plus de précision :
-//    elle doit rester sous 0.95 V, sinon la mesure plafonne.
+//    La tension aux bornes de R est lue directement par l'ADC (fil direct, aucun
+//    composant entre R et la broche), en plage 0 dB (~0..0.95 V) pour plus de
+//    précision : elle doit rester sous 0.95 V, sinon la mesure plafonne.
+//    Le bas de chaque R va au bornier GND commun (voir mecanique/schema_cablage.html).
 //    P = U^2 / R, et E = intégrale de P dt.
 //    ESP32-S3 : utiliser uniquement les broches ADC1 (GPIO 1..10) ;
 //    l'ADC2 (GPIO 11..20) est inutilisable avec le WiFi.
@@ -79,7 +80,23 @@ constexpr double RAPPORT_DIVISEUR      = 1.0;   // 1.0 = sans pont diviseur ; si
 // R de charge de chaque panneau (1, 2, 3, 4), >= 1 W. Remplacer 1.0 par la
 // valeur MESURÉE au multimètre de chaque résistance.
 constexpr double RESISTANCES_CHARGE_OHM[NB_PANNEAUX] = {1.0, 1.0, 1.0, 1.0};
-constexpr int    ECHANTILLONS_ADC      = 16;    // moyenne pour réduire le bruit
+constexpr int    ECHANTILLONS_ADC      = 32;    // moyenne pour réduire le bruit (32 à 64)
+
+// -----------------------------------------------------------------------------
+// 4b. Cellules FIXES (référence, ne bougent pas)
+//    Deux cellules identiques, posées à plat (ou à l'inclinaison choisie) à côté
+//    du tracker, câblées exactement comme les panneaux mobiles (R charge, fil
+//    direct vers une broche ADC1, bas de R au bornier GND).
+//    Pour comparer avec les 4 panneaux mobiles, la puissance et l'énergie de
+//    chaque cellule fixe sont multipliées par FACTEUR_CELLULES_FIXES avant
+//    l'enregistrement : 2 cellules x 2 = 4 panneaux fixes équivalents.
+//    Elles ont leur propre fichier : mesures_fixes.csv.
+// -----------------------------------------------------------------------------
+constexpr int    NB_CELLULES_FIXES = 2;
+constexpr int    PINS_CELLULES_FIXES[NB_CELLULES_FIXES] = {8, 9};
+// R de charge mesurée de chaque cellule fixe (F1, F2)
+constexpr double RESISTANCES_FIXES_OHM[NB_CELLULES_FIXES] = {1.0, 1.0};
+constexpr double FACTEUR_CELLULES_FIXES = 4.0 / NB_CELLULES_FIXES;  // = 2
 
 // -----------------------------------------------------------------------------
 // 5. Cadencement (en temps réel)

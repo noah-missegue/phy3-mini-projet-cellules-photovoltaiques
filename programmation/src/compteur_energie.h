@@ -1,25 +1,40 @@
 #pragma once
-// Mesure de la puissance des panneaux et intégration de l'énergie captée.
+// Mesure de la puissance d'un groupe de cellules et intégration de l'énergie captée.
+// Deux groupes dans le tracker : les 4 panneaux mobiles et les 2 cellules fixes.
 #include "config.h"
 
 class CompteurEnergie {
 public:
+    static constexpr int MAX_VOIES = 4;
+
+    // facteur : chaque cellule compte pour "facteur" panneaux identiques
+    // (cellules fixes : 2 cellules x 2 = 4 panneaux fixes équivalents).
+    // La tension reste celle mesurée ; puissance et énergie sont multipliées.
+    CompteurEnergie(const int* pins, const double* resistances_ohm, int nombre, double facteur = 1.0);
+
     void demarrer();
 
     // Mesure les tensions et ajoute l'énergie depuis la mesure précédente (méthode des trapèzes)
     void mesurer();
     void remettreAZero();
 
-    double tension_V(int panneau) const   { return tension_[panneau]; }
-    double puissance_W(int panneau) const { return puissance_[panneau]; }
-    double energie_Wh(int panneau) const  { return energie_J_[panneau] / 3600.0; }
+    int nombre() const                    { return nombre_; }
+    double facteur() const                { return facteur_; }
+    double tension_V(int voie) const      { return tension_[voie]; }
+    double puissance_W(int voie) const    { return puissance_[voie]; }      // déjà x facteur
+    double energie_Wh(int voie) const     { return energie_J_[voie] / 3600.0; }  // déjà x facteur
     double puissanceTotale_W() const;
     double energieTotale_Wh() const;
 
 private:
-    double tension_[NB_PANNEAUX]   = {};
-    double puissance_[NB_PANNEAUX] = {};
-    double energie_J_[NB_PANNEAUX] = {};
+    const int*    pins_;
+    const double* resistances_;
+    int    nombre_;
+    double facteur_;
+
+    double tension_[MAX_VOIES]   = {};
+    double puissance_[MAX_VOIES] = {};
+    double energie_J_[MAX_VOIES] = {};
     uint32_t derniereMesureMs_ = 0;
     bool premiereMesure_ = true;
 

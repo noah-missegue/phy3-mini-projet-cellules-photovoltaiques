@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="780" viewBox="0 0 1080 780" role="img" aria-label="Câblage complet : pour chaque panneau (cellule 0,5 V, 850 mA), la résistance de charge de 1 ohm est branchée sur le panneau et la tension est prise directement à ses bornes ; le + du panneau va à une broche ADC de l'ESP32 à travers une résistance de protection de 10 kilo-ohms et le moins de chaque panneau à la masse commune. Les servos reçoivent leur signal des broches 18 et 17 ; l'alimentation 5 V alimente à la fois les servos et la broche 5V de l'ESP32-S3.">
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1130" viewBox="0 0 1080 1130" role="img" aria-label="Câblage complet : 4 panneaux mobiles (broches 4 à 7) et 2 cellules fixes de référence (broches 8 et 9). Pour chaque cellule (0,5 V, 850 mA), la résistance de charge de 1 ohm est branchée sur le panneau et la tension est prise directement à ses bornes ; le haut de chaque résistance de charge va directement à une broche ADC de l'ESP32, sans aucun composant. Une seule masse commune : le bas des 6 résistances de charge, les masses des servos, de l'alimentation 5 V et du condensateur de 1000 microfarads se rejoignent sur un bornier GND, et un seul fil court relie ce bornier à la broche GND de l'ESP32. Les servos reçoivent leur signal des broches 18 et 17. L'alimentation 5 V alimente les servos et la broche 5V de l'ESP32-S3.">
 <style>
 text{font-family:Literata,Georgia,serif;fill:#10131a}
 .w{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -9,24 +9,19 @@ text{font-family:Literata,Georgia,serif;fill:#10131a}
 .dot{fill:#10131a}.dotr{fill:#c1121f}.dotb{fill:#0b4f8a}
 .t{font-size:13px}.ts{font-size:12px;fill:#5a6070}.tb{font-size:15px;font-weight:600}
 .tr{fill:#c1121f}.tbl{fill:#0b4f8a}
-.usb{fill:none;stroke:#5a6070;stroke-width:5;stroke-linecap:round;stroke-dasharray:1 9}
 </style>
-<rect width="1080" height="780" fill="#fff"/>
+<rect width="1080" height="1130" fill="#fff"/>
   <g transform="translate(0,30)">
       <path class="w g" d="M70 20V45M70 105V130"/>
       <rect class="box" x="46" y="45" width="48" height="60" rx="3"/>
       <path class="w g" d="M52 75H88M70 51V99" style="stroke-width:1;opacity:.4"/>
       <text class="tb" x="70" y="80" text-anchor="middle">PV</text>
       <text class="t" x="102" y="42">+</text><text class="t" x="102" y="124">−</text>
-      <path class="w g" d="M70 20H300V75H360"/>
-      <path class="w g" d="M200 20V47M200 103V130"/>
+      <path class="w g" d="M70 20H200M200 20V47M200 103V130M70 130H200"/>
+      <path class="w b" d="M200 20H300V75H480"/>
+      <text class="ts" x="390" y="66" text-anchor="middle">vers l'ADC</text>
       <rect class="res" x="191" y="47" width="18" height="56"/>
       <text class="tb" x="217" y="74">R charge</text><text class="ts" x="217" y="92">1 Ω · 1 W</text>
-      <rect class="res" x="360" y="66" width="56" height="18"/>
-      <text class="tb" x="388" y="58" text-anchor="middle">10 kΩ</text>
-      <text class="ts" x="388" y="102" text-anchor="middle">R protection</text>
-      <path class="w b" d="M416 75H480"/>
-      <path class="w g" d="M70 130H200"/>
       <path class="w g" d="M200 130V145H20"/>
       <circle class="dot" cx="200" cy="20" r="4"/>
       <circle class="dot" cx="200" cy="130" r="4"/>
@@ -39,15 +34,11 @@ text{font-family:Literata,Georgia,serif;fill:#10131a}
       <path class="w g" d="M52 75H88M70 51V99" style="stroke-width:1;opacity:.4"/>
       <text class="tb" x="70" y="80" text-anchor="middle">PV</text>
       <text class="t" x="102" y="42">+</text><text class="t" x="102" y="124">−</text>
-      <path class="w g" d="M70 20H300V75H360"/>
-      <path class="w g" d="M200 20V47M200 103V130"/>
+      <path class="w g" d="M70 20H200M200 20V47M200 103V130M70 130H200"/>
+      <path class="w b" d="M200 20H300V75H480"/>
+      <text class="ts" x="390" y="66" text-anchor="middle">vers l'ADC</text>
       <rect class="res" x="191" y="47" width="18" height="56"/>
       <text class="tb" x="217" y="74">R charge</text><text class="ts" x="217" y="92">1 Ω · 1 W</text>
-      <rect class="res" x="360" y="66" width="56" height="18"/>
-      <text class="tb" x="388" y="58" text-anchor="middle">10 kΩ</text>
-      <text class="ts" x="388" y="102" text-anchor="middle">R protection</text>
-      <path class="w b" d="M416 75H480"/>
-      <path class="w g" d="M70 130H200"/>
       <path class="w g" d="M200 130V145H20"/>
       <circle class="dot" cx="200" cy="20" r="4"/>
       <circle class="dot" cx="200" cy="130" r="4"/>
@@ -60,15 +51,11 @@ text{font-family:Literata,Georgia,serif;fill:#10131a}
       <path class="w g" d="M52 75H88M70 51V99" style="stroke-width:1;opacity:.4"/>
       <text class="tb" x="70" y="80" text-anchor="middle">PV</text>
       <text class="t" x="102" y="42">+</text><text class="t" x="102" y="124">−</text>
-      <path class="w g" d="M70 20H300V75H360"/>
-      <path class="w g" d="M200 20V47M200 103V130"/>
+      <path class="w g" d="M70 20H200M200 20V47M200 103V130M70 130H200"/>
+      <path class="w b" d="M200 20H300V75H480"/>
+      <text class="ts" x="390" y="66" text-anchor="middle">vers l'ADC</text>
       <rect class="res" x="191" y="47" width="18" height="56"/>
       <text class="tb" x="217" y="74">R charge</text><text class="ts" x="217" y="92">1 Ω · 1 W</text>
-      <rect class="res" x="360" y="66" width="56" height="18"/>
-      <text class="tb" x="388" y="58" text-anchor="middle">10 kΩ</text>
-      <text class="ts" x="388" y="102" text-anchor="middle">R protection</text>
-      <path class="w b" d="M416 75H480"/>
-      <path class="w g" d="M70 130H200"/>
       <path class="w g" d="M200 130V145H20"/>
       <circle class="dot" cx="200" cy="20" r="4"/>
       <circle class="dot" cx="200" cy="130" r="4"/>
@@ -81,15 +68,45 @@ text{font-family:Literata,Georgia,serif;fill:#10131a}
       <path class="w g" d="M52 75H88M70 51V99" style="stroke-width:1;opacity:.4"/>
       <text class="tb" x="70" y="80" text-anchor="middle">PV</text>
       <text class="t" x="102" y="42">+</text><text class="t" x="102" y="124">−</text>
-      <path class="w g" d="M70 20H300V75H360"/>
-      <path class="w g" d="M200 20V47M200 103V130"/>
+      <path class="w g" d="M70 20H200M200 20V47M200 103V130M70 130H200"/>
+      <path class="w b" d="M200 20H300V75H480"/>
+      <text class="ts" x="390" y="66" text-anchor="middle">vers l'ADC</text>
       <rect class="res" x="191" y="47" width="18" height="56"/>
       <text class="tb" x="217" y="74">R charge</text><text class="ts" x="217" y="92">1 Ω · 1 W</text>
-      <rect class="res" x="360" y="66" width="56" height="18"/>
-      <text class="tb" x="388" y="58" text-anchor="middle">10 kΩ</text>
-      <text class="ts" x="388" y="102" text-anchor="middle">R protection</text>
-      <path class="w b" d="M416 75H480"/>
-      <path class="w g" d="M70 130H200"/>
+      <path class="w g" d="M200 130V145H20"/>
+      <circle class="dot" cx="200" cy="20" r="4"/>
+      <circle class="dot" cx="200" cy="130" r="4"/>
+      <circle class="dot" cx="20" cy="145" r="4"/>
+      <circle class="dotb" cx="480" cy="75" r="4"/>
+  </g>
+  <g transform="translate(0,710)">
+      <path class="w g" d="M70 20V45M70 105V130"/>
+      <rect class="box" x="46" y="45" width="48" height="60" rx="3"/>
+      <path class="w g" d="M52 75H88M70 51V99" style="stroke-width:1;opacity:.4"/>
+      <text class="tb" x="70" y="80" text-anchor="middle">PV</text>
+      <text class="t" x="102" y="42">+</text><text class="t" x="102" y="124">−</text>
+      <path class="w g" d="M70 20H200M200 20V47M200 103V130M70 130H200"/>
+      <path class="w b" d="M200 20H300V75H480"/>
+      <text class="ts" x="390" y="66" text-anchor="middle">vers l'ADC</text>
+      <rect class="res" x="191" y="47" width="18" height="56"/>
+      <text class="tb" x="217" y="74">R charge</text><text class="ts" x="217" y="92">1 Ω · 1 W</text>
+      <path class="w g" d="M200 130V145H20"/>
+      <circle class="dot" cx="200" cy="20" r="4"/>
+      <circle class="dot" cx="200" cy="130" r="4"/>
+      <circle class="dot" cx="20" cy="145" r="4"/>
+      <circle class="dotb" cx="480" cy="75" r="4"/>
+  </g>
+  <g transform="translate(0,880)">
+      <path class="w g" d="M70 20V45M70 105V130"/>
+      <rect class="box" x="46" y="45" width="48" height="60" rx="3"/>
+      <path class="w g" d="M52 75H88M70 51V99" style="stroke-width:1;opacity:.4"/>
+      <text class="tb" x="70" y="80" text-anchor="middle">PV</text>
+      <text class="t" x="102" y="42">+</text><text class="t" x="102" y="124">−</text>
+      <path class="w g" d="M70 20H200M200 20V47M200 103V130M70 130H200"/>
+      <path class="w b" d="M200 20H300V75H480"/>
+      <text class="ts" x="390" y="66" text-anchor="middle">vers l'ADC</text>
+      <rect class="res" x="191" y="47" width="18" height="56"/>
+      <text class="tb" x="217" y="74">R charge</text><text class="ts" x="217" y="92">1 Ω · 1 W</text>
       <path class="w g" d="M200 130V145H20"/>
       <circle class="dot" cx="200" cy="20" r="4"/>
       <circle class="dot" cx="200" cy="130" r="4"/>
@@ -100,48 +117,70 @@ text{font-family:Literata,Georgia,serif;fill:#10131a}
   <text class="tb" x="40" y="208">Panneau 2</text><text class="ts" x="128" y="208">0,5 V · 850 mA</text>
   <text class="tb" x="40" y="378">Panneau 3</text><text class="ts" x="128" y="378">0,5 V · 850 mA</text>
   <text class="tb" x="40" y="548">Panneau 4</text><text class="ts" x="128" y="548">0,5 V · 850 mA</text>
-  <!-- Bus de masse -->
-  <path class="w g" d="M20 175V720H770"/>
-  <text class="t" x="40" y="740">masse commune (GND) : − des 4 panneaux, ESP32, servos, powerbank</text>
+  <!-- Cellules fixes (référence, ne bougent pas) -->
+  <path class="w g" d="M40 697H460" style="stroke-width:1;stroke-dasharray:5 5;opacity:.5"/>
+  <text class="tb" x="40" y="718">Cellule fixe 1</text><text class="ts" x="160" y="718">0,5 V · 850 mA · ne bouge pas</text>
+  <text class="tb" x="40" y="888">Cellule fixe 2</text><text class="ts" x="160" y="888">0,5 V · 850 mA · ne bouge pas</text>
+
+  <!-- Masse commune : un bornier GND pour tout le montage -->
+  <path class="w g" d="M20 175V1065H770"/>
+  <path class="w g" d="M20 1065H770" style="stroke-width:5"/>
+  <circle class="dot" cx="20" cy="175" r="4"/><circle class="dot" cx="20" cy="345" r="4"/>
+  <circle class="dot" cx="20" cy="515" r="4"/><circle class="dot" cx="20" cy="685" r="4"/>
+  <circle class="dot" cx="20" cy="855" r="4"/><circle class="dot" cx="20" cy="1025" r="4"/>
+  <text class="t" x="40" y="1053">bornier GND (masse commune)</text>
+  <text class="t" x="40" y="1090">Masse commune (GND) : bas des 6 R charge, servos, alimentation et 1000 µF arrivent sur le même bornier.</text>
+  <text class="t" x="40" y="1110">Un seul fil court relie ce bornier à la broche GND de l'ESP32. Le GND des servos ne passe jamais par l'ESP32.</text>
 
   <!-- ESP32 -->
-  <rect class="box" x="480" y="20" width="200" height="680" rx="8"/>
+  <rect class="box" x="480" y="20" width="200" height="1000" rx="8"/>
   <text class="tb" x="580" y="350" text-anchor="middle">ESP32-S3</text>
   <text class="ts" x="580" y="370" text-anchor="middle">DevKitC-1</text>
   <text class="t" x="492" y="109">GPIO 4</text>
   <text class="t" x="492" y="279">GPIO 5</text>
   <text class="t" x="492" y="449">GPIO 6</text>
   <text class="t" x="492" y="619">GPIO 7</text>
+  <text class="t" x="492" y="789">GPIO 8</text>
+  <text class="t" x="492" y="959">GPIO 9</text>
   <text class="t" x="668" y="64" text-anchor="end">GPIO 18</text>
   <text class="t" x="668" y="234" text-anchor="end">GPIO 17</text>
-  <text class="t" x="668" y="644" text-anchor="end">GND</text>
   <text class="t" x="668" y="564" text-anchor="end">5V</text>
-  <text class="ts" x="580" y="690" text-anchor="middle">USB « UART » : seulement pour le PC</text>
-  <circle class="dotb" cx="680" cy="60" r="4"/><circle class="dotb" cx="680" cy="230" r="4"/><circle class="dot" cx="680" cy="640" r="4"/>
+  <text class="ts" x="580" y="640" text-anchor="middle">USB « UART » :</text>
+  <text class="ts" x="580" y="656" text-anchor="middle">seulement pour le PC</text>
+  <text class="t" x="580" y="1000" text-anchor="middle">GND</text>
+  <circle class="dotb" cx="680" cy="60" r="4"/><circle class="dotb" cx="680" cy="230" r="4"/>
+
+  <!-- Un seul fil court entre l'ESP32 et le bornier -->
+  <path class="w g" d="M580 1020V1065"/>
+  <circle class="dot" cx="580" cy="1020" r="4"/><circle class="dot" cx="580" cy="1065" r="5"/>
+  <text class="ts" x="594" y="1048">un seul fil court</text>
 
   <!-- Signaux servos -->
   <path class="w b" d="M680 60H880M680 230H880"/>
-  <!-- Rails servos -->
+  <!-- Rail +5 V -->
   <path class="w r" d="M830 85H880M830 255H880M830 85V560H880"/>
-  <path class="w g" d="M770 110H880M770 280H880M770 110V720M680 640H770M770 600H880"/>
-  <circle class="dot" cx="770" cy="280" r="4"/><circle class="dot" cx="770" cy="420" r="4"/><circle class="dot" cx="770" cy="600" r="4"/><circle class="dot" cx="770" cy="640" r="4"/><circle class="dot" cx="770" cy="720" r="4"/>
+  <!-- GND : servos et alimentation, rejoignent le bornier -->
+  <path class="w g" d="M770 110H880M770 280H880M770 110V1065M770 600H880"/>
+  <circle class="dot" cx="770" cy="280" r="4"/><circle class="dot" cx="770" cy="420" r="4"/>
+  <circle class="dot" cx="770" cy="600" r="4"/>
   <circle class="dotr" cx="830" cy="255" r="4"/><circle class="dotr" cx="830" cy="420" r="4"/>
-  <!-- Condensateur -->
+  <!-- Condensateur 1000 µF près des servos -->
   <path class="w g" d="M770 420H794"/><path class="w r" d="M806 420H830"/>
   <path class="w g" d="M794 404V436" style="stroke-width:3"/><path class="w r" d="M806 404V436" style="stroke-width:3"/>
   <text class="t tr" x="809" y="399">+</text>
   <text class="t" x="842" y="416">1000 µF</text>
   <text class="ts" x="842" y="434">≥ 10 V</text>
+  <text class="ts" x="842" y="452">près des servos</text>
   <text class="t tr" x="838" y="170">+5 V</text>
   <text class="t tr" x="838" y="500">+5 V</text>
 
   <!-- Servos -->
   <rect class="box" x="880" y="35" width="180" height="100" rx="6"/>
-  <text class="tb" x="970" y="70" text-anchor="middle">Servo azimut</text>
+  <text class="tb" x="992" y="70" text-anchor="middle">Servo azimut</text>
   <text class="ts" x="892" y="64">orange</text><text class="ts" x="892" y="89">rouge</text><text class="ts" x="892" y="114">marron</text>
   <text class="ts" x="1048" y="114" text-anchor="end">rotation</text>
   <rect class="box" x="880" y="205" width="180" height="100" rx="6"/>
-  <text class="tb" x="970" y="240" text-anchor="middle">Servo incl.</text>
+  <text class="tb" x="992" y="240" text-anchor="middle">Servo incl.</text>
   <text class="ts" x="892" y="234">orange</text><text class="ts" x="892" y="259">rouge</text><text class="ts" x="892" y="284">marron</text>
   <text class="ts" x="1048" y="284" text-anchor="end">panneaux</text>
 
@@ -151,7 +190,7 @@ text{font-family:Literata,Georgia,serif;fill:#10131a}
   <text class="ts" x="1048" y="630" text-anchor="end">powerbank, ≥ 2 A</text>
   <text class="ts" x="892" y="564">+5 V</text>
   <text class="ts" x="892" y="604">GND</text>
-  <!-- 5 V -> broche 5V de l'ESP32 -->
+  <!-- 5 V -> broche 5V de l'ESP32 (fil séparé de celui des servos) -->
   <path class="w r" d="M680 560H830"/>
   <circle class="dotr" cx="680" cy="560" r="4"/><circle class="dotr" cx="830" cy="560" r="4"/>
 </svg>
