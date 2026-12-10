@@ -11,14 +11,19 @@ constexpr size_t MARGE_OCTETS = 4096;  // on arrête d'écrire avant que la mém
 
 bool memoireOk_ = false;
 bool memoirePleineSignalee_ = false;
-String commande_;
+char   commande_[33];
+size_t longueurCommande_ = 0;
+
+// Occupation de la mémoire, gardée en cache : usedBytes() parcourt tout le
+// système de fichiers (lent), on ne la relit qu'après une écriture/effacement.
+size_t total_   = 0;
+size_t utilise_ = 0;
+void majOccupation() { utilise_ = LittleFS.usedBytes(); }
 
 void afficherInfo() {
-    const size_t total = LittleFS.totalBytes();
-    const size_t utilise = LittleFS.usedBytes();
     Serial.printf("# Mémoire : %u / %u ko utilisés (environ %u jours restants)\n",
-                  utilise / 1024, total / 1024,
-                  (total - utilise) / (1440 * 200));  // ~130 + ~70 octets par minute (2 fichiers)
+                  utilise_ / 1024, total_ / 1024,
+                  (total_ - utilise_) / (1440 * 200));  // ~130 + ~70 octets par minute (2 fichiers)
 }
 
 void lireFichier(const char* fichier) {
@@ -37,7 +42,7 @@ void enregistrer(const char* fichier, const char* ligne) {
     // En simulation on n'enregistre pas, pour ne pas mélanger avec les vraies mesures
     if (!memoireOk_ || reglages::courants().simulation) return;
 
-    if (LittleFS.totalBytes() - LittleFS.usedBytes() < MARGE_OCTETS) {
+    if (total_ - utilise_ < MARGE_OCTETS) {
         if (!memoirePleineSignalee_) Serial.println("# ATTENTION : mémoire pleine, enregistrement arrêté.");
         memoirePleineSignalee_ = true;
         return;
@@ -47,18 +52,19 @@ void enregistrer(const char* fichier, const char* ligne) {
     if (f) {
         f.println(ligne);
         f.close();  // fermer à chaque fois : rien n'est perdu si le courant est coupé
+        majOccupation();
     }
 }
 
-void executer(const String& cmd) {
-    if (cmd == "lire") {
+void executer(const char* cmd) {
+    if (strcmp(cmd, "lire") == 0) {
         lireFichier(FICHIER);
         lireFichier(FICHIER_FIXES);
-    } else if (cmd == "info") {
+    } else if (strcmp(cmd, "info") == 0) {
         afficherInfo();
-    } else if (cmd == "effacer") {
+    } else if (strcmp(cmd, "effacer") == 0) {
         effacer();
-    } else if (cmd.length() > 0) {
+    } else if (cmd[0] != '\0') {
         Serial.println("# Commandes : lire | info | effacer");
     }
 }
@@ -71,6 +77,8 @@ void demarrer() {
         Serial.println("# ERREUR : mémoire flash inaccessible, aucun enregistrement.");
         return;
     }
+    total_ = LittleFS.totalBytes();
+    majOccupation();
     afficherInfo();
 }
 
@@ -87,8 +95,8 @@ void ecrireTous(const char* ligne) {
 
 bool memoire(size_t& utilise, size_t& total) {
     if (!memoireOk_) return false;
-    utilise = LittleFS.usedBytes();
-    total = LittleFS.totalBytes();
+    utilise = utilise_;
+    total = total_;
     return true;
 }
 
@@ -96,6 +104,7 @@ void effacer() {
     if (memoireOk_) {
         LittleFS.remove(FICHIER);
         LittleFS.remove(FICHIER_FIXES);
+        majOccupation();
     }
     memoirePleineSignalee_ = false;
     Serial.println("# Fichiers de mesures effacés.");
@@ -119,11 +128,11 @@ void traiterCommandes() {
     while (Serial.available()) {
         const char c = Serial.read();
         if (c == '\n' || c == '\r') {
-            commande_.trim();
+            commande_[longueurCommande_] = '\0';
             executer(commande_);
-            commande_ = "";
-        } else if (commande_.length() < 32) {
-            commande_ += c;
+            longueurCommande_ = 0;
+        } else if (c != ' ' && c != '\t' && longueurCommande_ < sizeof(commande_) - 1) {
+            commande_[longueurCommande_++] = c;  // espaces ignorés (équivaut à trim)
         }
     }
 }

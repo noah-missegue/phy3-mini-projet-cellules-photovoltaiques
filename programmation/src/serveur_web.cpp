@@ -14,7 +14,7 @@ namespace {
 WebServer serveur(80);
 ActionsTracker actions_;
 
-void erreur(const String& message) {
+void erreur(const char* message) {
     serveur.send(400, "text/plain; charset=utf-8", message);
 }
 

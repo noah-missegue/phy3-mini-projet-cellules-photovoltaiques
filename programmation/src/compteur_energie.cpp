@@ -2,8 +2,7 @@
 #include <Arduino.h>
 
 CompteurEnergie::CompteurEnergie(const int* pins, const double* resistances_ohm, int nombre, double facteur)
-    : pins_(pins), resistances_(resistances_ohm),
-      nombre_(nombre < MAX_VOIES ? nombre : MAX_VOIES), facteur_(facteur) {}
+    : pins_(pins), resistances_(resistances_ohm), nombre_(nombre), facteur_(facteur) {}
 
 void CompteurEnergie::demarrer() {
     analogReadResolution(12);
@@ -14,13 +13,12 @@ void CompteurEnergie::demarrer() {
     remettreAZero();
 }
 
-double CompteurEnergie::lireTension(int pin) const {
+double lireTensionAdc_V(int pin) {
     uint32_t somme_mV = 0;
     for (int k = 0; k < ECHANTILLONS_ADC; ++k) {
         somme_mV += analogReadMilliVolts(pin);  // valeur corrigée par l'étalonnage d'usine
     }
-    const double tensionAdc_V = somme_mV / (1000.0 * ECHANTILLONS_ADC);
-    return tensionAdc_V * RAPPORT_DIVISEUR;
+    return somme_mV / (1000.0 * ECHANTILLONS_ADC);
 }
 
 void CompteurEnergie::mesurer() {
@@ -30,7 +28,7 @@ void CompteurEnergie::mesurer() {
 
     for (int i = 0; i < nombre_; ++i) {
         const double puissancePrecedente = puissance_[i];
-        tension_[i]   = lireTension(pins_[i]);
+        tension_[i]   = lireTensionAdc_V(pins_[i]) * RAPPORT_DIVISEUR;
         puissance_[i] = facteur_ * tension_[i] * tension_[i] / resistances_[i];  // P = U²/R (x facteur)
 
         if (!premiereMesure_) {

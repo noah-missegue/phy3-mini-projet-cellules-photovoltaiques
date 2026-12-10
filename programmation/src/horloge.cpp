@@ -1,11 +1,11 @@
 #include "horloge.h"
 #include "reglages.h"
+#include <Arduino.h>
 
 namespace horloge {
 
 namespace {
 
-bool     reglee_   = false;
 time_t   departUtc_ = 0;  // instant (UTC) de départ
 uint32_t departMs_  = 0;  // valeur de millis() à cet instant
 uint32_t dernierMs_ = 0;
@@ -41,10 +41,7 @@ void regler(time_t departLocal) {
     departMs_  = millis();
     dernierMs_ = departMs_;
     debordements_ = 0;
-    reglee_ = true;
 }
-
-bool estReglee() { return reglee_; }
 
 time_t maintenantUtc() {
     const uint32_t ms = millis();
@@ -56,13 +53,13 @@ time_t maintenantUtc() {
     return departUtc_ + static_cast<time_t>(ecouleMs / 1000.0 * facteur);
 }
 
-String formaterLocal(time_t instant) {
+TexteDate formaterLocal(time_t instant) {
     const time_t local = instant + decalage_s();
     struct tm t;
     gmtime_r(&local, &t);
-    char texte[24];
-    strftime(texte, sizeof(texte), "%Y-%m-%d %H:%M:%S", &t);
-    return String(texte);
+    TexteDate d;
+    strftime(d.texte, sizeof(d.texte), "%Y-%m-%d %H:%M:%S", &t);
+    return d;
 }
 
 int jourLocal(time_t instant) {

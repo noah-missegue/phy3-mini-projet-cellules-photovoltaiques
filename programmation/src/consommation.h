@@ -15,7 +15,6 @@ public:
     void mesurer(double tensionAlim_V);
     void remettreAZero();
 
-    double courantServos_A() const { return courantServos_A_; }
     double courantTotal_A() const;   // servos + ESP32
     double puissance_W() const     { return puissance_W_; }
     double energie_Wh() const      { return energie_J_ / 3600.0; }

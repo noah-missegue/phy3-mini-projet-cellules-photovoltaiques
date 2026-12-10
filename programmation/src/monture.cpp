@@ -48,10 +48,12 @@ void Monture::mettreAJour() {
     if (dt < 0.02) return;  // ~50 Hz suffit
     dernierInstantMs_ = maintenant;
 
+    actuel_.retourne = consigne_.retourne;
+    if (actuel_.azimut == consigne_.azimut && actuel_.inclinaison == consigne_.inclinaison) return;  // déjà en place
+
     const double pasMax = VITESSE_SERVO_DEG_S * dt;
     actuel_.azimut      = approcher(actuel_.azimut, consigne_.azimut, pasMax);
     actuel_.inclinaison = approcher(actuel_.inclinaison, consigne_.inclinaison, pasMax);
-    actuel_.retourne    = consigne_.retourne;
     ecrireServos();
 }
 

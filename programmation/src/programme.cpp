@@ -82,15 +82,12 @@ bool allerAuLeverSimule(time_t instant) {
 void suivreSoleil(time_t instant) {
     const Reglages& r = reglages::courants();
     soleil = calculerPositionSoleil(instant, r.latitude_deg, r.longitude_deg);
-
-
     if (soleil.elevation_deg >= ELEVATION_MIN_SUIVI_DEG) {
         monture.viser(soleilVersServos(soleil.azimut_deg, soleil.elevation_deg));
     } else {
         monture.allerPositionZero();
     }
 }
-
 
 void enregistrerEnTeteCsv() {
     char ligne[256];
@@ -116,9 +113,10 @@ void enregistrerLigneCsv(time_t instant) {
     // Le fichier ne contient que la journée : du lever au coucher du soleil
     if (!journee) return;
     const AnglesServos& c = monture.consigne();
+    const horloge::TexteDate date = horloge::formaterLocal(instant);  // même heure pour les 2 fichiers
     char ligne[256];
     int n = snprintf(ligne, sizeof(ligne), "%s,%.2f,%.2f,%.1f,%.1f,%d",
-                     horloge::formaterLocal(instant).c_str(),
+                     date.c_str(),
                      soleil.azimut_deg, soleil.elevation_deg,
                      c.azimut, c.inclinaison, c.retourne ? 1 : 0);
     for (int i = 0; i < NB_PANNEAUX; ++i) {
@@ -132,7 +130,7 @@ void enregistrerLigneCsv(time_t instant) {
 
     // Cellules fixes, même instant : U mesurée, P et E x FACTEUR_CELLULES_FIXES
     n = snprintf(ligne, sizeof(ligne), "%s,%.2f,%.2f",
-                 horloge::formaterLocal(instant).c_str(), soleil.azimut_deg, soleil.elevation_deg);
+                 date.c_str(), soleil.azimut_deg, soleil.elevation_deg);
     for (int i = 0; i < NB_CELLULES_FIXES; ++i) {
         n += snprintf(ligne + n, sizeof(ligne) - n, ",%.3f,%.4f",
                       compteurFixes.tension_V(i), compteurFixes.puissance_W(i));
@@ -297,7 +295,7 @@ String etatJson() {
     journal::memoire(utilise, total);
 
     String json;
-    json.reserve(1100);
+    json.reserve(1024);
     char tampon[160];
     snprintf(tampon, sizeof(tampon), "{\"actif\":%s,\"journee\":%s,\"simulation\":%s,\"facteur\":%.0f,",
              actif ? "true" : "false", journee ? "true" : "false",
@@ -339,8 +337,8 @@ String etatJson() {
              mesureConso() ? "true" : "false", r.tensionAlim_V,
              conso.courantTotal_A(), conso.puissance_W(), conso.energie_Wh());
     json += tampon;
-    snprintf(tampon, sizeof(tampon), "\"lat\":%.6f,\"lon\":%.6f,\"utc\":%.2f}",
-             r.latitude_deg, r.longitude_deg, r.decalageUtc_h);
+    // Le décalage UTC n'est pas renvoyé : la page le reprend du téléphone
+    snprintf(tampon, sizeof(tampon), "\"lat\":%.6f,\"lon\":%.6f}", r.latitude_deg, r.longitude_deg);
     json += tampon;
     return json;
 }

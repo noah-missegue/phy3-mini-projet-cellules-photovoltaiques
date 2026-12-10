@@ -287,7 +287,7 @@ document.querySelectorAll("#bloc-test button").forEach(b => b.onclick = () => {
   envoyerServos();
 });
 
-function tic() { $("horloge-tel").textContent = dateIso(new Date()) + "  " + heureIso(new Date()); }
+function tic() { const d = new Date(); $("horloge-tel").textContent = dateIso(d) + "  " + heureIso(d); }
 
 function message(texte, type) {
   const m = $("message");
@@ -399,7 +399,6 @@ function afficherEtat(e) {
   $("v-enet").textContent = e.conso ? fixe((e.e_tot - e.e_conso) * 1000, 2, " mWh") : "—";
   $("aide-fixes").textContent = "Cellules fixes : P et E sont multipliées par " + e.facteur_fixes
     + " (" + e.fixes.length + " cellules = " + Math.round(e.fixes.length * e.facteur_fixes) + " panneaux fixes équivalents).";
-  $("btn-lancer").classList.toggle("cache", mode() === "test");
   if (mode() === "test") majTest();
   $("v-memoire").textContent = e.memoire_totale
     ? "Mémoire : " + Math.round(e.memoire_utilisee / 1024) + " / " + Math.round(e.memoire_totale / 1024) + " ko utilisés"
@@ -416,8 +415,7 @@ async function rafraichir() {
   }
 }
 
-const maintenant = new Date();
-$("date").value = dateIso(maintenant);
+$("date").value = dateIso(new Date());
 $("heure").value = "06:00:00";
 $("facteur").value = 600;
 majAffichageMode();

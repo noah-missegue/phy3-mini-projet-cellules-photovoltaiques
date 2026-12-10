@@ -1,5 +1,6 @@
 #include "consommation.h"
 #include "config.h"
+#include "compteur_energie.h"
 #include <Arduino.h>
 
 void CompteurConso::demarrer() {
@@ -13,14 +14,8 @@ void CompteurConso::mesurer(double tensionAlim_V) {
     const double dt_s = (maintenant - derniereMesureMs_) / 1000.0;
     derniereMesureMs_ = maintenant;
 
-    uint32_t somme_mV = 0;
-    for (int k = 0; k < ECHANTILLONS_ADC; ++k) {
-        somme_mV += analogReadMilliVolts(PIN_CONSO);  // valeur corrigée par l'étalonnage d'usine
-    }
-    const double tension_V = somme_mV / (1000.0 * ECHANTILLONS_ADC);
-
     const double puissancePrecedente = puissance_W_;
-    courantServos_A_ = tension_V / R_MESURE_CONSO_OHM;
+    courantServos_A_ = lireTensionAdc_V(PIN_CONSO) / R_MESURE_CONSO_OHM;
     puissance_W_     = tensionAlim_V * courantTotal_A();
 
     if (!premiereMesure_) {

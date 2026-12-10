@@ -3,9 +3,15 @@
 // Deux groupes dans le tracker : les 4 panneaux mobiles et les 2 cellules fixes.
 #include "config.h"
 
+// Tension moyenne (ECHANTILLONS_ADC lectures) à une broche ADC, en volts.
+// Partagée avec la mesure de consommation.
+double lireTensionAdc_V(int pin);
+
 class CompteurEnergie {
 public:
     static constexpr int MAX_VOIES = 4;
+    static_assert(NB_PANNEAUX <= MAX_VOIES && NB_CELLULES_FIXES <= MAX_VOIES,
+                  "Augmenter MAX_VOIES");
 
     // facteur : chaque cellule compte pour "facteur" panneaux identiques
     // (cellules fixes : 2 cellules x 2 = 4 panneaux fixes équivalents).
@@ -18,8 +24,6 @@ public:
     void mesurer();
     void remettreAZero();
 
-    int nombre() const                    { return nombre_; }
-    double facteur() const                { return facteur_; }
     double tension_V(int voie) const      { return tension_[voie]; }
     double puissance_W(int voie) const    { return puissance_[voie]; }      // déjà x facteur
     double energie_Wh(int voie) const     { return energie_J_[voie] / 3600.0; }  // déjà x facteur
@@ -37,6 +41,4 @@ private:
     double energie_J_[MAX_VOIES] = {};
     uint32_t derniereMesureMs_ = 0;
     bool premiereMesure_ = true;
-
-    double lireTension(int pin) const;
 };

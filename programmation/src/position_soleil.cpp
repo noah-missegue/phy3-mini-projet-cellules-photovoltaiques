@@ -27,7 +27,8 @@ PositionSoleil calculerPositionSoleil(time_t instantUtc, double latitudeDeg, dou
     const double M  = 357.52911 + T * (35999.05029 - 0.0001537 * T);                  // anomalie moyenne
     const double e  = 0.016708634 - T * (0.000042037 + 0.0000001267 * T);             // excentricité
 
-    const double C = std::sin(rad(M)) * (1.914602 - T * (0.004817 + 0.000014 * T))
+    const double sinM = std::sin(rad(M));
+    const double C = sinM * (1.914602 - T * (0.004817 + 0.000014 * T))
                    + std::sin(rad(2 * M)) * (0.019993 - 0.000101 * T)
                    + std::sin(rad(3 * M)) * 0.000289;                                 // équation du centre
 
@@ -40,11 +41,12 @@ PositionSoleil calculerPositionSoleil(time_t instantUtc, double latitudeDeg, dou
     const double declinaison = deg(std::asin(std::sin(rad(eps)) * std::sin(rad(lambda))));
 
     // --- Équation du temps (minutes) ---
-    const double y = std::pow(std::tan(rad(eps / 2.0)), 2);
+    const double tanDemiEps = std::tan(rad(eps / 2.0));
+    const double y = tanDemiEps * tanDemiEps;
     const double equationTemps = 4.0 * deg(
           y * std::sin(rad(2 * L0))
-        - 2 * e * std::sin(rad(M))
-        + 4 * e * y * std::sin(rad(M)) * std::cos(rad(2 * L0))
+        - 2 * e * sinM
+        + 4 * e * y * sinM * std::cos(rad(2 * L0))
         - 0.5 * y * y * std::sin(rad(4 * L0))
         - 1.25 * e * e * std::sin(rad(2 * M)));
 
