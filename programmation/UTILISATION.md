@@ -184,7 +184,13 @@ En simulation, rien n'est enregistré.
    Dans `mesures_fixes.csv`, U est la tension mesurée, mais **P et E sont déjà multipliées par 2** : `E_tot_fixes_Wh` est l'énergie de 4 panneaux fixes, directement comparable à `E_tot_Wh` des 4 panneaux mobiles. Les deux fichiers ont les mêmes heures, ligne pour ligne.
    ⚠ L'en-tête des colonnes n'est écrit que dans un fichier vide : si `mesures.csv` contient encore des mesures faites avant l'ajout de la consommation, le récupérer puis l'**effacer** avant la nouvelle mesure, sinon les nouvelles colonnes n'ont pas de titre.
    Les fichiers ne sont pas perdus si le courant est coupé. La mémoire peut contenir plusieurs jours de mesures.
-3. **Le soir**, après le coucher du soleil (le tracker s'est arrêté tout seul) : le plus simple est d'ouvrir la page web et d'appuyer sur **CSV panneaux mobiles** puis **CSV cellules fixes**. Le bouton **Effacer les deux fichiers** supprime toutes les mesures, **seulement après les avoir récupérées**.
+3. **Le soir**, après le coucher du soleil (le tracker s'est arrêté tout seul), récupérer les fichiers depuis la page web :
+   1. Laisser l'ESP32 alimenté : arrêté, il garde le WiFi et la page.
+   2. Se connecter au WiFi **`Tracker-Solaire`** et ouvrir **http://192.168.4.1**.
+   3. Appuyer sur **CSV panneaux mobiles** (`mesures.csv`) puis sur **CSV cellules fixes** (`mesures_fixes.csv`). Ils arrivent dans le dossier **Téléchargements** du téléphone.
+   4. Vérifier que les deux fichiers s'ouvrent, puis appuyer sur **Effacer les deux fichiers**, pour que la journée suivante reparte dans des fichiers neufs.
+
+   Télécharger ne vide pas les fichiers : sans **Effacer**, chaque journée s'ajoute à la suite (environ 7 jours de place en été, 12 en hiver). **Effacer** supprime toutes les mesures : seulement **après les avoir récupérées**.
 
    Autre solution, par câble : débrancher le +5 V de la broche 5V, puis brancher le PC sur le port USB **UART** (l'ESP32 redémarre, les mesures restent en mémoire), ouvrir le Serial Monitor et taper :
 
