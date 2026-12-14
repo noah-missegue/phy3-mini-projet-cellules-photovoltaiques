@@ -117,8 +117,10 @@ L'onglet **Test moteurs** permet de vérifier que les deux servos fonctionnent, 
 - Des boutons de positions toutes faites : **Position 0** (0° / 0°), **Milieu** (90° / 90°), **Rotation 180°**, **Incl. 0°**, **Incl. 45°**, **Incl. 180°**.
 - Les servos se déplacent à **20°/s au plus** (`VITESSE_SERVO_DEG_S`) : un aller de 0° à 180° prend 9 s. La position réelle s'affiche sous chaque curseur.
 - Ce sont les **angles bruts** des servos, sans les corrections d'étalonnage (`CORRECTION_…`, `SENS_AZIMUT`, `INCLINAISON_INVERSEE`) : c'est ce qu'il faut pour faire l'étalonnage de la partie 5.
+- Sous les boutons, un tableau montre **en direct** (toutes les 2 s) la production de chaque panneau mobile et des 2 cellules fixes (**Fixe 1 ×2**, **Fixe 2 ×2** : P et E déjà multipliées par 2) : U (V), P (mW), E (mWh), avec un total pour les mobiles et un pour les fixes.
+- **Test de production** : appuyer sur **Milieu** (90° / 90°) et attendre que les panneaux y soient. Le bouton **Lancer**, grisé jusque-là, devient actif. **Lancer** remet E à zéro, puis l'énergie de chaque panneau (mobiles et fixes) s'accumule jusqu'à **Arrêter**. La durée du test s'affiche au-dessus du tableau. Après **Arrêter**, les panneaux restent au milieu et les valeurs finales restent affichées jusqu'au test suivant. Le bilan est aussi écrit sur le port série. **Reset** remet le temps du test et l'énergie de tous les panneaux (mobiles et fixes) à zéro pour recommencer ; si un test est en cours, il continue depuis zéro.
 - Rien n'est enregistré dans les fichiers de mesures.
-- Les curseurs sont **bloqués tant que le tracker tourne** (suivi ou simulation), pour ne pas perturber une mesure : appuyer d'abord sur **Arrêter**.
+- Les curseurs sont **bloqués tant que le tracker tourne** (suivi, simulation ou test de production), pour ne pas perturber une mesure : appuyer d'abord sur **Arrêter**. Lancer un suivi ou une simulation arrête le test de production.
 - La position choisie reste jusqu'au prochain **Lancer**, qui reprend le suivi du soleil.
 
 **Une fois lancé, le téléphone n'est plus nécessaire.** On peut se déconnecter, éteindre le téléphone ou s'en aller : le suivi (ou la simulation) continue tout seul dans l'ESP32. On peut se reconnecter à tout moment pour voir l'état. Le suivi et la simulation s'arrêtent tout seuls au coucher du soleil, ou avant si on appuie sur **Arrêter**.

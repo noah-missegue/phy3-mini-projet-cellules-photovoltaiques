@@ -11,6 +11,10 @@ struct ActionsTracker {
     void (*arreter)();
     // Test des moteurs : envoie les servos aux angles donnés. false si le tracker tourne.
     bool (*testerServos)(double azimut, double inclinaison);
+    // Test de production : intègre l'énergie des panneaux jusqu'à « arreter ».
+    // Renvoie nullptr si lancé, sinon le message d'erreur.
+    const char* (*lancerTestProduction)();
+    const char* (*resetTestProduction)();  // temps et énergies du test à zéro
 };
 
 namespace serveur_web {

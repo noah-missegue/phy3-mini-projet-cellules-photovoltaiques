@@ -21,7 +21,7 @@ double lireTensionAdc_V(int pin) {
     return somme_mV / (1000.0 * ECHANTILLONS_ADC);
 }
 
-void CompteurEnergie::mesurer() {
+void CompteurEnergie::mesurer(bool integrer) {
     const uint32_t maintenant = millis();
     const double dt_s = (maintenant - derniereMesureMs_) / 1000.0;
     derniereMesureMs_ = maintenant;
@@ -31,11 +31,11 @@ void CompteurEnergie::mesurer() {
         tension_[i]   = lireTensionAdc_V(pins_[i]) * RAPPORT_DIVISEUR;
         puissance_[i] = facteur_ * tension_[i] * tension_[i] / resistances_[i];  // P = U²/R (x facteur)
 
-        if (!premiereMesure_) {
+        if (integrer && !premiereMesure_) {
             energie_J_[i] += 0.5 * (puissancePrecedente + puissance_[i]) * dt_s;
         }
     }
-    premiereMesure_ = false;
+    premiereMesure_ = !integrer;  // reprise : pas d'intégration par-dessus la pause
 }
 
 void CompteurEnergie::remettreAZero() {

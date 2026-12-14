@@ -54,6 +54,7 @@ button,.bouton{font:inherit;font-weight:600;border:0;border-radius:10px;padding:
 .secondaire{background:var(--bord);color:var(--texte)}
 .danger{background:transparent;color:var(--danger);border:1px solid var(--danger)}
 button:disabled{opacity:.5;cursor:default}
+.principal:disabled{background:var(--doux);color:var(--fond);opacity:1}
 .message{margin:12px 0 0;font-size:.9rem;min-height:1.2em}
 .message.erreur{color:var(--danger)}
 .message.ok{color:var(--ok)}
@@ -133,12 +134,18 @@ th{font-weight:600;color:var(--doux);font-size:.8rem}
       <button class="secondaire" data-az="90" data-inc="45">Incl. 45°</button>
       <button class="secondaire" data-az="90" data-inc="180">Incl. 180°</button>
     </div>
+    <p class="horloge-tel" id="t-duree" style="margin:16px 0 0"></p>
+    <table>
+      <thead><tr><th>Panneau (en direct)</th><th>U (V)</th><th>P (mW)</th><th>E (mWh)</th></tr></thead>
+      <tbody id="t-panneaux"></tbody>
+    </table>
   </div>
   <p class="aide" id="aide-mode"></p>
 
   <div class="boutons" id="bloc-boutons">
     <button class="principal" id="btn-lancer">Lancer</button>
     <button class="secondaire" id="btn-arreter">Arrêter</button>
+    <button class="danger" id="btn-reset" style="grid-column:1/-1">Reset (temps et énergies à zéro)</button>
   </div>
   <p class="message" id="message"></p>
 </section>
@@ -212,11 +219,12 @@ function majAffichageMode() {
   $("bloc-date").classList.toggle("cache", heureTelephone() || test);
   $("bloc-coords").classList.toggle("cache", test);
   $("bloc-test").classList.toggle("cache", !test);
-  $("bloc-boutons").classList.toggle("cache", test);
   // « En direct » et « Mesures enregistrées » : seulement en suivi du soleil
   $("carte-direct").classList.toggle("cache", mode() !== "normal");
   $("carte-mesures").classList.toggle("cache", mode() !== "normal");
   $("btn-lancer").classList.remove("cache");
+  $("btn-lancer").disabled = $("btn-arreter").disabled = false;
+  $("btn-reset").classList.toggle("cache", !test);
   if (test) { majTest(); return; }
   $("bloc-facteur").classList.toggle("cache", !sim);
   $("bloc-ualim").classList.toggle("cache", sim);  // consommation : suivi du soleil seulement
@@ -252,19 +260,43 @@ function majTest() {
     $("t-inc").value = Math.round(e.consigne_inc);
   }
   majValeursCurseurs();
+  // Test de production : E n'a de sens que depuis un Lancer fait dans cet onglet
+  const testFait = e && e.test_fait;
   if (e) {
+    // Production de chaque panneau mobile, mise à jour à chaque lecture de l'état
+    const en = v => testFait ? (v * 1000).toFixed(3) : "—";
+    const ligne = (nom, p) => "<tr><td>" + nom + "</td><td>" + p.u.toFixed(3)
+      + "</td><td>" + (p.p * 1000).toFixed(0) + "</td><td>" + en(p.e) + "</td></tr>";
+    const total = (nom, p, en_) => "<tr><th>" + nom + "</th><th></th><th>" + (p * 1000).toFixed(0) + "</th><th>" + en(en_) + "</th></tr>";
+    // Cellules fixes : P et E déjà multipliées par facteur_fixes (comme dans « En direct »)
+    $("t-panneaux").innerHTML = e.panneaux.map((p, i) => ligne(i + 1, p)).join("")
+      + total("Total mobiles", e.p_tot, e.e_tot)
+      + e.fixes.map((p, i) => ligne("Fixe " + (i + 1) + " ×" + e.facteur_fixes, p)).join("")
+      + total("Total fixes", e.p_tot_fixes, e.e_tot_fixes);
+    $("t-duree").textContent = !testFait ? ""
+      : (e.test_prod ? "Test en cours : " : e.test_duree > 0 ? "Test terminé : " : "Test à zéro : ") + dureeHms(e.test_duree);
     $("t-az-reel").textContent = "Position réelle : " + e.servo_az.toFixed(0) + "°";
     $("t-inc-reel").textContent = "Position réelle : " + e.servo_inc.toFixed(0) + "°";
   }
-  const bloque = !e || e.actif;
+  const bloque = !e || e.actif || e.test_prod;
   document.querySelectorAll("#bloc-test input, #bloc-test button").forEach(x => x.disabled = bloque);
-  $("bloc-boutons").classList.toggle("cache", !(e && e.actif));  // garder « Arrêter » visible
-  $("btn-lancer").classList.toggle("cache", mode() === "test");
+  // Lancer (test de production) : seulement quand les panneaux sont arrivés au milieu
+  const pret = e && !bloque && [e.consigne_az, e.consigne_inc, e.servo_az, e.servo_inc].every(a => Math.abs(a - 90) < 0.5);
+  $("bloc-boutons").classList.remove("cache");
+  $("btn-lancer").disabled = !pret;
+  $("btn-arreter").disabled = !(e && (e.actif || e.test_prod));
+  $("btn-reset").disabled = !e || e.actif;
   $("aide-mode").textContent = !e ? "Connexion à l'ESP32…"
     : e.actif ? "Le tracker tourne : appuyer sur Arrêter pour tester les moteurs."
+    : e.test_prod ? "Test de production en cours : les panneaux restent au milieu. Arrêter pour finir le test."
     : "Angles bruts des servos. Rotation : 0° = Est, 90° = Sud, 180° = Ouest. "
       + "Inclinaison : 0° = panneaux vers l'avant, 90° = à plat, 180° = vers l'arrière. "
-      + "Les servos bougent à 20°/s au plus.";
+      + "Les servos bougent à 20°/s au plus. "
+      + (pret ? "Panneaux au milieu : Lancer démarre le test de production (énergie de chaque panneau jusqu'à Arrêter)."
+              : "Pour un test de production, appuyer sur Milieu puis attendre que les panneaux y soient : Lancer devient actif.");
+}
+function dureeHms(s) {
+  return Math.floor(s / 3600) + " h " + deux(Math.floor(s / 60) % 60) + " min " + deux(Math.floor(s) % 60) + " s";
 }
 
 // Envoie la dernière position des curseurs, sans empiler les requêtes pendant qu'on glisse
@@ -303,6 +335,12 @@ async function envoyer(url, donnees) {
 }
 
 $("btn-lancer").onclick = async () => {
+  if (mode() === "test") {
+    $("btn-lancer").disabled = true;
+    try { await envoyer("/test_production"); message("Test de production lancé.", "ok"); }
+    catch (e) { message(e.message, "erreur"); majTest(); }
+    return;
+  }
   let date;
   const u = parseFloat($("ualim").value);
   if (mode() === "normal" && !(u >= 3 && u <= 7)) return message("Entrer la tension de l'alimentation (3 à 7 V).", "erreur");
@@ -328,8 +366,19 @@ $("btn-lancer").onclick = async () => {
 };
 
 $("btn-arreter").onclick = async () => {
+  if (dernierEtat && dernierEtat.test_prod) {
+    try { await envoyer("/arreter"); message("Test de production arrêté.", "ok"); }
+    catch (e) { message(e.message, "erreur"); }
+    return;
+  }
   if (!confirm("Arrêter le tracker ? Il se mettra en position 0 (les deux servos à 0°).")) return;
   try { await envoyer("/arreter"); curseursInitialises = false; message("Tracker arrêté.", "ok"); }
+  catch (e) { message(e.message, "erreur"); }
+};
+
+$("btn-reset").onclick = async () => {
+  if (!confirm("Remettre le temps du test et l'énergie de tous les panneaux à zéro ?")) return;
+  try { await envoyer("/test_reset"); message("Test remis à zéro.", "ok"); }
   catch (e) { message(e.message, "erreur"); }
 };
 
@@ -367,10 +416,12 @@ function afficherEtat(e) {
     $("facteur").value = e.facteur;
     $("ualim").value = e.ualim;
     if (e.actif && e.simulation) $("mode-sim").checked = true;
+    if (e.test_prod) $("mode-test").checked = true;
     majAffichageMode();
   }
   const b = $("badge");
-  if (!e.actif) { b.textContent = "En attente"; b.className = "badge"; }
+  if (e.test_prod) { b.textContent = "Test de production"; b.className = "badge sim"; }
+  else if (!e.actif) { b.textContent = "En attente"; b.className = "badge"; }
   else if (e.simulation) { b.textContent = "Simulation ×" + e.facteur; b.className = "badge sim"; }
   else if (!e.journee) { b.textContent = "Attente du lever du soleil"; b.className = "badge actif"; }
   else { b.textContent = "Suivi du soleil"; b.className = "badge actif"; }

@@ -71,6 +71,18 @@ void servos() {
     etat();
 }
 
+void testProduction() {
+    const char* refus = actions_.lancerTestProduction();
+    if (refus) return erreur(refus);
+    etat();
+}
+
+void resetTest() {
+    const char* refus = actions_.resetTestProduction();
+    if (refus) return erreur(refus);
+    etat();
+}
+
 // fichier : chemin dans la mémoire, par ex. "/mesures.csv" (nom téléchargé sans le "/")
 void envoyerFichier(const char* fichier) {
     File f = LittleFS.open(fichier, "r");
@@ -105,6 +117,8 @@ void demarrer(const ActionsTracker& actions) {
     serveur.on("/lancer", HTTP_POST, lancer);
     serveur.on("/arreter", HTTP_POST, arreter);
     serveur.on("/servos", HTTP_POST, servos);
+    serveur.on("/test_production", HTTP_POST, testProduction);
+    serveur.on("/test_reset", HTTP_POST, resetTest);
     serveur.on("/mesures.csv", HTTP_GET, telecharger);
     serveur.on("/mesures_fixes.csv", HTTP_GET, telechargerFixes);
     serveur.on("/effacer", HTTP_POST, effacer);

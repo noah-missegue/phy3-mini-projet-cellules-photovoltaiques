@@ -20,8 +20,9 @@ public:
 
     void demarrer();
 
-    // Mesure les tensions et ajoute l'énergie depuis la mesure précédente (méthode des trapèzes)
-    void mesurer();
+    // Mesure les tensions et, si integrer, ajoute l'énergie depuis la mesure précédente
+    // (méthode des trapèzes). Sans intégration, U et P sont à jour mais E reste figée.
+    void mesurer(bool integrer = true);
     void remettreAZero();
 
     double tension_V(int voie) const      { return tension_[voie]; }
