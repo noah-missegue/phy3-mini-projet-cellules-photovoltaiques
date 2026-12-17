@@ -7,7 +7,9 @@
 
 struct ActionsTracker {
     String (*etatJson)();                                  // état en direct
-    void (*lancer)(const Reglages&, time_t departLocal);
+    // Suivi du soleil / simulation. Renvoie nullptr si lancé, sinon le message d'erreur
+    // (le tracker doit être arrêté et arrivé en position 0).
+    const char* (*lancer)(const Reglages&, time_t departLocal);
     void (*arreter)();
     // Test des moteurs : envoie les servos aux angles donnés. false si le tracker tourne.
     bool (*testerServos)(double azimut, double inclinaison);

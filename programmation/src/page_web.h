@@ -145,6 +145,7 @@ th{font-weight:600;color:var(--doux);font-size:.8rem}
   <div class="boutons" id="bloc-boutons">
     <button class="principal" id="btn-lancer">Lancer</button>
     <button class="secondaire" id="btn-arreter">Arrêter</button>
+    <button class="secondaire" id="btn-pos0" style="grid-column:1/-1">Position 0</button>
     <button class="danger" id="btn-reset" style="grid-column:1/-1">Reset (temps et énergies à zéro)</button>
   </div>
   <p class="message" id="message"></p>
@@ -225,7 +226,9 @@ function majAffichageMode() {
   $("btn-lancer").classList.remove("cache");
   $("btn-lancer").disabled = $("btn-arreter").disabled = false;
   $("btn-reset").classList.toggle("cache", !test);
+  $("btn-pos0").classList.toggle("cache", test);
   if (test) { majTest(); return; }
+  majLancer();
   $("bloc-facteur").classList.toggle("cache", !sim);
   $("bloc-ualim").classList.toggle("cache", sim);  // consommation : suivi du soleil seulement
   const f = Number($("facteur").value) || 600;
@@ -235,6 +238,17 @@ function majAffichageMode() {
     : "Le tracker suit le soleil en temps réel et enregistre une ligne par minute, du lever au coucher du soleil. "
       + "Entrer la tension réglée sur l'alimentation : elle sert à calculer l'énergie consommée.";
   majDecalage();
+}
+// Suivi du soleil / simulation : Lancer seulement à l'arrêt et en position 0
+function majLancer() {
+  const e = dernierEtat;
+  const libre = e && !e.actif && !e.test_prod;
+  $("btn-lancer").disabled = !(libre && e.pos0);
+  $("btn-pos0").disabled = !libre || e.pos0;
+  $("btn-pos0").textContent = !e ? "Position 0"
+    : e.actif || e.test_prod ? "Position 0 (arrêter d'abord)"
+    : e.pos0 ? "En position 0 : prêt à lancer"
+    : "Position 0 (obligatoire avant Lancer)";
 }
 function dureeTexte(s) {
   if (s < 60) return s + " s";
@@ -353,7 +367,6 @@ $("btn-lancer").onclick = async () => {
     const h = $("heure").value.length === 5 ? $("heure").value + ":00" : $("heure").value;
     date = $("date").value + " " + h;
   }
-  if (dernierEtat && dernierEtat.actif && !confirm("Le tracker tourne déjà. Relancer avec ces réglages ?")) return;
   $("btn-lancer").disabled = true;
   try {
     await envoyer("/lancer", {
@@ -362,7 +375,12 @@ $("btn-lancer").onclick = async () => {
     });
     message(mode() === "simulation" ? "Simulation lancée." : "Suivi du soleil lancé.", "ok");
   } catch (e) { message(e.message, "erreur"); }
-  $("btn-lancer").disabled = false;
+  majLancer();
+};
+
+$("btn-pos0").onclick = async () => {
+  try { await envoyer("/position0"); message("Retour en position 0…", "ok"); }
+  catch (e) { message(e.message, "erreur"); }
 };
 
 $("btn-arreter").onclick = async () => {
@@ -450,7 +468,7 @@ function afficherEtat(e) {
   $("v-enet").textContent = e.conso ? fixe((e.e_tot - e.e_conso) * 1000, 2, " mWh") : "—";
   $("aide-fixes").textContent = "Cellules fixes : P et E sont multipliées par " + e.facteur_fixes
     + " (" + e.fixes.length + " cellules = " + Math.round(e.fixes.length * e.facteur_fixes) + " panneaux fixes équivalents).";
-  if (mode() === "test") majTest();
+  if (mode() === "test") majTest(); else majLancer();
   $("v-memoire").textContent = e.memoire_totale
     ? "Mémoire : " + Math.round(e.memoire_utilisee / 1024) + " / " + Math.round(e.memoire_totale / 1024) + " ko utilisés"
     : "Mémoire flash inaccessible.";

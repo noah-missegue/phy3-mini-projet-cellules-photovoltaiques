@@ -53,7 +53,8 @@ void lancer() {
     if (!horloge::lireDateHeure(serveur.arg("date").c_str(), departLocal))
         return erreur("Date ou heure invalide.");
 
-    actions_.lancer(r, departLocal);
+    const char* refus = actions_.lancer(r, departLocal);
+    if (refus) return erreur(refus);
     etat();
 }
 
@@ -68,6 +69,13 @@ void servos() {
     if (!lireNombre("inc", 0, 180, inclinaison)) return erreur("Angle d'inclinaison invalide (0 à 180).");
     if (!actions_.testerServos(azimut, inclinaison))
         return erreur("Le tracker tourne : appuyer d'abord sur Arrêter pour tester les moteurs.");
+    etat();
+}
+
+// Bouton Position 0 (onglets Suivi du soleil et Simulation)
+void positionZero() {
+    if (!actions_.testerServos(ZERO_AZIMUT_SERVO_DEG, ZERO_INCLINAISON_SERVO_DEG))
+        return erreur("Le tracker tourne : appuyer d'abord sur Arrêter.");
     etat();
 }
 
@@ -117,6 +125,7 @@ void demarrer(const ActionsTracker& actions) {
     serveur.on("/lancer", HTTP_POST, lancer);
     serveur.on("/arreter", HTTP_POST, arreter);
     serveur.on("/servos", HTTP_POST, servos);
+    serveur.on("/position0", HTTP_POST, positionZero);
     serveur.on("/test_production", HTTP_POST, testProduction);
     serveur.on("/test_reset", HTTP_POST, resetTest);
     serveur.on("/mesures.csv", HTTP_GET, telecharger);

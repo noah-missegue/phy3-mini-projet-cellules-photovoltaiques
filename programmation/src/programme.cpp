@@ -228,10 +228,17 @@ void verifierLeverCoucher(time_t instant, bool auLancement) {
 // -----------------------------------------------------------------------------
 //  Commandes venant de la page web
 
-void lancer(const Reglages& r, time_t departLocal) {
-    if (testProd) arreterTestProduction();
+bool auMilieu(double angle);
+bool enPositionZero();
+
+// Lancement seulement à l'arrêt et en position 0 (consigne atteinte) : chaque série
+// de mesures part de la même position de départ.
+const char* lancer(const Reglages& r, time_t departLocal) {
+    if (actif)    return "Le tracker tourne déjà : appuyer d'abord sur Arrêter.";
+    if (testProd) return "Un test de production est en cours : appuyer d'abord sur Arrêter.";
+    if (!enPositionZero())
+        return "Mettre d'abord le tracker en position 0 (bouton Position 0) et attendre qu'il y soit.";
     testFait = false;  // les compteurs repartent : le dernier test n'est plus affiché
-    if (actif && journee) enregistrerBilanJournee();  // relance : bilan de la session précédente
     journee = false;
 
     reglages::enregistrer(r);
@@ -270,6 +277,7 @@ void lancer(const Reglages& r, time_t departLocal) {
     } else {
         Serial.println("# En attente du lever du soleil.");
     }
+    return nullptr;
 }
 
 // Fin des mesures : bouton Arrêter, ou coucher du soleil
@@ -299,6 +307,15 @@ bool testerServos(double azimut, double inclinaison) {
 }
 
 bool auMilieu(double angle) { return angle > 89.5 && angle < 90.5; }
+bool proche(double angle, double cible) { return angle > cible - 0.5 && angle < cible + 0.5; }
+
+// Servos arrivés en position 0 (consigne et position réelle)
+bool enPositionZero() {
+    const AnglesServos& c = monture.consigne();
+    const AnglesServos& a = monture.positionActuelle();
+    return proche(c.azimut, ZERO_AZIMUT_SERVO_DEG) && proche(a.azimut, ZERO_AZIMUT_SERVO_DEG)
+        && proche(c.inclinaison, ZERO_INCLINAISON_SERVO_DEG) && proche(a.inclinaison, ZERO_INCLINAISON_SERVO_DEG);
+}
 
 const char* lancerTestProduction() {
     if (actif)    return "Le tracker tourne : appuyer d'abord sur Arrêter.";
@@ -381,7 +398,8 @@ String etatJson() {
              static_cast<unsigned>(utilise), static_cast<unsigned>(total));
     json += tampon;
     snprintf(tampon, sizeof(tampon),
-             "\"test_prod\":%s,\"test_fait\":%s,\"test_duree\":%.0f,",
+             "\"pos0\":%s,\"test_prod\":%s,\"test_fait\":%s,\"test_duree\":%.0f,",
+             enPositionZero() ? "true" : "false",
              testProd ? "true" : "false", testFait ? "true" : "false",
              ((testProd ? millis() : finTestMs) - debutTestMs) / 1000.0);
     json += tampon;
