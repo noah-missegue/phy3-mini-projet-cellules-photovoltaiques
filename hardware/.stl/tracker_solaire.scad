@@ -566,9 +566,10 @@ module modele_cellules_fixes() {
 //      Texte en relief : imprimer d'une couleur, puis changer de filament
 //      a la couche de 2,4 mm pour le texte et le cadre.
 // =====================================================================
-plq_ligne1 = "TRACKER SOLAIRE";     // nom du projet
-plq_ligne2 = "HEIG-VD";             // ecole
-plq_l = 104; plq_w = 24;            // dimensions de la plaque
+plq_ligne1 = "TRACKER SOLAIRE";             // nom du projet
+plq_ligne2 = "HEIG-VD  2026";               // ecole et annee
+plq_ligne3 = "Thiébaud & Missègue";         // auteurs
+plq_l = 104; plq_w = 27;            // dimensions de la plaque (27 = largeur max : 1,5 mm de l'anneau, 1,5 mm du bord du socle)
 plq_vis_dx = 7;                     // distance des trous de vis au bout de la plaque
 plq_vis_d  = 3.4;                   // trou de passage (vis M3 a tete fraisee, 5 ou 6 mm de long)
 plq_pilote_d = 2.6; plq_pilote_h = 3.4;   // avant-trou borgne dans le socle (reste 0,6 mm sous le fond)
@@ -584,8 +585,10 @@ module plaque_nom() {
                     translate([2, 2]) offset(r = 1.5) offset(delta = -1.5) square([plq_l - 4, plq_w - 4]);
                     translate([3, 3]) offset(r = 1) offset(delta = -1) square([plq_l - 6, plq_w - 6]);
                 }
-                translate([plq_l/2, plq_w*0.70]) text(plq_ligne1, size = 5.8, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
-                translate([plq_l/2, plq_w*0.29]) text(plq_ligne2, size = 5.8, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
+                // 3 lignes : projet (plus grand), ecole + annee, auteurs
+                translate([plq_l/2, plq_w - 6.7]) text(plq_ligne1, size = 5.0, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
+                translate([plq_l/2, plq_w/2 - 0.2]) text(plq_ligne2, size = 4.2, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
+                translate([plq_l/2, 6.9])           text(plq_ligne3, size = 4.2, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
             }
         }
         // 2 trous fraises aux deux bouts
