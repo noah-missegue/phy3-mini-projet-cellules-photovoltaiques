@@ -74,18 +74,32 @@ cable_conge = 2.5;                // rayon des conges sur les deux bords du trou
 cable_px = 22;                    // distance de ce trou a l'axe de rotation (le trou du socle reste a cable_x : il ne peut pas se rapprocher, le logement du servo est a x = 21,75)
 
 // Boitier sous le socle (le socle sert de couvercle)
-bt_paroi = 2.4;  bt_fond = 3;  bt_hint = 34;     // parois, fond, hauteur interieure
+bt_paroi = 2.4;  bt_fond = 3;  bt_hint = 40;     // parois, fond, hauteur interieure (du fond interieur au haut)
 bt_h     = bt_fond + bt_hint;                     // hauteur totale du boitier
 bt_pos   = socle_cote/2 - 10;                     // trous de vis du socle (+-65)
 bt_vis_d = 3.3;  bt_vis_prof = 24;                // avant-trou pour une vis Ø4 (a bois / a tole)
-// Plaque a bandes de l'ESP32 (carte de prototypage ~ 90 x 50 mm, DevKitC-1 enfichee dessus) : A MESURER, puis corriger esp_L et esp_W
-esp_L = 90;  esp_W = 50;  esp_pcb = 1.6;          // dimensions et epaisseur de la plaque
+// Plaque a bandes de l'ESP32 (carte de prototypage 95 x 50 mm mesuree, DevKitC-1 enfichee dessus)
+esp_L = 95;  esp_W = 50;  esp_pcb = 1.6;          // dimensions et epaisseur de la plaque
 esp_pins = 3;                                     // soudures sous la plaque
 banc_h = 5;  banc_w = 8;                          // plots sous la plaque : hauteur, diametre
 esp_x0 = -socle_cote/2 + bt_paroi + 1.5;          // bord gauche de la plaque
 esp_y  = -22;                                     // axe de la plaque
-conn_d = 12.2;  conn_z = 12;                    // 2 trous ronds pour connecteurs a embase type GX12 (paroi avant) : diametre, hauteur au-dessus du fond
+conn_d = 8.1;  conn_z = bt_hint/2;                     // 2 trous ronds pour connecteurs (paroi avant) : diametre, hauteur au-dessus du fond
 conn_x_esp = -45;  conn_x_cel = -15;             // position (x) du connecteur de l'ESP32 et de celui des cellules fixes
+// Petite carte (33 x 21 mm, connecteurs blancs) : clipsee comme la grande, sur 4 plots
+pc_L = 33;  pc_W = 21;  pc_x = 44;  pc_y = -44;  // dimensions, centre dans le boitier
+// Bornier vert enfichable 10 points (51 x 21 mm au sol) : les broches de l'embase sortent DESSOUS (soudures + fils),
+// il est donc SURELEVE : pose sur un rail cote prise (+y, sans broches) et sur 2 petits appuis aux bouts,
+// dessous libre cote broches (-y). Pince aux 2 bouts par un bourrelet. Poser les broches vers -y.
+bn_L = 51;  bn_W = 21;  bn_x = -15;  bn_y = 40;  // dimensions, centre dans le boitier
+bn_sous = 12;                                    // hauteur libre sous le bornier (broches, soudures, fils)
+bn_rail = 6;  bn_appui = 2;                      // largeur du rail cote prise, avancee des appuis sous les bouts
+bn_jeu = 0.3;  bn_mur_h = 10;  bn_mur_ep = 2;    // jeu a chaque bout, hauteur des bouts AU-DESSUS du bornier pose, epaisseur
+bn_bosse = 0.7;  bn_bosse_z = 6;                 // bourrelet qui pince le bornier (depasse de 0,7 mm) et sa hauteur au-dessus de l'appui
+// Passage des cables vers les cellules fixes : trou rectangulaire (coins arrondis) dans la paroi arriere (+y)
+pf_L = 20;  pf_H = 10;  pf_x = -45;  pf_z0 = bt_fond;   // longueur, hauteur, position (x), bas du trou (= a ras du fond interieur)
+// 4 trous pour visser le boitier sur la planche (memes trous que le support fixe : vis a bois 4 mm, tete fraisee)
+bt_fix = [[-52, -63], [52, -63], [-55, 55], [55, 55]];
 
 // Support des cellules (repere de l'axe d'inclinaison)
 g     = 4;                        // demi-largeur de la croix centrale (passage des fils)
@@ -421,13 +435,43 @@ module poste_vis(sx, sy) {
         translate([0, 0, bt_hint - bt_vis_prof]) cylinder(d = bt_vis_d, h = bt_vis_prof + 1, $fn = 32);
     }
 }
-module crochet(x, sy) {      // agrafe qui retient la carte (sy = cote)
+module crochet(x, sy, cy = esp_y, W = esp_W) {      // agrafe qui retient une carte (sy = cote, cy = axe, W = largeur)
     zb = bt_fond + banc_h + esp_pcb;
-    y0 = esp_W/2 + 0.4;
-    translate([x, esp_y, 0]) mirror([0, sy < 0 ? 1 : 0, 0]) {
+    y0 = W/2 + 0.4;
+    translate([x, cy, 0]) mirror([0, sy < 0 ? 1 : 0, 0]) {
         translate([-4, y0, bt_fond - 0.01]) cube([8, 1.6, zb - bt_fond + 1.8]);
         translate([-4, 0, 0]) rotate([90, 0, 90]) linear_extrude(8)
             polygon([[y0 + 0.3, zb + 0.2], [y0 - 1.0, zb + 0.2], [y0, zb + 1.8], [y0 + 0.3, zb + 1.8]]);
+    }
+}
+// Support d'une carte de prototypage (longueur selon x) : 4 plots + 2 agrafes par grand cote.
+// butee_g / butee_d : petites butees aux bouts (gauche / droite) pour qu'elle ne glisse pas
+module support_carte(x0, cy, L, W, butee_g = true, butee_d = true) {
+    for (sx = [-1, 1]) for (sy = [-1, 1])
+        translate([x0 + L/2 + sx*(L/2 - 4.5), cy + sy*(W/2 - 4.5), bt_fond - 0.01]) cylinder(d = banc_w, h = banc_h + 0.01, $fn = 32);
+    for (b = [[butee_g, x0 - 2.4], [butee_d, x0 + L + 0.4]]) if (b[0])
+        translate([b[1], cy - min(8, W/2 - 2), bt_fond - 0.01]) cube([2, 2*min(8, W/2 - 2), banc_h + esp_pcb + 0.01]);
+    for (sy = [-1, 1]) for (f = [0.25, 0.75]) crochet(x0 + f*L, sy, cy, W);
+}
+// Berceau du bornier vert, sureleve de bn_sous : 2 bouts pinces (bourrelet), rail cote prise, appuis sous les bouts
+module support_bornier() {
+    z0 = bt_fond + bn_sous;   // dessous du bornier
+    // rail sous le cote prise (+y), sur toute la longueur
+    translate([bn_x - bn_L/2 - bn_jeu, bn_y + bn_W/2 - bn_rail, bt_fond - 0.01]) cube([bn_L + 2*bn_jeu, bn_rail, bn_sous + 0.01]);
+    for (sx = [-1, 1]) {
+        xi = bn_x + sx*(bn_L/2 + bn_jeu);   // face interieure du bout
+        // bout : du fond jusqu'a bn_mur_h au-dessus du bornier
+        translate([sx > 0 ? xi : xi - bn_mur_ep, bn_y - bn_W/2 - bn_mur_ep, bt_fond - 0.01])
+            cube([bn_mur_ep, bn_W + 2*bn_mur_ep, bn_sous + bn_mur_h + 0.01]);
+        // appui sous le bout du bornier (avant les premieres broches)
+        translate([sx > 0 ? xi - bn_appui : xi, bn_y - bn_W/2, bt_fond - 0.01]) cube([bn_appui + 0.01, bn_W, bn_sous + 0.01]);
+        // bourrelet horizontal sur la face interieure
+        translate([xi, bn_y - bn_W/2 + 2, z0 + bn_bosse_z]) rotate([-90, 0, 0])
+            scale([bn_bosse/1.2, 1, 1]) cylinder(r = 1.2, h = bn_W - 4, $fn = 24);
+        // petits rebords de coin le long des grands cotes (3 mm de long, 4 mm de haut au-dessus de l'appui)
+        for (sy = [-1, 1])
+            translate([sx > 0 ? xi - 3 : xi, sy > 0 ? bn_y + bn_W/2 + bn_jeu : bn_y - bn_W/2 - bn_jeu - bn_mur_ep, bt_fond - 0.01])
+                cube([3, bn_mur_ep, bn_sous + 4.01]);
     }
 }
 module boitier() {
@@ -440,10 +484,22 @@ module boitier() {
                     plaque_arrondie(socle_cote - 2*bt_paroi, socle_cote - 2*bt_paroi, bt_h, 8 - bt_paroi);
             }
             for (sx = [-1, 1]) for (sy = [-1, 1]) poste_vis(sx, sy);
-            // 4 plots sous la plaque (les soudures passent dessous), butee, agrafes
-            for (sx = [-1, 1]) for (sy = [-1, 1]) translate([esp_x0 + esp_L/2 + sx*(esp_L/2 - 4.5), esp_y + sy*(esp_W/2 - 4.5), bt_fond - 0.01]) cylinder(d = banc_w, h = banc_h + 0.01, $fn = 32);
-            translate([esp_x0 + esp_L + 0.4, esp_y - 8, bt_fond - 0.01]) cube([2, 16, banc_h + esp_pcb + 0.01]);
-            for (sy = [-1, 1]) for (f = [0.25, 0.75]) crochet(esp_x0 + f*esp_L, sy);
+            // grande carte : 4 plots (les soudures passent dessous), butee cote USB, agrafes (la paroi sert de butee a gauche)
+            support_carte(esp_x0, esp_y, esp_L, esp_W, butee_g = false);
+            // petite carte et bornier vert
+            support_carte(pc_x - pc_L/2, pc_y, pc_L, pc_W);
+            support_bornier();
+        }
+        // passage des cables vers les cellules fixes (paroi arriere)
+        // bas droit (a ras du fond, les cables glissent sans marche), coins du haut arrondis
+        translate([pf_x, socle_cote/2 - bt_paroi - 1, 0]) rotate([-90, 0, 0]) mirror([0, 1, 0]) hull() {
+            translate([-pf_L/2, pf_z0, 0]) cube([pf_L, 0.01, bt_paroi + 2]);
+            for (sx = [-1, 1]) translate([sx*(pf_L/2 - 2), pf_z0 + pf_H - 2, 0]) cylinder(r = 2, h = bt_paroi + 2, $fn = 24);
+        }
+        // 4 trous fraises pour visser le boitier sur la planche (comme le support fixe)
+        for (p = bt_fix) translate([p[0], p[1], 0]) {
+            translate([0, 0, -1]) cylinder(d = fx_vis_d, h = bt_fond + 2, $fn = 32);
+            translate([0, 0, bt_fond - 2]) cylinder(d1 = fx_vis_d, d2 = 8.5, h = 2.001, $fn = 32);
         }
         // 2 trous ronds dans la paroi avant : connecteur de l'ESP32 (alimentation) et connecteur des cellules fixes
         for (x = [conn_x_esp, conn_x_cel]) translate([x, -socle_cote/2 - 1, bt_fond + conn_z]) rotate([-90, 0, 0]) cylinder(d = conn_d, h = bt_paroi + 2, $fn = 48);
