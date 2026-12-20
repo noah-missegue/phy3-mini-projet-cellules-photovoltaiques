@@ -42,7 +42,6 @@ uint32_t dernierLogMs     = 0;
 
 // Test de production (onglet Test moteurs) : panneaux immobiles au milieu (90° / 90°),
 // énergie intégrée du lancement jusqu'à l'arrêt. Rien n'est écrit dans les fichiers.
-bool     testProd         = false;
 uint32_t debutTestMs      = 0;
 uint32_t finTestMs        = 0;
 bool     testFait         = false;  // true : valeurs du test (ou du reset) à afficher
@@ -55,10 +54,12 @@ uint32_t periodeAjustee(uint32_t periodeMs) {
     return p < 50 ? 50 : p;
 }
 
-// La consommation n'est mesurée qu'en suivi du soleil (ni en simulation, ni en test),
-// et seulement pendant la journée de mesure (du lever au coucher du soleil)
+bool testProd = false;  // test de production en cours (voir plus bas)
+
+// La consommation est mesurée en suivi du soleil, pendant la journée de mesure (du lever
+// au coucher du soleil), et pendant un test de production. Jamais en simulation.
 bool mesureConso() {
-    return actif && journee && !reglages::courants().simulation;
+    return (actif && journee && !reglages::courants().simulation) || testProd;
 }
 
 // -----------------------------------------------------------------------------
@@ -317,15 +318,19 @@ bool enPositionZero() {
         && proche(c.inclinaison, ZERO_INCLINAISON_SERVO_DEG) && proche(a.inclinaison, ZERO_INCLINAISON_SERVO_DEG);
 }
 
-const char* lancerTestProduction() {
+const char* lancerTestProduction(double tensionAlim_V) {
     if (actif)    return "Le tracker tourne : appuyer d'abord sur Arrêter.";
     if (testProd) return "Le test de production est déjà lancé.";
     const AnglesServos& c = monture.consigne();
     const AnglesServos& a = monture.positionActuelle();
     if (!auMilieu(c.azimut) || !auMilieu(c.inclinaison) || !auMilieu(a.azimut) || !auMilieu(a.inclinaison))
         return "Mettre d'abord les panneaux au milieu (bouton Milieu) et attendre qu'ils y soient.";
+    Reglages r = reglages::courants();   // tension de l'alimentation : pour l'énergie consommée
+    r.tensionAlim_V = tensionAlim_V;
+    reglages::enregistrer(r);
     compteur.remettreAZero();
     compteurFixes.remettreAZero();
+    conso.remettreAZero();
     testProd = true;
     testFait = true;
     debutTestMs = finTestMs = millis();
@@ -338,6 +343,7 @@ const char* resetTestProduction() {
     if (actif) return "Le tracker tourne : appuyer d'abord sur Arrêter.";
     compteur.remettreAZero();
     compteurFixes.remettreAZero();
+    conso.remettreAZero();
     debutTestMs = finTestMs = millis();
     testFait = true;
     Serial.println("# Test de production remis à zéro.");
@@ -349,7 +355,9 @@ void arreterTestProduction() {
     finTestMs = millis();
     Serial.printf("# Test de production arrêté après %.0f s :", (finTestMs - debutTestMs) / 1000.0);
     for (int i = 0; i < NB_PANNEAUX; ++i) Serial.printf(" P%d %.5f Wh", i + 1, compteur.energie_Wh(i));
-    Serial.printf(" | total %.5f Wh\n", compteur.energieTotale_Wh());
+    Serial.printf(" | total %.5f Wh | consommé %.5f Wh (U_alim %.2f V) | net %.5f Wh\n",
+                  compteur.energieTotale_Wh(), conso.energie_Wh(), reglages::courants().tensionAlim_V,
+                  compteur.energieTotale_Wh() - conso.energie_Wh());
 }
 
 String etatJson() {

@@ -106,11 +106,11 @@ th{font-weight:600;color:var(--doux);font-size:.8rem}
   </div>
 
   <div class="grille" id="bloc-coords" style="margin-top:12px">
-    <div class="champ"><span>Latitude (° N, − = Sud)</span>
+    <div class="champ geo"><span>Latitude (° N, − = Sud)</span>
       <div class="signe"><input type="number" id="lat" step="any" inputmode="decimal"><button type="button" class="secondaire" data-signe="lat" aria-label="Changer le signe de la latitude">±</button></div></div>
-    <div class="champ"><span>Longitude (° E, − = Ouest)</span>
+    <div class="champ geo"><span>Longitude (° E, − = Ouest)</span>
       <div class="signe"><input type="number" id="lon" step="any" inputmode="decimal"><button type="button" class="secondaire" data-signe="lon" aria-label="Changer le signe de la longitude">±</button></div></div>
-    <label class="champ"><span>Décalage UTC (h)</span><input type="number" id="utc" step="0.5" inputmode="decimal"></label>
+    <label class="champ geo"><span>Décalage UTC (h)</span><input type="number" id="utc" step="0.5" inputmode="decimal"></label>
     <label class="champ" id="bloc-facteur"><span>Accélération (×)</span><input type="number" id="facteur" min="1" max="10000" step="1" inputmode="numeric"></label>
     <label class="champ" id="bloc-ualim"><span>Tension de l'alimentation (V)</span><input type="number" id="ualim" min="3" max="7" step="0.01" inputmode="decimal"></label>
   </div>
@@ -218,7 +218,8 @@ function majAffichageMode() {
   $("bloc-heure-tel").classList.toggle("cache", sim || test);
   $("horloge-tel").classList.toggle("cache", !heureTelephone());
   $("bloc-date").classList.toggle("cache", heureTelephone() || test);
-  $("bloc-coords").classList.toggle("cache", test);
+  // Test moteurs : seule la tension de l'alimentation est utile (énergie consommée du test)
+  document.querySelectorAll("#bloc-coords .geo").forEach(x => x.classList.toggle("cache", test));
   $("bloc-test").classList.toggle("cache", !test);
   // « En direct » et « Mesures enregistrées » : seulement en suivi du soleil
   $("carte-direct").classList.toggle("cache", mode() !== "normal");
@@ -227,10 +228,10 @@ function majAffichageMode() {
   $("btn-lancer").disabled = $("btn-arreter").disabled = false;
   $("btn-reset").classList.toggle("cache", !test);
   $("btn-pos0").classList.toggle("cache", test);
+  $("bloc-facteur").classList.toggle("cache", !sim);
+  $("bloc-ualim").classList.toggle("cache", sim);  // consommation : suivi du soleil et test de production
   if (test) { majTest(); return; }
   majLancer();
-  $("bloc-facteur").classList.toggle("cache", !sim);
-  $("bloc-ualim").classList.toggle("cache", sim);  // consommation : suivi du soleil seulement
   const f = Number($("facteur").value) || 600;
   $("aide-mode").textContent = sim
     ? "Journée d'aujourd'hui à cette position, en accéléré ×" + f + " (1 s réelle = " + dureeTexte(f) + ") : "
@@ -286,7 +287,12 @@ function majTest() {
     $("t-panneaux").innerHTML = e.panneaux.map((p, i) => ligne(i + 1, p)).join("")
       + total("Total mobiles", e.p_tot, e.e_tot)
       + e.fixes.map((p, i) => ligne("Fixe " + (i + 1) + " ×" + e.facteur_fixes, p)).join("")
-      + total("Total fixes", e.p_tot_fixes, e.e_tot_fixes);
+      + total("Total fixes", e.p_tot_fixes, e.e_tot_fixes)
+      // Consommation (servos + ESP32) et bilan net, mesurés pendant le test seulement
+      + "<tr><td>Consommation" + (e.test_prod ? " (" + e.i_conso.toFixed(3) + " A)" : "") + "</td><td>"
+      + (testFait ? e.ualim.toFixed(2) : "") + "</td><td>" + (e.test_prod ? (e.p_conso * 1000).toFixed(0) : "—")
+      + "</td><td>" + en(e.e_conso) + "</td></tr>"
+      + "<tr><th>Bilan net mobiles</th><th></th><th></th><th>" + en(e.e_tot - e.e_conso) + "</th></tr>";
     $("t-duree").textContent = !testFait ? ""
       : (e.test_prod ? "Test en cours : " : e.test_duree > 0 ? "Test terminé : " : "Test à zéro : ") + dureeHms(e.test_duree);
     $("t-az-reel").textContent = "Position réelle : " + e.servo_az.toFixed(0) + "°";
@@ -350,8 +356,10 @@ async function envoyer(url, donnees) {
 
 $("btn-lancer").onclick = async () => {
   if (mode() === "test") {
+    const ua = parseFloat($("ualim").value);
+    if (!(ua >= 3 && ua <= 7)) return message("Entrer la tension de l'alimentation (3 à 7 V).", "erreur");
     $("btn-lancer").disabled = true;
-    try { await envoyer("/test_production"); message("Test de production lancé.", "ok"); }
+    try { await envoyer("/test_production", { ualim: $("ualim").value }); message("Test de production lancé.", "ok"); }
     catch (e) { message(e.message, "erreur"); majTest(); }
     return;
   }

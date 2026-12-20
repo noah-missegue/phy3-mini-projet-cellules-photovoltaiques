@@ -15,7 +15,7 @@ struct ActionsTracker {
     bool (*testerServos)(double azimut, double inclinaison);
     // Test de production : intègre l'énergie des panneaux jusqu'à « arreter ».
     // Renvoie nullptr si lancé, sinon le message d'erreur.
-    const char* (*lancerTestProduction)();
+    const char* (*lancerTestProduction)(double tensionAlim_V);
     const char* (*resetTestProduction)();  // temps et énergies du test à zéro
 };
 

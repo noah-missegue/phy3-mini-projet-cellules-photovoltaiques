@@ -105,7 +105,7 @@ constexpr double FACTEUR_CELLULES_FIXES = 4.0 / NB_CELLULES_FIXES;  // = 2
 //    directement à une broche ADC1 (plage 0 dB, ~0..0.95 V, donc I <= ~0.95 A).
 //    I = U / R_mesure ;  P = U_alim x (I + COURANT_ESP32_A) ;  E = intégrale de P dt
 //    U_alim (tension réglée sur l'alimentation) s'entre sur la page web au
-//    lancement du suivi du soleil. Pas de mesure en simulation ni en test moteurs.
+//    lancement du suivi du soleil ou du test de production. Pas de mesure en simulation.
 // -----------------------------------------------------------------------------
 constexpr int    PIN_CONSO          = 1;     // haut de R mesure (ADC1)
 constexpr double R_MESURE_CONSO_OHM = 1.0;   // valeur MESURÉE de R mesure

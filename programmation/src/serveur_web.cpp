@@ -80,7 +80,10 @@ void positionZero() {
 }
 
 void testProduction() {
-    const char* refus = actions_.lancerTestProduction();
+    double tensionAlim_V;
+    if (!lireNombre("ualim", 3, 7, tensionAlim_V))
+        return erreur("Tension de l'alimentation invalide (3 à 7 V).");
+    const char* refus = actions_.lancerTestProduction(tensionAlim_V);
     if (refus) return erreur(refus);
     etat();
 }
