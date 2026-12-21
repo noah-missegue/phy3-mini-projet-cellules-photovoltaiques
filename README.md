@@ -66,7 +66,7 @@ Ce document explique pas à pas comment utiliser le projet sans le connaître. L
 
 ### Étape 3 : se connecter depuis le téléphone
 
-1. Alimenter l'ESP32 par la broche 5V. Au démarrage, le tracker est **en attente**, en position 0 (tourné vers les cellules fixes : rotation 180°, inclinaison 0°).
+1. Alimenter l'ESP32 par la broche 5V. Au démarrage, le tracker est **en attente**, en position 0 (tourné vers les cellules fixes : rotation 0°, inclinaison 0°).
 2. Sur le téléphone, se connecter au WiFi **`Tracker-Solaire`**, mot de passe **`soleil2026`**.
    Si le téléphone signale « pas d'accès internet », choisir de rester connecté. Si la page ne s'ouvre pas, couper les données mobiles.
 3. Ouvrir **http://192.168.4.1** dans le navigateur.
@@ -78,7 +78,7 @@ La page a trois onglets : **Suivi du soleil**, **Simulation** et **Test moteurs*
 1. Ouvrir l'onglet **Test moteurs** et appuyer sur **Position 0**.
 2. Le tracker doit regarder vers les cellules fixes. Tourner la planche pour que ce côté (bord **EST** du plan) soit vers l'est (avec une boussole). À refaire à chaque installation.
 3. Vérifier avec les curseurs que :
-   - diminuer l'angle de rotation de 180° à 0° fait tourner le tracker Est → Sud → Ouest ; s'il passe par le nord, mettre `SENS_AZIMUT = +1` dans `config.h` ;
+   - augmenter l'angle de rotation de 0° à 180° fait tourner le tracker Est → Sud → Ouest ; s'il passe par le nord, mettre `SENS_AZIMUT = +1` dans `config.h` ;
    - l'inclinaison à 0° met les panneaux face à l'horizon vers l'avant (Est), sinon mettre `INCLINAISON_INVERSEE = true`.
 4. Après une modification de `config.h`, téléverser de nouveau (étape 2).
 

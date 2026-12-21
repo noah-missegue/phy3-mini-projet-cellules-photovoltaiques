@@ -24,7 +24,7 @@ Les deux servos :
 - **Mesure de la consommation**, même principe que les cellules : les fils marron (GND) des 2 servos arrivent sur un petit bornier « GND servos », relié au bornier GND par une **R mesure de 1 Ω, au moins 1 W**. Le haut de R mesure va **directement** à la broche **1** (ADC1). L'ESP32 en déduit le courant des servos : I = U / R mesure. Limite : environ **0,95 A** (0,95 V dans 1 Ω), suffisant pour des SG90 ; avec des gros servos (MG996R), les pics de démarrage sont coupés.
 - **Un seul fil court** (quelques cm) relie ce bornier à la broche GND de l'ESP32. Ne jamais brancher le GND des servos sur l'ESP32 : leur courant traverserait la carte et fausserait la mesure.
 - Le schéma complet est dans `hardware/schema_cablage.html` (ou `.svg`).
-- **Planche de montage** (`hardware/schema_planche.svg`) : tracker et cellules fixes sur une même planche. Les cellules fixes sont **à l'est** du tracker, face au sud (« SUD » est gravé sur leur support). En position 0, les panneaux regardent les cellules fixes ; ce bout de la planche (bord **EST** du plan) se tourne vers l'est à la boussole à chaque installation. Servo de rotation : 180° = Est (position 0, **butée**), 90° = Sud (**Milieu**), 0° = Ouest (butée) ; ces directions sont dessinées sur le plan. Le bord du support fixe est à **120 mm** de l'axe du tracker (minimum 100 mm : les panneaux balaient un cercle de 96 mm). ⚠ Comme elles sont à l'est, les cellules fixes peuvent passer dans l'ombre du tracker **en fin de journée**, quand le soleil est bas à l'ouest : le vérifier et en tenir compte dans la comparaison.
+- **Planche de montage** (`hardware/schema_planche.svg`) : tracker et cellules fixes sur une même planche. Les cellules fixes sont **à l'est** du tracker, face au sud (« SUD » est gravé sur leur support). En position 0, les panneaux regardent les cellules fixes ; ce bout de la planche (bord **EST** du plan) se tourne vers l'est à la boussole à chaque installation. Angles bruts du servo de rotation : 180° = Est (position 0, **butée**), 90° = Sud (**Milieu**), 0° = Ouest (butée) ; ces directions sont dessinées sur le plan. La page web compte dans l'autre sens : 0° = Est, 180° = Ouest (voir partie 5). Le bord du support fixe est à **120 mm** de l'axe du tracker (minimum 100 mm : les panneaux balaient un cercle de 96 mm). ⚠ Comme elles sont à l'est, les cellules fixes peuvent passer dans l'ombre du tracker **en fin de journée**, quand le soleil est bas à l'ouest : le vérifier et en tenir compte dans la comparaison.
 - Chaque panneau (ou cellule fixe) débite dans une résistance de charge R, branchée directement entre son + et son −.
 - La tension se prend aux bornes de R : le bas de R va au bornier GND, le haut de R va **directement** à sa broche ADC, sans aucun composant (une cellule silicium reste autour de 0,6 V même à vide, sous la limite de 0,95 V de l'ADC).
 - Cellules sol-expert : 0,5 V / 850 mA (≈ 0,43 W). R de charge = **1 Ω, au moins 1 W** (elle chauffe). L'idéal serait 0,5 / 0,85 ≈ 0,59 Ω ; avec 1 Ω la cellule fournit encore la majeure partie de sa puissance, et la comparaison entre panneaux reste juste (même R partout). Avec 10 Ω, elle ne fournirait que ~6 % de sa puissance.
@@ -84,7 +84,7 @@ Tant que cette fenêtre reste ouverte, la carte est rattachée de nouveau à cha
 
 L'ESP32 crée son propre réseau WiFi, sans internet.
 
-1. Alimenter l'ESP32. Au démarrage il est **en attente** : position 0 (rotation 180°, inclinaison 0° : tourné vers les cellules fixes), aucun suivi.
+1. Alimenter l'ESP32. Au démarrage il est **en attente** : position 0 (rotation 0°, inclinaison 0° : tourné vers les cellules fixes), aucun suivi.
 2. Sur le téléphone, se connecter au WiFi **`Tracker-Solaire`**, mot de passe **`soleil2026`**.
    Si le téléphone signale « pas d'accès internet », choisir de **rester connecté**. Si la page ne s'ouvre pas, couper les données mobiles.
 3. Ouvrir **http://192.168.4.1** dans le navigateur.
@@ -114,9 +114,10 @@ L'ESP32 crée son propre réseau WiFi, sans internet.
 L'onglet **Test moteurs** permet de vérifier que les deux servos fonctionnent, sans rien lancer.
 
 - Deux curseurs de 0° à 180° : **Servo rotation (azimut)** et **Servo inclinaison (panneaux)**. Le servo suit le curseur pendant qu'on le fait glisser.
-- Des boutons de positions toutes faites : **Position 0** (180° / 0°), **Milieu** (90° / 90°), **Rotation 0°**, **Incl. 0°**, **Incl. 45°**, **Incl. 180°**.
+- Des boutons de positions toutes faites : **Position 0** (0° / 0°), **Milieu** (90° / 90°), **Rotation 180°**, **Incl. 0°**, **Incl. 45°**, **Incl. 180°**.
 - Les servos se déplacent à **20°/s au plus** (`VITESSE_SERVO_DEG_S`) : un aller de 0° à 180° prend 9 s. La position réelle s'affiche sous chaque curseur.
-- Ce sont les **angles bruts** des servos, sans les corrections d'étalonnage (`CORRECTION_…`, `SENS_AZIMUT`, `INCLINAISON_INVERSEE`) : c'est ce qu'il faut pour faire l'étalonnage de la partie 5.
+- **Rotation affichée** : 0° en position 0 (Est), 90° = Sud, 180° après le demi-tour (Ouest). C'est 180° − l'angle brut du servo ; la page fait la conversion.
+- Les angles sont envoyés aux servos sans les corrections d'étalonnage (`CORRECTION_…`, `SENS_AZIMUT`, `INCLINAISON_INVERSEE`) : c'est ce qu'il faut pour faire l'étalonnage de la partie 5.
 - Sous les boutons, un tableau montre **en direct** (toutes les 2 s) la production de chaque panneau mobile et des 2 cellules fixes (**Fixe 1 ×2**, **Fixe 2 ×2** : P et E déjà multipliées par 2) : U (V), P (mW), E (mWh), avec un total pour les mobiles et un pour les fixes.
 - **Test de production** : appuyer sur **Milieu** (90° / 90°) et attendre que les panneaux y soient. Le bouton **Lancer**, grisé jusque-là, devient actif. Entrer d'abord la **tension de l'alimentation** (champ au-dessus des curseurs). **Lancer** remet E à zéro, puis l'énergie de chaque panneau (mobiles et fixes) **et l'énergie consommée** (servos + ESP32, même calcul qu'en suivi) s'accumulent jusqu'à **Arrêter**. Le tableau ajoute la ligne **Consommation** (U_alim, courant, P, E) et le **Bilan net mobiles** (E mobiles − E consommée). La durée du test s'affiche au-dessus du tableau. Après **Arrêter**, les panneaux restent au milieu et les valeurs finales restent affichées jusqu'au test suivant. Le bilan est aussi écrit sur le port série. **Reset** remet le temps du test, l'énergie de tous les panneaux (mobiles et fixes) et l'énergie consommée à zéro pour recommencer ; si un test est en cours, il continue depuis zéro.
 - Rien n'est enregistré dans les fichiers de mesures.
@@ -147,15 +148,15 @@ La latitude, la longitude, le décalage UTC, le mode, l'accélération et la ten
 
 ## 5. Étalonnage mécanique (une seule fois)
 
-**Position 0** : servo de rotation à **180°** et servo d'inclinaison à **0°**, donc tracker tourné vers l'Est (vers les cellules fixes) et panneaux face à l'horizon, vers l'avant (Est). C'est la position du tracker la nuit (soleil couché), au démarrage, en attente, après **Arrêter** et à la fin d'une simulation. Elle se règle dans `config.h` (`ZERO_AZIMUT_SERVO_DEG`, `ZERO_INCLINAISON_SERVO_DEG`).
+**Position 0** : rotation **0°** et inclinaison **0°** sur la page (angle brut du servo de rotation : 180°), donc tracker tourné vers l'Est (vers les cellules fixes) et panneaux face à l'horizon, vers l'avant (Est). C'est la position du tracker la nuit (soleil couché), au démarrage, en attente, après **Arrêter** et à la fin d'une simulation. Elle se règle dans `config.h` (`ZERO_AZIMUT_SERVO_DEG`, `ZERO_INCLINAISON_SERVO_DEG`).
 
-Convention des servos :
-- **Rotation** : servo à 0° = tracker tourné vers `AZIMUT_REFERENCE_DEG` (270 = Ouest) ; avec `SENS_AZIMUT = -1`, 90° = Sud et 180° = Est (position 0).
+Convention des servos (angles bruts, utilisés dans `config.h`, sur le plan de la planche et dans `mesures.csv`) :
+- **Rotation** : la page web affiche 180° − cet angle. Servo à 0° = tracker tourné vers `AZIMUT_REFERENCE_DEG` (270 = Ouest) ; avec `SENS_AZIMUT = -1`, 90° = Sud et 180° = Est (position 0).
 - **Inclinaison** : 0° = panneaux face à l'horizon vers l'avant, 90° = panneaux à plat, 180° = panneaux face à l'horizon vers l'arrière.
 
 Procédure (faire bouger les servos avec l'onglet **Test moteurs** de la page, voir la partie 3) :
-1. Appuyer sur **Position 0** (rotation 180°) : le tracker doit regarder vers les cellules fixes. Tourner la planche pour que ce côté soit vers l'**Est** (utiliser une boussole).
-2. Appuyer sur **Milieu** : le tracker doit avoir tourné vers le **Sud** (même côté que « SUD » gravé sur le support fixe). Il doit aller Est → Sud → Ouest quand l'angle **diminue** de 180° à 0°. S'il passe par le **Nord**, mettre `SENS_AZIMUT = +1` (sans changer `AZIMUT_REFERENCE_DEG`).
+1. Appuyer sur **Position 0** (rotation 0°) : le tracker doit regarder vers les cellules fixes. Tourner la planche pour que ce côté soit vers l'**Est** (utiliser une boussole).
+2. Appuyer sur **Milieu** : le tracker doit avoir tourné vers le **Sud** (même côté que « SUD » gravé sur le support fixe). Il doit aller Est → Sud → Ouest quand la rotation affichée sur la page **augmente** de 0° à 180°. S'il passe par le **Nord**, mettre `SENS_AZIMUT = +1` (sans changer `AZIMUT_REFERENCE_DEG`).
 3. Si l'inclinaison est inversée (0° vers l'arrière), mettre `INCLINAISON_INVERSEE = true`.
 4. Corriger les petits décalages avec `CORRECTION_AZIMUT_DEG` et `CORRECTION_INCLINAISON_DEG`.
 
@@ -181,7 +182,7 @@ En simulation, rien n'est enregistré.
 2. **Pendant la journée** : du **lever au coucher du soleil**, le tracker suit le soleil et enregistre chaque minute une ligne dans **chacun des deux fichiers CSV** de sa mémoire flash. Les énergies (production **et** consommation) ne sont comptées que sur cette période : elles partent de zéro au lever. Au coucher du soleil, il écrit le bilan, revient en position 0 et **s'arrête tout seul** : le bilan couvre donc exactement la journée, du lever au coucher.
    | Fichier | Contenu (une ligne par minute) |
    |---|---|
-   | `mesures.csv` | panneaux **mobiles** (GPIO 4 à 7) : heure, azimut et élévation du soleil, angles des servos, `retourne` (1 = panneaux basculés vers l'arrière, voir partie 6), U et P de chaque panneau, `P_tot_W`, `E_tot_Wh`, puis la consommation : `I_conso_A` (servos + ESP32), `P_conso_W`, `E_conso_Wh` |
+   | `mesures.csv` | panneaux **mobiles** (GPIO 4 à 7) : heure, azimut et élévation du soleil, angles des servos (bruts : rotation 180° = Est, 0° = Ouest, inverse de la page), `retourne` (1 = panneaux basculés vers l'arrière, voir partie 6), U et P de chaque panneau, `P_tot_W`, `E_tot_Wh`, puis la consommation : `I_conso_A` (servos + ESP32), `P_conso_W`, `E_conso_Wh` |
    | `mesures_fixes.csv` | cellules **fixes** (GPIO 8, 9) : heure, azimut et élévation du soleil, `U_F1_V`, `P_F1_x2_W`, `U_F2_V`, `P_F2_x2_W`, `P_tot_fixes_W`, `E_tot_fixes_Wh` |
 
    Dans `mesures_fixes.csv`, U est la tension mesurée, mais **P et E sont déjà multipliées par 2** : `E_tot_fixes_Wh` est l'énergie de 4 panneaux fixes, directement comparable à `E_tot_Wh` des 4 panneaux mobiles. Les deux fichiers ont les mêmes heures, ligne pour ligne.

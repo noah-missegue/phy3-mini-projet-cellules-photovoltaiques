@@ -28,6 +28,7 @@ bool lireNombre(const char* nom, double min, double max, double& valeur) {
 }
 
 void pageAccueil() {
+    serveur.sendHeader("Cache-Control", "no-store");  // toujours la page du firmware actuel
     serveur.send_P(200, "text/html; charset=utf-8", PAGE_WEB);
 }
 

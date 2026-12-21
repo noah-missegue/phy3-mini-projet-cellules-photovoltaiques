@@ -119,7 +119,7 @@ th{font-weight:600;color:var(--doux);font-size:.8rem}
     <label class="curseur">
       <div><span>Servo rotation (azimut)</span><b id="t-az-v">—</b></div>
       <span id="t-az-reel">Position réelle : —</span>
-      <input type="range" id="t-az" min="0" max="180" step="1" value="180">
+      <input type="range" id="t-az" min="0" max="180" step="1" value="0">
     </label>
     <label class="curseur">
       <div><span>Servo inclinaison (panneaux)</span><b id="t-inc-v">—</b></div>
@@ -127,9 +127,9 @@ th{font-weight:600;color:var(--doux);font-size:.8rem}
       <input type="range" id="t-inc" min="0" max="180" step="1" value="90">
     </label>
     <div class="ligne-boutons" style="grid-template-columns:1fr 1fr 1fr;margin-top:0">
-      <button class="secondaire" data-az="180" data-inc="0">Position 0</button>
+      <button class="secondaire" data-az="0" data-inc="0">Position 0</button>
       <button class="secondaire" data-az="90" data-inc="90">Milieu</button>
-      <button class="secondaire" data-az="0" data-inc="90">Rotation 0°</button>
+      <button class="secondaire" data-az="180" data-inc="90">Rotation 180°</button>
       <button class="secondaire" data-az="90" data-inc="0">Incl. 0°</button>
       <button class="secondaire" data-az="90" data-inc="45">Incl. 45°</button>
       <button class="secondaire" data-az="90" data-inc="180">Incl. 180°</button>
@@ -259,6 +259,9 @@ function dureeTexte(s) {
 
 // ----- Test des moteurs -----
 // Les curseurs fixent la consigne ; l'ESP32 y amène les servos à 20°/s au plus.
+// Rotation affichée : 0° en position 0 (Est), 180° après le demi-tour (Ouest).
+// Le servo, lui, est à 180° en position 0 : on convertit dans les deux sens ici.
+const rotation = az => 180 - az;
 let curseursInitialises = false;
 let envoiEnCours = false, envoiEnAttente = false;
 
@@ -271,7 +274,7 @@ function majTest() {
   const e = dernierEtat;
   if (e && !curseursInitialises) {  // partir de la position actuelle des servos
     curseursInitialises = true;
-    $("t-az").value = Math.round(e.consigne_az);
+    $("t-az").value = Math.round(rotation(e.consigne_az));
     $("t-inc").value = Math.round(e.consigne_inc);
   }
   majValeursCurseurs();
@@ -295,7 +298,7 @@ function majTest() {
       + "<tr><th>Bilan net mobiles</th><th></th><th></th><th>" + en(e.e_tot - e.e_conso) + "</th></tr>";
     $("t-duree").textContent = !testFait ? ""
       : (e.test_prod ? "Test en cours : " : e.test_duree > 0 ? "Test terminé : " : "Test à zéro : ") + dureeHms(e.test_duree);
-    $("t-az-reel").textContent = "Position réelle : " + e.servo_az.toFixed(0) + "°";
+    $("t-az-reel").textContent = "Position réelle : " + rotation(e.servo_az).toFixed(0) + "°";
     $("t-inc-reel").textContent = "Position réelle : " + e.servo_inc.toFixed(0) + "°";
   }
   const bloque = !e || e.actif || e.test_prod;
@@ -309,7 +312,7 @@ function majTest() {
   $("aide-mode").textContent = !e ? "Connexion à l'ESP32…"
     : e.actif ? "Le tracker tourne : appuyer sur Arrêter pour tester les moteurs."
     : e.test_prod ? "Test de production en cours : les panneaux restent au milieu. Arrêter pour finir le test."
-    : "Angles bruts des servos. Rotation : 180° = Est (cellules fixes, position 0), 90° = Sud, 0° = Ouest. "
+    : "Rotation : 0° = Est (cellules fixes, position 0), 90° = Sud, 180° = Ouest. "
       + "Inclinaison : 0° = panneaux vers l'avant, 90° = à plat, 180° = vers l'arrière. "
       + "Les servos bougent à 20°/s au plus. "
       + (pret ? "Panneaux au milieu : Lancer démarre le test de production (énergie de chaque panneau jusqu'à Arrêter)."
@@ -325,7 +328,7 @@ async function envoyerServos() {
   envoiEnCours = true;
   do {
     envoiEnAttente = false;
-    try { await envoyer("/servos", { az: $("t-az").value, inc: $("t-inc").value }); message("", ""); }
+    try { await envoyer("/servos", { az: rotation($("t-az").value), inc: $("t-inc").value }); message("", ""); }
     catch (e) { message(e.message, "erreur"); break; }
   } while (envoiEnAttente);
   envoiEnCours = false;
@@ -456,7 +459,7 @@ function afficherEtat(e) {
   $("v-heure").textContent = e.heure || "— (pas lancé)";
   $("v-saz").textContent = e.soleil_az === null ? "—" : e.soleil_az.toFixed(1) + "° " + cardinal(e.soleil_az);
   $("v-sel").textContent = e.soleil_el === null ? "—" : e.soleil_el.toFixed(1) + "°" + (e.soleil_el < 0 ? " (nuit)" : "");
-  $("v-raz").textContent = e.servo_az.toFixed(0) + "° → " + e.consigne_az.toFixed(0) + "°";
+  $("v-raz").textContent = rotation(e.servo_az).toFixed(0) + "° → " + rotation(e.consigne_az).toFixed(0) + "°";
   $("v-rinc").textContent = e.servo_inc.toFixed(0) + "° → " + e.consigne_inc.toFixed(0) + "°" + (e.retourne ? " ↺" : "");
   $("v-ptot").textContent = fixe(e.p_tot * 1000, 0, " mW");
   $("v-etot").textContent = fixe(e.e_tot * 1000, 2, " mWh");
