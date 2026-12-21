@@ -93,7 +93,7 @@ constexpr int    ECHANTILLONS_ADC      = 32;    // moyenne pour réduire le brui
 //    Pour comparer avec les 4 panneaux mobiles, la puissance et l'énergie de
 //    chaque cellule fixe sont multipliées par FACTEUR_CELLULES_FIXES avant
 //    l'enregistrement : 2 cellules x 2 = 4 panneaux fixes équivalents.
-//    Elles ont leur propre fichier : mesures_fixes.csv.
+//    Elles ont leur propre colonne dans mesures.csv.
 // -----------------------------------------------------------------------------
 constexpr int    NB_CELLULES_FIXES = 2;
 constexpr int    PINS_CELLULES_FIXES[NB_CELLULES_FIXES] = {8, 9};
@@ -122,4 +122,4 @@ constexpr double TENSION_ALIM_V     = 5.0;   // valeur proposée par défaut sur
 // -----------------------------------------------------------------------------
 constexpr uint32_t PERIODE_MESURE_MS = 1000;   // mesure + intégration de l'énergie
 constexpr uint32_t PERIODE_SUIVI_MS  = 30000;  // recalcul de la position du soleil
-constexpr uint32_t PERIODE_LOG_MS    = 60000;  // ligne CSV sur le port série
+constexpr int      PERIODE_LOG_S     = 300;    // une ligne CSV toutes les 5 min, aux heures rondes

@@ -178,9 +178,8 @@ th{font-weight:600;color:var(--doux);font-size:.8rem}
   <h2>Mesures enregistrées</h2>
   <p class="aide" id="v-memoire" style="margin:0">—</p>
   <div class="ligne-boutons">
-    <a class="bouton secondaire" href="/mesures.csv" download="mesures.csv">CSV panneaux mobiles</a>
-    <a class="bouton secondaire" href="/mesures_fixes.csv" download="mesures_fixes.csv">CSV cellules fixes</a>
-    <button class="danger" id="btn-effacer" style="grid-column:1/-1">Effacer les deux fichiers</button>
+    <a class="bouton secondaire" href="/mesures.csv" download="mesures.csv" style="grid-column:1/-1">Télécharger les mesures (CSV)</a>
+    <button class="danger" id="btn-effacer" style="grid-column:1/-1">Effacer les mesures</button>
   </div>
 </section>
 </main>
@@ -236,7 +235,7 @@ function majAffichageMode() {
   $("aide-mode").textContent = sim
     ? "Journée d'aujourd'hui à cette position, en accéléré ×" + f + " (1 s réelle = " + dureeTexte(f) + ") : "
       + "elle démarre tout de suite au lever du soleil et s'arrête toute seule au coucher, en position 0. Rien n'est enregistré."
-    : "Le tracker suit le soleil en temps réel et enregistre une ligne par minute, du lever au coucher du soleil. "
+    : "Le tracker suit le soleil en temps réel et enregistre une ligne toutes les 5 minutes, du lever au coucher du soleil. "
       + "Entrer la tension réglée sur l'alimentation : elle sert à calculer l'énergie consommée.";
   majDecalage();
 }
@@ -412,7 +411,7 @@ $("btn-reset").onclick = async () => {
 };
 
 $("btn-effacer").onclick = async () => {
-  if (!confirm("Effacer TOUTES les mesures enregistrées (les deux fichiers) ?\nLes avoir téléchargées avant !")) return;
+  if (!confirm("Effacer TOUTES les mesures enregistrées ?\nLes avoir téléchargées avant !")) return;
   try { await envoyer("/effacer"); message("Mesures effacées.", "ok"); }
   catch (e) { message(e.message, "erreur"); }
 };

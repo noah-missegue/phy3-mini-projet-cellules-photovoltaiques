@@ -16,11 +16,11 @@ Les idées 1 à 3 forment la base et n'utilisent que les mesures du tracker. Les
 
 ## Notations
 
-| Symbole | Signification | Où le lire (dernière valeur de la journée) |
+| Symbole | Signification | Où le lire (ligne `Total` de `mesures.csv`) |
 |---|---|---|
-| E_m | Énergie des 4 cellules mobiles | `E_tot_Wh` dans `mesures.csv` |
-| E_f | Énergie de 4 cellules fixes équivalentes | `E_tot_fixes_Wh` dans `mesures_fixes.csv` (déjà multipliée par 2) |
-| E_c | Énergie consommée par les servos et l'ESP32 | `E_conso_Wh` dans `mesures.csv` |
+| E_m | Énergie des 4 cellules mobiles | `Production mobile` |
+| E_f | Énergie de 4 cellules fixes équivalentes | `Production fixes` (déjà multipliée par 2) |
+| E_c | Énergie consommée par les servos et l'ESP32 | `Consommation` |
 
 ---
 
@@ -77,7 +77,7 @@ Dans cet exemple, le « bilan net » du tracker vaudrait +1,0 Wh, alors que le s
 
 ## 4. Gain heure par heure
 
-Tracer `P_tot_W` (mobiles) et `P_tot_fixes_W` (fixes) sur le même graphique, en fonction de l'heure. Les deux fichiers ont les mêmes heures, ligne pour ligne.
+Tracer les colonnes `Production mobile` et `Production fixes` de `mesures.csv` sur le même graphique, en fonction de l'heure : c'est l'énergie par tranche de 5 minutes.
 
 Avec des cellules fixes plein sud, on s'attend à un gain important le matin et le soir, et faible vers midi, quand elles sont presque face au soleil.
 

@@ -9,8 +9,8 @@
 //  3. Mesure la puissance de chaque panneau et intègre l'énergie de la journée,
 //     ainsi que celle de 2 cellules fixes (x2 = 4 panneaux fixes équivalents).
 //     En suivi du soleil, mesure aussi l'énergie consommée (servos + ESP32).
-//  4. Enregistre les données en CSV dans la mémoire flash (mesures.csv pour les
-//     panneaux mobiles, mesures_fixes.csv pour les cellules fixes) et les affiche
+//  4. Enregistre les données en CSV dans la mémoire flash (mesures.csv :
+//     panneaux mobiles, cellules fixes et consommation) et les affiche
 //     sur le port série (115200 bauds). Commandes série : lire | info | effacer
 //     Les fichiers se téléchargent aussi depuis la page web.
 // =============================================================================
@@ -38,7 +38,12 @@ bool     journee          = false;  // true : soleil levé, mesures en cours (du
 int      jourCourant      = -1;
 uint32_t dernierSuiviMs   = 0;
 uint32_t derniereMesureMs = 0;
-uint32_t dernierLogMs     = 0;
+time_t   finPeriode       = 0;      // fin de la période de 5 min en cours (prochaine ligne CSV)
+
+// Énergies cumulées à la dernière ligne CSV : la différence donne l'énergie de la période (5 min)
+double eMobilesLigne_Wh = 0.0;
+double eFixesLigne_Wh   = 0.0;
+double eConsoLigne_Wh   = 0.0;
 
 // Test de production (onglet Test moteurs) : panneaux immobiles au milieu (90° / 90°),
 // énergie intégrée du lancement jusqu'à l'arrêt. Rien n'est écrit dans les fichiers.
@@ -97,86 +102,73 @@ void suivreSoleil(time_t instant) {
     }
 }
 
-void enregistrerEnTeteCsv() {
-    char ligne[256];
-    int n = snprintf(ligne, sizeof(ligne),
-                     "heure_locale,azimut_soleil,elevation_soleil,servo_azimut,servo_inclinaison,retourne");
-    for (int i = 0; i < NB_PANNEAUX; ++i) {
-        n += snprintf(ligne + n, sizeof(ligne) - n, ",U%d_V,P%d_W", i + 1, i + 1);
-    }
-    snprintf(ligne + n, sizeof(ligne) - n, ",P_tot_W,E_tot_Wh,I_conso_A,P_conso_W,E_conso_Wh");
-    journal::ecrireEnTete(journal::FICHIER, ligne);
-
-    // Cellules fixes : P et E déjà multipliées par FACTEUR_CELLULES_FIXES
-    const int facteur = static_cast<int>(FACTEUR_CELLULES_FIXES + 0.5);
-    n = snprintf(ligne, sizeof(ligne), "heure_locale,azimut_soleil,elevation_soleil");
-    for (int i = 0; i < NB_CELLULES_FIXES; ++i) {
-        n += snprintf(ligne + n, sizeof(ligne) - n, ",U_F%d_V,P_F%d_x%d_W", i + 1, i + 1, facteur);
-    }
-    snprintf(ligne + n, sizeof(ligne) - n, ",P_tot_fixes_W,E_tot_fixes_Wh");
-    journal::ecrireEnTete(journal::FICHIER_FIXES, ligne);
+// Énergies de la journée à zéro (production, consommation et périodes de 5 min)
+void remettreEnergiesAZero() {
+    compteur.remettreAZero();
+    compteurFixes.remettreAZero();
+    conso.remettreAZero();
+    eMobilesLigne_Wh = eFixesLigne_Wh = eConsoLigne_Wh = 0.0;
 }
+
+// Fichier mesures.csv, séparateur ';', énergies en Wh :
+//   heure ; production des panneaux mobiles ; production des cellules fixes
+//   (x FACTEUR_CELLULES_FIXES) ; consommation du tracker
+// Une ligne = énergie d'une période de 5 minutes ; ligne "Total" à la fin de la journée.
+// Chaque journée commence par sa date, puis les titres et les unités des colonnes.
+void enregistrerEnTeteCsv(time_t instant) {
+    const horloge::TexteDate date = horloge::formaterLocal(instant);  // "AAAA-MM-JJ HH:MM:SS"
+    char ligne[160];
+    snprintf(ligne, sizeof(ligne),
+             "Date;%.10s;;\r\nHeure;Production mobile;Production fixes;Consommation\r\n"
+             "(h:min:s);(Wh);(Wh);(Wh)\r\n;;;", date.c_str());
+    journal::ecrire(ligne);
+}
+
+// Fin de la période en cours, sur une heure ronde (11:05, 11:10...)
+time_t finPeriodeCsv(time_t instant) { return (instant / PERIODE_LOG_S + 1) * PERIODE_LOG_S; }
 
 void enregistrerLigneCsv(time_t instant) {
     // Le fichier ne contient que la journée : du lever au coucher du soleil
     if (!journee) return;
-    const AnglesServos& c = monture.consigne();
-    const horloge::TexteDate date = horloge::formaterLocal(instant);  // même heure pour les 2 fichiers
-    char ligne[256];
-    int n = snprintf(ligne, sizeof(ligne), "%s,%.2f,%.2f,%.1f,%.1f,%d",
-                     date.c_str(),
-                     soleil.azimut_deg, soleil.elevation_deg,
-                     c.azimut, c.inclinaison, c.retourne ? 1 : 0);
-    for (int i = 0; i < NB_PANNEAUX; ++i) {
-        n += snprintf(ligne + n, sizeof(ligne) - n, ",%.3f,%.4f",
-                      compteur.tension_V(i), compteur.puissance_W(i));
-    }
-    snprintf(ligne + n, sizeof(ligne) - n, ",%.4f,%.5f,%.4f,%.4f,%.5f",
-             compteur.puissanceTotale_W(), compteur.energieTotale_Wh(),
-             conso.courantTotal_A(), conso.puissance_W(), conso.energie_Wh());
-    journal::ecrire(journal::FICHIER, ligne);
 
-    // Cellules fixes, même instant : U mesurée, P et E x FACTEUR_CELLULES_FIXES
-    n = snprintf(ligne, sizeof(ligne), "%s,%.2f,%.2f",
-                 date.c_str(), soleil.azimut_deg, soleil.elevation_deg);
-    for (int i = 0; i < NB_CELLULES_FIXES; ++i) {
-        n += snprintf(ligne + n, sizeof(ligne) - n, ",%.3f,%.4f",
-                      compteurFixes.tension_V(i), compteurFixes.puissance_W(i));
-    }
-    snprintf(ligne + n, sizeof(ligne) - n, ",%.4f,%.5f",
-             compteurFixes.puissanceTotale_W(), compteurFixes.energieTotale_Wh());
-    journal::ecrire(journal::FICHIER_FIXES, ligne);
+    // Énergies depuis la ligne précédente. La première et la dernière période de la
+    // journée peuvent être plus courtes que 5 minutes.
+    const double eMobiles_Wh = compteur.energieTotale_Wh();
+    const double eFixes_Wh   = compteurFixes.energieTotale_Wh();
+    const double eConso_Wh   = conso.energie_Wh();
+    const horloge::TexteDate date = horloge::formaterLocal(finPeriode);
+
+    char ligne[96];
+    snprintf(ligne, sizeof(ligne), "%s;%.5f;%.5f;%.5f",
+             date.c_str() + 11,  // l'heure sans la date, déjà en haut du fichier
+             eMobiles_Wh - eMobilesLigne_Wh, eFixes_Wh - eFixesLigne_Wh, eConso_Wh - eConsoLigne_Wh);
+    journal::ecrire(ligne);
+
+    eMobilesLigne_Wh = eMobiles_Wh;
+    eFixesLigne_Wh   = eFixes_Wh;
+    eConsoLigne_Wh   = eConso_Wh;
+    finPeriode       = finPeriodeCsv(instant);
 }
 
+// Fin de journée : ligne "Total" dans le fichier, détail sur le port série seulement
 void enregistrerBilanJournee() {
-    char ligne[112];
-    journal::ecrireTous("# ===== Bilan de la journée =====");
-    for (int i = 0; i < NB_PANNEAUX; ++i) {
-        snprintf(ligne, sizeof(ligne), "# Panneau %d : %.4f Wh (%.1f J)",
-                 i + 1, compteur.energie_Wh(i), compteur.energie_Wh(i) * 3600.0);
-        journal::ecrire(journal::FICHIER, ligne);
-    }
-    snprintf(ligne, sizeof(ligne), "# TOTAL     : %.4f Wh (%.1f J)",
-             compteur.energieTotale_Wh(), compteur.energieTotale_Wh() * 3600.0);
-    journal::ecrire(journal::FICHIER, ligne);
-    if (!reglages::courants().simulation) {
-        snprintf(ligne, sizeof(ligne), "# Consommation (U_alim %.2f V) : %.4f Wh (%.1f J)",
-                 reglages::courants().tensionAlim_V, conso.energie_Wh(), conso.energie_Wh() * 3600.0);
-        journal::ecrire(journal::FICHIER, ligne);
-        const double net_Wh = compteur.energieTotale_Wh() - conso.energie_Wh();
-        snprintf(ligne, sizeof(ligne), "# Bilan net (production - consommation) : %.4f Wh (%.1f J)",
-                 net_Wh, net_Wh * 3600.0);
-        journal::ecrire(journal::FICHIER, ligne);
-    }
+    char ligne[96];
+    snprintf(ligne, sizeof(ligne), "Total;%.5f;%.5f;%.5f",
+             compteur.energieTotale_Wh(), compteurFixes.energieTotale_Wh(), conso.energie_Wh());
+    journal::ecrire(ligne);
 
-    for (int i = 0; i < NB_CELLULES_FIXES; ++i) {
-        snprintf(ligne, sizeof(ligne), "# Cellule fixe %d (x%.0f) : %.4f Wh (%.1f J)",
-                 i + 1, FACTEUR_CELLULES_FIXES, compteurFixes.energie_Wh(i), compteurFixes.energie_Wh(i) * 3600.0);
-        journal::ecrire(journal::FICHIER_FIXES, ligne);
+    Serial.println("# ===== Bilan de la journée =====");
+    for (int i = 0; i < NB_PANNEAUX; ++i) {
+        Serial.printf("# Panneau %d : %.4f Wh\n", i + 1, compteur.energie_Wh(i));
     }
-    snprintf(ligne, sizeof(ligne), "# TOTAL FIXES (4 panneaux équivalents) : %.4f Wh (%.1f J)",
-             compteurFixes.energieTotale_Wh(), compteurFixes.energieTotale_Wh() * 3600.0);
-    journal::ecrire(journal::FICHIER_FIXES, ligne);
+    for (int i = 0; i < NB_CELLULES_FIXES; ++i) {
+        Serial.printf("# Cellule fixe %d (x%.0f) : %.4f Wh\n",
+                      i + 1, FACTEUR_CELLULES_FIXES, compteurFixes.energie_Wh(i));
+    }
+    if (!reglages::courants().simulation) {
+        Serial.printf("# Bilan net (production - consommation) : %.4f Wh\n",
+                      compteur.energieTotale_Wh() - conso.energie_Wh());
+    }
 }
 
 // Minuit local pendant une journée de mesure (seulement possible près des pôles,
@@ -184,10 +176,10 @@ void enregistrerBilanJournee() {
 void verifierChangementDeJour(time_t instant) {
     const int jour = horloge::jourLocal(instant);
     if (journee && jourCourant != -1 && jour != jourCourant) {
+        enregistrerLigneCsv(instant);
         enregistrerBilanJournee();
-        compteur.remettreAZero();
-        compteurFixes.remettreAZero();
-        conso.remettreAZero();
+        remettreEnergiesAZero();
+        enregistrerEnTeteCsv(instant);
     }
     jourCourant = jour;
 }
@@ -195,9 +187,7 @@ void verifierChangementDeJour(time_t instant) {
 // Début de la journée de mesure : au lever du soleil, ou tout de suite si le
 // tracker est lancé alors que le soleil est déjà levé. Les énergies partent de zéro.
 void debuterJournee(time_t instant, bool dejaLeve) {
-    compteur.remettreAZero();
-    compteurFixes.remettreAZero();
-    conso.remettreAZero();
+    remettreEnergiesAZero();
     journee = true;
     jourCourant = horloge::jourLocal(instant);
 
@@ -205,9 +195,9 @@ void debuterJournee(time_t instant, bool dejaLeve) {
     snprintf(repere, sizeof(repere), "# Début des mesures à %s (%s)",
              horloge::formaterLocal(instant).c_str(),
              dejaLeve ? "soleil déjà levé au lancement" : "lever du soleil");
-    journal::ecrireTous(repere);
-    enregistrerLigneCsv(instant);
-    dernierLogMs = millis();
+    Serial.println(repere);
+    enregistrerEnTeteCsv(instant);
+    finPeriode = finPeriodeCsv(instant);
 }
 
 void arreter();
@@ -245,16 +235,14 @@ const char* lancer(const Reglages& r, time_t departLocal) {
     reglages::enregistrer(r);
     horloge::regler(departLocal);
     if (r.simulation) allerAuLeverSimule(horloge::maintenantUtc());  // la journée démarre au lever
-    compteur.remettreAZero();
-    compteurFixes.remettreAZero();
-    conso.remettreAZero();
+    remettreEnergiesAZero();
 
     const time_t maintenant = horloge::maintenantUtc();
     jourCourant = horloge::jourLocal(maintenant);
     suivreSoleil(maintenant);
     actif = true;
 
-    // Repère dans le fichier : début d'une nouvelle série de mesures
+    // Repère sur le port série : début d'une nouvelle série de mesures
     char repere[128];
     if (r.simulation) {
         snprintf(repere, sizeof(repere), "# Démarrage à %s (SIMULATION x%.0f, lat %.4f, lon %.4f, UTC%+.1f)",
@@ -265,9 +253,8 @@ const char* lancer(const Reglages& r, time_t departLocal) {
                  horloge::formaterLocal(maintenant).c_str(),
                  r.latitude_deg, r.longitude_deg, r.decalageUtc_h, r.tensionAlim_V);
     }
-    enregistrerEnTeteCsv();
-    journal::ecrireTous(repere);
-    dernierSuiviMs = dernierLogMs = millis();
+    Serial.println(repere);
+    dernierSuiviMs = millis();
 
     if (soleil.elevation_deg >= ELEVATION_MIN_SUIVI_DEG) {
         verifierLeverCoucher(maintenant, true);
@@ -293,7 +280,7 @@ void arreter() {
     char repere[64];
     snprintf(repere, sizeof(repere), "# Arrêt à %s%s", horloge::formaterLocal(maintenant).c_str(),
              journee && soleil.elevation_deg < ELEVATION_MIN_SUIVI_DEG ? " (coucher du soleil)" : "");
-    journal::ecrireTous(repere);
+    Serial.println(repere);
     actif = false;
     journee = false;
     monture.allerPositionZero();
@@ -461,9 +448,9 @@ void loop() {
         if (mesureConso()) conso.mesurer(reglages::courants().tensionAlim_V);
     }
 
-    if (actif && ms - dernierLogMs >= periodeAjustee(PERIODE_LOG_MS)) {
-        dernierLogMs = ms;
-        enregistrerLigneCsv(horloge::maintenantUtc());
+    if (actif && journee) {
+        const time_t maintenant = horloge::maintenantUtc();
+        if (maintenant >= finPeriode) enregistrerLigneCsv(maintenant);
     }
 
     serveur_web::traiter();

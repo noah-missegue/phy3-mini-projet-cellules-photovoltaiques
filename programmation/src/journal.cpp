@@ -1,4 +1,5 @@
 #include "journal.h"
+#include "config.h"
 #include "reglages.h"
 #include <Arduino.h>
 #include <LittleFS.h>
@@ -23,7 +24,7 @@ void majOccupation() { utilise_ = LittleFS.usedBytes(); }
 void afficherInfo() {
     Serial.printf("# Mémoire : %u / %u ko utilisés (environ %u jours restants)\n",
                   utilise_ / 1024, total_ / 1024,
-                  (total_ - utilise_) / (1440 * 200));  // ~130 + ~70 octets par minute (2 fichiers)
+                  (total_ - utilise_) / (86400 / PERIODE_LOG_S * 40));  // ~40 octets par ligne
 }
 
 void lireFichier(const char* fichier) {
@@ -59,7 +60,6 @@ void enregistrer(const char* fichier, const char* ligne) {
 void executer(const char* cmd) {
     if (strcmp(cmd, "lire") == 0) {
         lireFichier(FICHIER);
-        lireFichier(FICHIER_FIXES);
     } else if (strcmp(cmd, "info") == 0) {
         afficherInfo();
     } else if (strcmp(cmd, "effacer") == 0) {
@@ -82,15 +82,9 @@ void demarrer() {
     afficherInfo();
 }
 
-void ecrire(const char* fichier, const char* ligne) {
-    Serial.println(ligne);
-    enregistrer(fichier, ligne);
-}
-
-void ecrireTous(const char* ligne) {
+void ecrire(const char* ligne) {
     Serial.println(ligne);
     enregistrer(FICHIER, ligne);
-    enregistrer(FICHIER_FIXES, ligne);
 }
 
 bool memoire(size_t& utilise, size_t& total) {
@@ -103,25 +97,11 @@ bool memoire(size_t& utilise, size_t& total) {
 void effacer() {
     if (memoireOk_) {
         LittleFS.remove(FICHIER);
-        LittleFS.remove(FICHIER_FIXES);
+        LittleFS.remove("/mesures_fixes.csv");  // fichier des anciens firmwares
         majOccupation();
     }
     memoirePleineSignalee_ = false;
     Serial.println("# Fichiers de mesures effacés.");
-}
-
-void ecrireEnTete(const char* fichier, const char* ligne) {
-    bool fichierVide = true;
-    if (memoireOk_ && LittleFS.exists(fichier)) {
-        File f = LittleFS.open(fichier, "r");
-        fichierVide = !f || f.size() == 0;
-        f.close();
-    }
-    if (fichierVide) {
-        ecrire(fichier, ligne);
-    } else {
-        Serial.println(ligne);
-    }
 }
 
 void traiterCommandes() {

@@ -107,8 +107,7 @@ void envoyerFichier(const char* fichier) {
     f.close();
 }
 
-void telecharger()      { envoyerFichier(journal::FICHIER); }        // panneaux mobiles
-void telechargerFixes() { envoyerFichier(journal::FICHIER_FIXES); }  // cellules fixes
+void telecharger() { envoyerFichier(journal::FICHIER); }
 
 void effacer() {
     journal::effacer();
@@ -133,7 +132,6 @@ void demarrer(const ActionsTracker& actions) {
     serveur.on("/test_production", HTTP_POST, testProduction);
     serveur.on("/test_reset", HTTP_POST, resetTest);
     serveur.on("/mesures.csv", HTTP_GET, telecharger);
-    serveur.on("/mesures_fixes.csv", HTTP_GET, telechargerFixes);
     serveur.on("/effacer", HTTP_POST, effacer);
     serveur.onNotFound(pageAccueil);
     serveur.begin();
