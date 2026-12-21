@@ -33,13 +33,16 @@ constexpr int SERVO_IMPULSION_MIN_US = 500;   // impulsion pour 0°
 constexpr int SERVO_IMPULSION_MAX_US = 2400;  // impulsion pour 180°
 
 // Cap (0 = Nord, 90 = Est, 180 = Sud, 270 = Ouest) vers lequel regarde le
-// tracker quand le servo d'azimut est à 0°. Le servo couvre [cap, cap+180°] ;
-// le reste du ciel est atteint en "retournant" les panneaux (inclinaison > 90°).
-constexpr double AZIMUT_REFERENCE_DEG = 90.0;
+// tracker quand le servo d'azimut est à 0°. Sur la planche, les cellules fixes
+// sont à l'EST du tracker : servo à 0° = dos aux cellules fixes = Ouest,
+// 90° = Sud, 180° = vers les cellules fixes = Est.
+// Le servo couvre la moitié sud du ciel ; le reste est atteint en "retournant"
+// les panneaux (inclinaison > 90°).
+constexpr double AZIMUT_REFERENCE_DEG = 270.0;
 
 // +1 si un angle de servo croissant fait tourner le tracker dans le sens
-// horaire vu de dessus (Est -> Sud -> Ouest), -1 sinon.
-constexpr int SENS_AZIMUT = +1;
+// horaire vu de dessus (Est -> Sud -> Ouest), -1 sinon (SG90 axe vers le haut).
+constexpr int SENS_AZIMUT = -1;
 
 // Convention d'inclinaison du servo des panneaux :
 //    0°  = panneaux face à l'horizon, côté "avant" du tracker
@@ -58,8 +61,8 @@ constexpr double VITESSE_SERVO_DEG_S = 20.0;
 // En dessous de cette élévation du soleil (nuit), le tracker se met en position 0.
 // C'est aussi sa position au démarrage, en attente et après Arrêter.
 constexpr double ELEVATION_MIN_SUIVI_DEG = 0.0;
-constexpr double ZERO_AZIMUT_SERVO_DEG      = 0.0;  // tracker vers l'Est (lever)
-constexpr double ZERO_INCLINAISON_SERVO_DEG = 0.0;  // panneaux face à l'horizon, vers l'avant
+constexpr double ZERO_AZIMUT_SERVO_DEG      = 180.0;  // tracker vers l'Est (lever), côté cellules fixes
+constexpr double ZERO_INCLINAISON_SERVO_DEG = 0.0;    // panneaux face à l'horizon, vers l'avant
 
 // -----------------------------------------------------------------------------
 // 4. Mesure de l'énergie des 4 panneaux

@@ -119,7 +119,7 @@ th{font-weight:600;color:var(--doux);font-size:.8rem}
     <label class="curseur">
       <div><span>Servo rotation (azimut)</span><b id="t-az-v">—</b></div>
       <span id="t-az-reel">Position réelle : —</span>
-      <input type="range" id="t-az" min="0" max="180" step="1" value="0">
+      <input type="range" id="t-az" min="0" max="180" step="1" value="180">
     </label>
     <label class="curseur">
       <div><span>Servo inclinaison (panneaux)</span><b id="t-inc-v">—</b></div>
@@ -127,9 +127,9 @@ th{font-weight:600;color:var(--doux);font-size:.8rem}
       <input type="range" id="t-inc" min="0" max="180" step="1" value="90">
     </label>
     <div class="ligne-boutons" style="grid-template-columns:1fr 1fr 1fr;margin-top:0">
-      <button class="secondaire" data-az="0" data-inc="0">Position 0</button>
+      <button class="secondaire" data-az="180" data-inc="0">Position 0</button>
       <button class="secondaire" data-az="90" data-inc="90">Milieu</button>
-      <button class="secondaire" data-az="180" data-inc="90">Rotation 180°</button>
+      <button class="secondaire" data-az="0" data-inc="90">Rotation 0°</button>
       <button class="secondaire" data-az="90" data-inc="0">Incl. 0°</button>
       <button class="secondaire" data-az="90" data-inc="45">Incl. 45°</button>
       <button class="secondaire" data-az="90" data-inc="180">Incl. 180°</button>
@@ -309,7 +309,7 @@ function majTest() {
   $("aide-mode").textContent = !e ? "Connexion à l'ESP32…"
     : e.actif ? "Le tracker tourne : appuyer sur Arrêter pour tester les moteurs."
     : e.test_prod ? "Test de production en cours : les panneaux restent au milieu. Arrêter pour finir le test."
-    : "Angles bruts des servos. Rotation : 0° = Est, 90° = Sud, 180° = Ouest. "
+    : "Angles bruts des servos. Rotation : 180° = Est (cellules fixes, position 0), 90° = Sud, 0° = Ouest. "
       + "Inclinaison : 0° = panneaux vers l'avant, 90° = à plat, 180° = vers l'arrière. "
       + "Les servos bougent à 20°/s au plus. "
       + (pret ? "Panneaux au milieu : Lancer démarre le test de production (énergie de chaque panneau jusqu'à Arrêter)."
@@ -397,7 +397,7 @@ $("btn-arreter").onclick = async () => {
     catch (e) { message(e.message, "erreur"); }
     return;
   }
-  if (!confirm("Arrêter le tracker ? Il se mettra en position 0 (les deux servos à 0°).")) return;
+  if (!confirm("Arrêter le tracker ? Il se mettra en position 0 (tourné vers les cellules fixes).")) return;
   try { await envoyer("/arreter"); curseursInitialises = false; message("Tracker arrêté.", "ok"); }
   catch (e) { message(e.message, "erreur"); }
 };

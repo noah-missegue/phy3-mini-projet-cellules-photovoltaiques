@@ -2,7 +2,7 @@
 // Conversion "direction du soleil" -> "angles des deux servos".
 //
 // Les servos ne font que 180° : le servo d'azimut couvre la moitié du ciel
-// [AZIMUT_REFERENCE, AZIMUT_REFERENCE + 180°]. Quand le soleil est dans l'autre
+// (de AZIMUT_REFERENCE à 180° plus loin, dans le sens SENS_AZIMUT). Quand le soleil est dans l'autre
 // moitié, le tracker tourne de 180° de moins et les panneaux basculent "en
 // arrière" (inclinaison = 180° - élévation). On couvre ainsi tout le ciel.
 

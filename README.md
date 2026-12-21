@@ -53,7 +53,7 @@ Ce document explique pas à pas comment utiliser le projet sans le connaître. L
 3. Chaque cellule débite dans sa résistance de 1 Ω. Le haut de la résistance va **directement** à la broche, le bas va au bornier GND.
 4. L'alimentation 5 V alimente les servos **et** l'ESP32 par sa broche **5V**, jamais par la broche 3V3, avec des fils séparés vers l'ESP32 et vers les servos.
 5. **Une seule masse commune** sur le bornier GND. Le GND des servos n'y arrive qu'à travers la résistance de mesure de 1 Ω : ne jamais le brancher directement sur l'ESP32.
-6. Placer le tracker et les cellules fixes sur la planche selon le [plan](hardware/schema_planche.svg). Les cellules fixes sont au **sud** du tracker, à 120 mm de son axe, pour ne jamais être dans son ombre.
+6. Placer le tracker et les cellules fixes sur la planche selon le [plan](hardware/schema_planche.svg). Les cellules fixes sont à l'**est** du tracker, à 120 mm de son axe, et regardent le sud. Attention à l'ombre du tracker sur elles en fin de journée.
 7. Mesurer chaque résistance de 1 Ω au multimètre et reporter les valeurs dans [`config.h`](programmation/include/config.h) (`RESISTANCES_CHARGE_OHM`, `RESISTANCES_FIXES_OHM` et `R_MESURE_CONSO_OHM`).
 
 ### Étape 2 : téléverser le programme
@@ -66,7 +66,7 @@ Ce document explique pas à pas comment utiliser le projet sans le connaître. L
 
 ### Étape 3 : se connecter depuis le téléphone
 
-1. Alimenter l'ESP32 par la broche 5V. Au démarrage, le tracker est **en attente**, en position 0 (les deux servos à 0°).
+1. Alimenter l'ESP32 par la broche 5V. Au démarrage, le tracker est **en attente**, en position 0 (tourné vers les cellules fixes : rotation 180°, inclinaison 0°).
 2. Sur le téléphone, se connecter au WiFi **`Tracker-Solaire`**, mot de passe **`soleil2026`**.
    Si le téléphone signale « pas d'accès internet », choisir de rester connecté. Si la page ne s'ouvre pas, couper les données mobiles.
 3. Ouvrir **http://192.168.4.1** dans le navigateur.
@@ -76,9 +76,9 @@ La page a trois onglets : **Suivi du soleil**, **Simulation** et **Test moteurs*
 ### Étape 4 : étalonner (une seule fois, à chaque nouvelle installation)
 
 1. Ouvrir l'onglet **Test moteurs** et appuyer sur **Position 0**.
-2. Tourner la planche pour que son bord marqué **EST** regarde vers l'est (avec une boussole). À refaire à chaque installation.
+2. Le tracker doit regarder vers les cellules fixes. Tourner la planche pour que ce côté (bord **EST** du plan) soit vers l'est (avec une boussole). À refaire à chaque installation.
 3. Vérifier avec les curseurs que :
-   - augmenter l'angle de rotation fait tourner le tracker Est → Sud → Ouest, sinon mettre `SENS_AZIMUT = -1` dans `config.h` ;
+   - diminuer l'angle de rotation de 180° à 0° fait tourner le tracker Est → Sud → Ouest ; s'il passe par le nord, mettre `SENS_AZIMUT = +1` dans `config.h` ;
    - l'inclinaison à 0° met les panneaux face à l'horizon vers l'avant (Est), sinon mettre `INCLINAISON_INVERSEE = true`.
 4. Après une modification de `config.h`, téléverser de nouveau (étape 2).
 
