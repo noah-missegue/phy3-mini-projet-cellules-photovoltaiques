@@ -85,6 +85,7 @@ Tant que cette fenêtre reste ouverte, la carte est rattachée de nouveau à cha
 L'ESP32 crée son propre réseau WiFi, sans internet.
 
 1. Alimenter l'ESP32. Au démarrage il est **en attente** : position 0 (rotation 0°, inclinaison 0° : tourné vers les cellules fixes), aucun suivi.
+   Il y va **lentement** (8°/s, `VITESSE_DEMARRAGE_DEG_S` : 23 s au plus), en partant de la dernière position gardée en mémoire. **Ne pas tourner le tracker à la main hors tension** : l'ESP32 ne peut pas le savoir, et les servos sauteraient d'un coup à la position mémorisée. Un saut est aussi possible au tout premier démarrage après l'installation de cette version.
 2. Sur le téléphone, se connecter au WiFi **`Tracker-Solaire`**, mot de passe **`soleil2026`**.
    Si le téléphone signale « pas d'accès internet », choisir de **rester connecté**. Si la page ne s'ouvre pas, couper les données mobiles.
 3. Ouvrir **http://192.168.4.1** dans le navigateur.
@@ -115,9 +116,9 @@ L'onglet **Test moteurs** permet de vérifier que les deux servos fonctionnent, 
 
 - Deux curseurs de 0° à 180° : **Servo rotation (azimut)** et **Servo inclinaison (panneaux)**. Le servo suit le curseur pendant qu'on le fait glisser.
 - Des boutons de positions toutes faites : **Position 0** (0° / 0°), **Milieu** (90° / 90°), **Rotation 180°**, **Incl. 0°**, **Incl. 45°**, **Incl. 180°**.
-- Les servos se déplacent à **20°/s au plus** (`VITESSE_SERVO_DEG_S`) : un aller de 0° à 180° prend 9 s. La position réelle s'affiche sous chaque curseur.
+- Les servos se déplacent à **20°/s au plus** (`VITESSE_SERVO_DEG_S`) : un aller de 0° à 180° prend 9 s. Seul le retour en position 0 à la mise sous tension est plus lent (8°/s). La position réelle s'affiche sous chaque curseur.
 - **Rotation affichée** : 0° en position 0 (Est), 90° = Sud, 180° après le demi-tour (Ouest). C'est 180° − l'angle brut du servo ; la page fait la conversion.
-- Les angles sont envoyés aux servos sans les corrections d'étalonnage (`CORRECTION_…`, `SENS_AZIMUT`, `INCLINAISON_INVERSEE`) : c'est ce qu'il faut pour faire l'étalonnage de la partie 5.
+- Les corrections `CORRECTION_AZIMUT_DEG` et `CORRECTION_INCLINAISON_DEG` s'appliquent aussi ici : **Milieu** doit donc donner le plein Sud. Seuls `SENS_AZIMUT` et `INCLINAISON_INVERSEE` ne sont pas pris en compte dans cet onglet.
 - Sous les boutons, un tableau montre **en direct** (toutes les 2 s) la production de chaque panneau mobile et des 2 cellules fixes (**Fixe 1 ×2**, **Fixe 2 ×2** : P et E déjà multipliées par 2) : U (V), P (mW), E (mWh), avec un total pour les mobiles et un pour les fixes.
 - **Test de production** : appuyer sur **Milieu** (90° / 90°) et attendre que les panneaux y soient. Le bouton **Lancer**, grisé jusque-là, devient actif. Entrer d'abord la **tension de l'alimentation** (champ au-dessus des curseurs). **Lancer** remet E à zéro, puis l'énergie de chaque panneau (mobiles et fixes) **et l'énergie consommée** (servos + ESP32, même calcul qu'en suivi) s'accumulent jusqu'à **Arrêter**. Le tableau ajoute la ligne **Consommation** (U_alim, courant, P, E) et le **Bilan net mobiles** (E mobiles − E consommée). La durée du test s'affiche au-dessus du tableau. Après **Arrêter**, les panneaux restent au milieu et les valeurs finales restent affichées jusqu'au test suivant. Le bilan est aussi écrit sur le port série. **Reset** remet le temps du test, l'énergie de tous les panneaux (mobiles et fixes) et l'énergie consommée à zéro pour recommencer ; si un test est en cours, il continue depuis zéro.
 - Rien n'est enregistré dans le fichier de mesures.
@@ -158,7 +159,8 @@ Procédure (faire bouger les servos avec l'onglet **Test moteurs** de la page, v
 1. Appuyer sur **Position 0** (rotation 0°) : le tracker doit regarder vers les cellules fixes. Tourner la planche pour que ce côté soit vers l'**Est** (utiliser une boussole).
 2. Appuyer sur **Milieu** : le tracker doit avoir tourné vers le **Sud** (même côté que « SUD » gravé sur le support fixe). Il doit aller Est → Sud → Ouest quand la rotation affichée sur la page **augmente** de 0° à 180°. S'il passe par le **Nord**, mettre `SENS_AZIMUT = +1` (sans changer `AZIMUT_REFERENCE_DEG`).
 3. Si l'inclinaison est inversée (0° vers l'arrière), mettre `INCLINAISON_INVERSEE = true`.
-4. Corriger les petits décalages avec `CORRECTION_AZIMUT_DEG` et `CORRECTION_INCLINAISON_DEG`.
+4. Corriger les petits décalages avec `CORRECTION_AZIMUT_DEG` et `CORRECTION_INCLINAISON_DEG`, puis téléverser et vérifier avec **Milieu**. Pour l'azimut, une valeur **négative** tourne le tracker vers l'**Ouest**, une valeur **positive** vers l'**Est**. Réglage actuel : **−9°**. Les angles de la page et de `mesures.csv` ne contiennent pas la correction : 90° = plein Sud.
+   Le servo reste limité à 0–180° : avec −9°, les 9 derniers degrés vers l'Ouest (rotation affichée de 171° à 180°) ne sont pas atteints.
 
 ## 6. Tester avec la simulation
 

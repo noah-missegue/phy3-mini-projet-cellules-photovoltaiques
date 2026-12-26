@@ -35,7 +35,8 @@ AnglesServos soleilVersServos(double azimutSoleilDeg, double elevationSoleilDeg)
 
     if (INCLINAISON_INVERSEE) inclinaison = 180.0 - inclinaison;
 
-    angles.azimut      = borner(angles.azimut + CORRECTION_AZIMUT_DEG, 0.0, 180.0);
-    angles.inclinaison = borner(inclinaison + CORRECTION_INCLINAISON_DEG, 0.0, 180.0);
+    // Corrections d'étalonnage : ajoutées dans Monture::ecrireServos()
+    angles.azimut      = borner(angles.azimut, 0.0, 180.0);
+    angles.inclinaison = borner(inclinaison, 0.0, 180.0);
     return angles;
 }

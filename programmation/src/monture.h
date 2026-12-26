@@ -22,7 +22,11 @@ private:
     Servo servoInclinaison_;
     AnglesServos consigne_{};
     AnglesServos actuel_{};
+    AnglesServos enregistre_{-1000.0, -1000.0, false};  // dernière position en mémoire (aucune au départ)
+    bool     demarrage_ = false;           // true : premier retour en position 0, à vitesse lente
     uint32_t dernierInstantMs_ = 0;
+    uint32_t derniereSauvegardeMs_ = 0;
 
     void ecrireServos();
+    void sauvegarderPosition();
 };

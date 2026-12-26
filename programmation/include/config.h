@@ -51,12 +51,17 @@ constexpr int SENS_AZIMUT = -1;
 // Mettre à true si le servo est monté dans l'autre sens.
 constexpr bool INCLINAISON_INVERSEE = false;
 
-// Corrections d'étalonnage mécanique (degrés ajoutés à la consigne)
-constexpr double CORRECTION_AZIMUT_DEG      = 0.0;
+// Corrections d'étalonnage mécanique (degrés ajoutés à l'angle brut au moment de
+// commander le servo : suivi, simulation, Test moteurs et position 0).
+// Azimut négatif = tourne vers l'Ouest (rotation de la page qui augmente),
+// positif = vers l'Est. -9 : il manquait 9° vers l'Ouest pour que Milieu soit plein Sud.
+constexpr double CORRECTION_AZIMUT_DEG      = -9.0;
 constexpr double CORRECTION_INCLINAISON_DEG = 0.0;
 
 // Vitesse maximale de déplacement des servos (évite les à-coups)
 constexpr double VITESSE_SERVO_DEG_S = 20.0;
+// Vitesse du premier retour en position 0, à la mise sous tension (plus lente)
+constexpr double VITESSE_DEMARRAGE_DEG_S = 8.0;
 
 // En dessous de cette élévation du soleil (nuit), le tracker se met en position 0.
 // C'est aussi sa position au démarrage, en attente et après Arrêter.
