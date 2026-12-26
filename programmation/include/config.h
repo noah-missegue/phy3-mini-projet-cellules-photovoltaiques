@@ -51,11 +51,21 @@ constexpr int SENS_AZIMUT = -1;
 // Mettre à true si le servo est monté dans l'autre sens.
 constexpr bool INCLINAISON_INVERSEE = false;
 
-// Corrections d'étalonnage mécanique (degrés ajoutés à l'angle brut au moment de
-// commander le servo : suivi, simulation, Test moteurs et position 0).
-// Azimut négatif = tourne vers l'Ouest (rotation de la page qui augmente),
-// positif = vers l'Est. -9 : il manquait 9° vers l'Ouest pour que Milieu soit plein Sud.
-constexpr double CORRECTION_AZIMUT_DEG      = -9.0;
+// Étalonnage mécanique, appliqué au moment de commander les servos (suivi,
+// simulation, Test moteurs et position 0).
+//
+// Rotation : le servo ne tourne pas exactement de l'angle demandé, et pas de la même
+// façon des deux côtés. On donne donc 3 points mesurés par rapport à la planche :
+//   { direction réelle du tracker, angle envoyé au servo }   (0 = Ouest, 90 = Sud, 180 = Est)
+// Entre les points (et un peu au-delà), le programme calcule l'angle à envoyer.
+// Les directions doivent être dans l'ordre croissant.
+// Mesures du 26.12.2026 : il manquait 5° pour l'Est, 20° pour l'Ouest, Milieu juste.
+constexpr double ETALONNAGE_AZIMUT[3][2] = {
+    { 20.0,   1.0},  // côté Ouest
+    { 90.0,  81.0},  // Milieu (Sud)
+    {175.0, 171.0},  // côté Est
+};
+// Inclinaison : simple décalage (degrés ajoutés à l'angle)
 constexpr double CORRECTION_INCLINAISON_DEG = 0.0;
 
 // Vitesse maximale de déplacement des servos (évite les à-coups)

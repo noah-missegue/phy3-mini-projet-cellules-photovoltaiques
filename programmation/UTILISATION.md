@@ -118,7 +118,7 @@ L'onglet **Test moteurs** permet de vérifier que les deux servos fonctionnent, 
 - Des boutons de positions toutes faites : **Position 0** (0° / 0°), **Milieu** (90° / 90°), **Rotation 180°**, **Incl. 0°**, **Incl. 45°**, **Incl. 180°**.
 - Les servos se déplacent à **20°/s au plus** (`VITESSE_SERVO_DEG_S`) : un aller de 0° à 180° prend 9 s. Seul le retour en position 0 à la mise sous tension est plus lent (8°/s). La position réelle s'affiche sous chaque curseur.
 - **Rotation affichée** : 0° en position 0 (Est), 90° = Sud, 180° après le demi-tour (Ouest). C'est 180° − l'angle brut du servo ; la page fait la conversion.
-- Les corrections `CORRECTION_AZIMUT_DEG` et `CORRECTION_INCLINAISON_DEG` s'appliquent aussi ici : **Milieu** doit donc donner le plein Sud. Seuls `SENS_AZIMUT` et `INCLINAISON_INVERSEE` ne sont pas pris en compte dans cet onglet.
+- L'étalonnage (`ETALONNAGE_AZIMUT` et `CORRECTION_INCLINAISON_DEG`, partie 5) s'applique aussi ici : **Milieu** doit donc donner le « SUD » de la planche. Seuls `SENS_AZIMUT` et `INCLINAISON_INVERSEE` ne sont pas pris en compte dans cet onglet.
 - Sous les boutons, un tableau montre **en direct** (toutes les 2 s) la production de chaque panneau mobile et des 2 cellules fixes (**Fixe 1 ×2**, **Fixe 2 ×2** : P et E déjà multipliées par 2) : U (V), P (mW), E (mWh), avec un total pour les mobiles et un pour les fixes.
 - **Test de production** : appuyer sur **Milieu** (90° / 90°) et attendre que les panneaux y soient. Le bouton **Lancer**, grisé jusque-là, devient actif. Entrer d'abord la **tension de l'alimentation** (champ au-dessus des curseurs). **Lancer** remet E à zéro, puis l'énergie de chaque panneau (mobiles et fixes) **et l'énergie consommée** (servos + ESP32, même calcul qu'en suivi) s'accumulent jusqu'à **Arrêter**. Le tableau ajoute la ligne **Consommation** (U_alim, courant, P, E) et le **Bilan net mobiles** (E mobiles − E consommée). La durée du test s'affiche au-dessus du tableau. Après **Arrêter**, les panneaux restent au milieu et les valeurs finales restent affichées jusqu'au test suivant. Le bilan est aussi écrit sur le port série. **Reset** remet le temps du test, l'énergie de tous les panneaux (mobiles et fixes) et l'énergie consommée à zéro pour recommencer ; si un test est en cours, il continue depuis zéro.
 - Rien n'est enregistré dans le fichier de mesures.
@@ -159,8 +159,28 @@ Procédure (faire bouger les servos avec l'onglet **Test moteurs** de la page, v
 1. Appuyer sur **Position 0** (rotation 0°) : le tracker doit regarder vers les cellules fixes. Tourner la planche pour que ce côté soit vers l'**Est** (utiliser une boussole).
 2. Appuyer sur **Milieu** : le tracker doit avoir tourné vers le **Sud** (même côté que « SUD » gravé sur le support fixe). Il doit aller Est → Sud → Ouest quand la rotation affichée sur la page **augmente** de 0° à 180°. S'il passe par le **Nord**, mettre `SENS_AZIMUT = +1` (sans changer `AZIMUT_REFERENCE_DEG`).
 3. Si l'inclinaison est inversée (0° vers l'arrière), mettre `INCLINAISON_INVERSEE = true`.
-4. Corriger les petits décalages avec `CORRECTION_AZIMUT_DEG` et `CORRECTION_INCLINAISON_DEG`, puis téléverser et vérifier avec **Milieu**. Pour l'azimut, une valeur **négative** tourne le tracker vers l'**Ouest**, une valeur **positive** vers l'**Est**. Réglage actuel : **−9°**. Les angles de la page et de `mesures.csv` ne contiennent pas la correction : 90° = plein Sud.
-   Le servo reste limité à 0–180° : avec −9°, les 9 derniers degrés vers l'Ouest (rotation affichée de 171° à 180°) ne sont pas atteints.
+4. Vérifier la rotation au rapporteur, **par rapport à la planche** : 0° = Est, 90° = « SUD », 150° = 30° avant l'Ouest. Si une position est fausse, corriger les 3 points de `ETALONNAGE_AZIMUT` dans `config.h`, puis téléverser et vérifier de nouveau. Chaque point est `{direction réelle, angle envoyé au servo}`, en angles bruts (0 = Ouest, 90 = Sud, 180 = Est). Mesures du 26.12.2026 : il manquait 5° pour atteindre l'Est et 20° pour atteindre l'Ouest, le Milieu était juste.
+   Les angles de la page sont les directions **demandées**, étalonnage compris : le servo ne renvoie pas sa position réelle.
+   Le servo est en butée vers l'Ouest à partir d'environ **161°** de rotation affichée (azimut 251°) : au-delà, le tracker ne tourne plus.
+5. Corriger un petit décalage de l'inclinaison avec `CORRECTION_INCLINAISON_DEG`.
+
+### Vérifier l'étalonnage sans soleil
+
+1. Télécharger les mesures déjà enregistrées : ce test écrit dans `mesures.csv`.
+2. En mode **Suivi du soleil**, décocher « Utiliser l'heure du téléphone », saisir la date et une heure de jour, puis **Lancer**. Le tracker se place où le soleil serait à cette heure.
+3. Une fois le tracker arrêté, mesurer au rapporteur la direction vers laquelle regardent les panneaux : c'est l'azimut (0° = Nord, 90° = Est, 180° = « SUD » de la planche, 270° = Ouest). Le comparer à « Soleil : azimut » sur la page.
+4. **Arrêter**, attendre la position 0 et recommencer avec une autre heure.
+5. À la fin, effacer les mesures de test et recocher « Utiliser l'heure du téléphone ».
+
+Résultats du 26.12.2026, avec l'étalonnage en 3 points (azimuts attendus calculés pour Lausanne, le 27.12.2026, UTC+1) :
+
+| Heure saisie | Azimut attendu | Azimut mesuré | Écart | Perte (lumière directe) |
+|---|---|---|---|---|
+| 11:00 | 157° | 165° | +8° | ~1 % |
+| 13:00 | 186° | 187° | +1° | < 0,1 % |
+| 16:00 | 226° | 225° | −1° | < 0,1 % |
+
+La perte vaut 1 − cos(écart). Un écart de moins de 10° est acceptable (perte de 1,5 % au plus). La mesure au rapporteur est elle-même précise à quelques degrés près. Ces tests ne vérifient ni l'inclinaison, ni l'orientation de la planche vers l'Est.
 
 ## 6. Tester avec la simulation
 

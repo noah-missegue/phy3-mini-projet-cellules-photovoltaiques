@@ -27,6 +27,15 @@ int angleVersImpulsion(double angle) {
          + static_cast<int>(angle / 180.0 * (SERVO_IMPULSION_MAX_US - SERVO_IMPULSION_MIN_US) + 0.5);
 }
 
+// Direction voulue du tracker -> angle à envoyer au servo de rotation, d'après les
+// 3 points mesurés (droite entre deux points, prolongée au-delà des extrêmes)
+double etalonnerAzimut(double direction) {
+    const int i = direction < ETALONNAGE_AZIMUT[1][0] ? 0 : 1;
+    const double* a = ETALONNAGE_AZIMUT[i];
+    const double* b = ETALONNAGE_AZIMUT[i + 1];
+    return a[1] + (direction - a[0]) * (b[1] - a[1]) / (b[0] - a[0]);
+}
+
 }  // namespace
 
 void Monture::demarrer() {
@@ -104,6 +113,6 @@ void Monture::sauvegarderPosition() {
 }
 
 void Monture::ecrireServos() {
-    servoAzimut_.writeMicroseconds(angleVersImpulsion(actuel_.azimut + CORRECTION_AZIMUT_DEG));
+    servoAzimut_.writeMicroseconds(angleVersImpulsion(etalonnerAzimut(actuel_.azimut)));
     servoInclinaison_.writeMicroseconds(angleVersImpulsion(actuel_.inclinaison + CORRECTION_INCLINAISON_DEG));
 }
