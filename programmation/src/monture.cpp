@@ -86,8 +86,14 @@ void Monture::mettreAJour() {
     if (actuel_.azimut == consigne_.azimut && actuel_.inclinaison == consigne_.inclinaison) {
         demarrage_ = false;  // arrivé : vitesse normale pour la suite
         sauvegarderPosition();
+        if (!arrive_) {
+            arrive_ = true;
+            arriveeMs_ = maintenant;
+        }
+        couperSignalAuRepos();
         return;
     }
+    arrive_ = false;
 
     const double pasMax = (demarrage_ ? VITESSE_DEMARRAGE_DEG_S : VITESSE_SERVO_DEG_S) * dt;
     actuel_.azimut      = approcher(actuel_.azimut, consigne_.azimut, pasMax);
@@ -112,7 +118,18 @@ void Monture::sauvegarderPosition() {
     enregistre_ = actuel_;
 }
 
+// En position 0 (nuit, attente, arrêt), les servos n'ont rien à tenir : on coupe leur
+// signal peu après l'arrivée, pour qu'ils ne forcent pas. ecrireServos() le rétablit.
+void Monture::couperSignalAuRepos() {
+    if (signalCoupe_ || millis() - arriveeMs_ < DELAI_COUPURE_SERVOS_MS) return;
+    if (actuel_.azimut != ZERO_AZIMUT_SERVO_DEG || actuel_.inclinaison != ZERO_INCLINAISON_SERVO_DEG) return;
+    servoAzimut_.release();
+    servoInclinaison_.release();
+    signalCoupe_ = true;
+}
+
 void Monture::ecrireServos() {
+    signalCoupe_ = false;
     servoAzimut_.writeMicroseconds(angleVersImpulsion(etalonnerAzimut(actuel_.azimut)));
     servoInclinaison_.writeMicroseconds(angleVersImpulsion(actuel_.inclinaison + CORRECTION_INCLINAISON_DEG));
 }

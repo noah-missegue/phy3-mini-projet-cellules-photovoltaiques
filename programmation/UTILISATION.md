@@ -86,6 +86,7 @@ L'ESP32 crée son propre réseau WiFi, sans internet.
 
 1. Alimenter l'ESP32. Au démarrage il est **en attente** : position 0 (rotation 0°, inclinaison 0° : tourné vers les cellules fixes), aucun suivi.
    Il y va **lentement** (8°/s, `VITESSE_DEMARRAGE_DEG_S` : 23 s au plus), en partant de la dernière position gardée en mémoire. **Ne pas tourner le tracker à la main hors tension** : l'ESP32 ne peut pas le savoir, et les servos sauteraient d'un coup à la position mémorisée. Un saut est aussi possible au tout premier démarrage après l'installation de cette version.
+   **Servos au repos** : 2 s après l'arrivée en position 0 (`DELAI_COUPURE_SERVOS_MS`), l'ESP32 coupe le signal des deux servos, pour qu'ils ne forcent pas (gros « zzzz », chauffe). Le signal revient tout seul au prochain mouvement. En position 0, le tracker ne résiste donc presque plus : ne pas le tourner à la main, et le protéger du vent fort.
 2. Sur le téléphone, se connecter au WiFi **`Tracker-Solaire`**, mot de passe **`soleil2026`**.
    Si le téléphone signale « pas d'accès internet », choisir de **rester connecté**. Si la page ne s'ouvre pas, couper les données mobiles.
 3. Ouvrir **http://192.168.4.1** dans le navigateur.
@@ -145,6 +146,7 @@ La latitude, la longitude, le décalage UTC, le mode, l'accélération et la ten
 | `PIN_CONSO` | Broche de mesure de la consommation (1, haut de R mesure). Uniquement GPIO 1 à 10 (ADC1) |
 | `R_MESURE_CONSO_OHM` | Valeur **mesurée** de R mesure (1,0 Ω par défaut) |
 | `COURANT_ESP32_A` | Courant de l'ESP32 seul, qui ne passe pas par R mesure : à **mesurer une fois** au multimètre, en série sur le fil +5 V de la broche 5V, WiFi actif (0,10 A par défaut) |
+| `DELAI_COUPURE_SERVOS_MS` | Délai (ms) entre l'arrivée en position 0 et la coupure du signal des servos (2000 = 2 s) |
 | `TENSION_ALIM_V` | Tension de l'alimentation proposée par défaut sur la page (5,0 V) |
 
 ## 5. Étalonnage mécanique (une seule fois)

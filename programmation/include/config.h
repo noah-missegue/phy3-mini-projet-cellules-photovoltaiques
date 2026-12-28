@@ -78,6 +78,9 @@ constexpr double VITESSE_DEMARRAGE_DEG_S = 8.0;
 constexpr double ELEVATION_MIN_SUIVI_DEG = 0.0;
 constexpr double ZERO_AZIMUT_SERVO_DEG      = 180.0;  // tracker vers l'Est (lever), côté cellules fixes
 constexpr double ZERO_INCLINAISON_SERVO_DEG = 0.0;    // panneaux face à l'horizon, vers l'avant
+// Délai après l'arrivée en position 0 avant de couper le signal des servos : sans signal,
+// ils ne forcent plus (bruit, chauffe). Il revient tout seul au prochain mouvement.
+constexpr uint32_t DELAI_COUPURE_SERVOS_MS = 2000;
 
 // -----------------------------------------------------------------------------
 // 4. Mesure de l'énergie des 4 panneaux

@@ -24,9 +24,13 @@ private:
     AnglesServos actuel_{};
     AnglesServos enregistre_{-1000.0, -1000.0, false};  // dernière position en mémoire (aucune au départ)
     bool     demarrage_ = false;           // true : premier retour en position 0, à vitesse lente
+    bool     arrive_ = false;              // true : consigne atteinte
+    bool     signalCoupe_ = false;         // true : servos au repos en position 0, sans signal
+    uint32_t arriveeMs_ = 0;               // instant d'arrivée à la consigne
     uint32_t dernierInstantMs_ = 0;
     uint32_t derniereSauvegardeMs_ = 0;
 
     void ecrireServos();
+    void couperSignalAuRepos();
     void sauvegarderPosition();
 };
