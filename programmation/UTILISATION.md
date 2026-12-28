@@ -201,8 +201,8 @@ En simulation, rien n'est enregistré.
 ## 7. Mesure réelle
 
 1. **Avant le lever du soleil** (la veille au soir ou le matin) : alimenter l'ESP32 par la broche 5V, se connecter avec le téléphone, choisir **Suivi du soleil**, cocher « Utiliser l'heure du téléphone », puis **Lancer**. On peut ensuite partir : le tracker attend le lever du soleil. Lancé plus tard dans la journée, il commence tout de suite, mais la journée mesurée est alors incomplète.
-2. **Pendant la journée** : du **lever au coucher du soleil**, le tracker suit le soleil et enregistre toutes les 5 minutes (`PERIODE_LOG_S`) une ligne dans le fichier **`mesures.csv`** de sa mémoire flash. Les énergies (production **et** consommation) ne sont comptées que sur cette période : elles partent de zéro au lever. Au coucher du soleil, il écrit la ligne `Total`, revient en position 0 et **s'arrête tout seul** : le total couvre donc exactement la journée, du lever au coucher.
-   | Fichier | Contenu (une ligne toutes les 5 minutes) |
+2. **Pendant la journée** : du **lever au coucher du soleil**, le tracker suit le soleil et enregistre toutes les minutes (`PERIODE_LOG_S`, en secondes) une ligne dans le fichier **`mesures.csv`** de sa mémoire flash. Les énergies (production **et** consommation) ne sont comptées que sur cette période : elles partent de zéro au lever. Au coucher du soleil, il écrit la ligne `Total`, revient en position 0 et **s'arrête tout seul** : le total couvre donc exactement la journée, du lever au coucher.
+   | Fichier | Contenu (une ligne toutes les minutes) |
    |---|---|
    | `mesures.csv` | `Heure` ; `Production mobile` (Wh, 4 panneaux mobiles) ; `Production fixes` (Wh, cellules fixes, déjà multipliée par 2) ; `Consommation` (Wh, servos + ESP32) |
 
@@ -212,16 +212,16 @@ En simulation, rien n'est enregistré.
    Heure;Production mobile;Production fixes;Consommation
    (h:min:s);(Wh);(Wh);(Wh)
    ;;;
-   11:05:00;0.07125;0.06208;0.05120
-   11:10:00;0.07131;0.06236;0.05000
+   11:05:00;0.01425;0.01242;0.01024
+   11:06:00;0.01426;0.01247;0.01000
    ...
    Total;4.84180;3.58670;4.65000
    ```
-   Les lignes tombent sur des heures rondes (11:05, 11:10…) et donnent l'énergie de la période de 5 minutes qui **se termine** à cette heure. La première et la dernière période de la journée peuvent être plus courtes : avec un coucher à 18:41, la dernière ligne est 18:45. `Production fixes` est **déjà multipliée par 2** (4 panneaux fixes équivalents), donc directement comparable à `Production mobile`.
+   Les lignes tombent sur des minutes rondes (11:05, 11:06…) et donnent l'énergie de la minute qui **se termine** à cette heure. La première et la dernière période de la journée peuvent être plus courtes : avec un coucher à 18:41, la dernière ligne est 18:42. `Production fixes` est **déjà multipliée par 2** (4 panneaux fixes équivalents), donc directement comparable à `Production mobile`.
    La **date** est en haut du fichier, la colonne `Heure` ne contient que l'heure. Si le fichier contient plusieurs journées (ou plusieurs **Lancer**), chacune commence par sa propre ligne `Date`, suivie des titres.
    Lecture en Python d'un fichier d'une seule journée : `pd.read_csv("mesures.csv", sep=";", skiprows=[0, 2, 3])`, puis retirer la ligne où `Heure` vaut `Total`.
    Les tensions, les angles des servos et le détail par panneau ne sont pas dans le fichier : ils se lisent en direct sur la page.
-   ⚠ Avant de téléverser ce firmware sur une carte qui contient encore des mesures d'un ancien format, récupérer les anciens fichiers. Après, appuyer sur **Effacer les mesures**, sinon les formats se mélangent.
+   ⚠ Avant de téléverser ce firmware sur une carte qui contient encore des mesures d'un ancien format (ou avec une ligne toutes les 5 minutes), récupérer les anciens fichiers. Après, appuyer sur **Effacer les mesures**, sinon les formats se mélangent.
    Le fichier n'est pas perdu si le courant est coupé. La mémoire peut contenir plusieurs jours de mesures.
 3. **Le soir**, après le coucher du soleil (le tracker s'est arrêté tout seul), récupérer le fichier depuis la page web :
    1. Laisser l'ESP32 alimenté : arrêté, il garde le WiFi et la page.

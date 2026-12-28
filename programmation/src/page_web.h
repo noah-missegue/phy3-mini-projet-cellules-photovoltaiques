@@ -235,7 +235,7 @@ function majAffichageMode() {
   $("aide-mode").textContent = sim
     ? "Journée d'aujourd'hui à cette position, en accéléré ×" + f + " (1 s réelle = " + dureeTexte(f) + ") : "
       + "elle démarre tout de suite au lever du soleil et s'arrête toute seule au coucher, en position 0. Rien n'est enregistré."
-    : "Le tracker suit le soleil en temps réel et enregistre une ligne toutes les 5 minutes, du lever au coucher du soleil. "
+    : "Le tracker suit le soleil en temps réel et enregistre une ligne toutes les minutes, du lever au coucher du soleil. "
       + "Entrer la tension réglée sur l'alimentation : elle sert à calculer l'énergie consommée.";
   majDecalage();
 }

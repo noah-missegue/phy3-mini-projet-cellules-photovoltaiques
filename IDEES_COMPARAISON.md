@@ -77,7 +77,7 @@ Dans cet exemple, le « bilan net » du tracker vaudrait +1,0 Wh, alors que le s
 
 ## 4. Gain heure par heure
 
-Tracer les colonnes `Production mobile` et `Production fixes` de `mesures.csv` sur le même graphique, en fonction de l'heure : c'est l'énergie par tranche de 5 minutes.
+Tracer les colonnes `Production mobile` et `Production fixes` de `mesures.csv` sur le même graphique, en fonction de l'heure : c'est l'énergie par tranche de 1 minute (5 minutes dans les fichiers plus anciens).
 
 Avec des cellules fixes plein sud, on s'attend à un gain important le matin et le soir, et faible vers midi, quand elles sont presque face au soleil.
 

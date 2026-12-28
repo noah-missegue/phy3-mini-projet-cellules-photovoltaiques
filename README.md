@@ -91,7 +91,7 @@ La page a trois onglets : **Suivi du soleil**, **Simulation** et **Test moteurs*
 ### Étape 6 : faire une mesure réelle
 
 1. **Avant le lever du soleil** (la veille au soir ou le matin), sur place : onglet **Suivi du soleil**, cocher **« Utiliser l'heure du téléphone »**, vérifier la latitude et la longitude (le bouton **±** change le signe), entrer la **tension réglée sur l'alimentation** (ex. 5.00), puis **Lancer**.
-2. Le téléphone n'est plus nécessaire : on peut se déconnecter et partir. Le tracker attend le lever du soleil, le suit toute la journée et enregistre une ligne de mesures **toutes les 5 minutes**.
+2. Le téléphone n'est plus nécessaire : on peut se déconnecter et partir. Le tracker attend le lever du soleil, le suit toute la journée et enregistre une ligne de mesures **toutes les minutes**.
 3. Au **coucher du soleil**, il écrit le bilan de la journée, revient en position 0 et **s'arrête tout seul**. Pour une nouvelle journée, appuyer de nouveau sur **Lancer**.
 4. On peut se reconnecter à tout moment pour voir les valeurs en direct : U, P et E de chaque cellule, consommation et bilan net.
 
@@ -101,11 +101,11 @@ La page a trois onglets : **Suivi du soleil**, **Simulation** et **Test moteurs*
 
 1. **Le soir**, après le coucher du soleil : laisser l'ESP32 alimenté, se reconnecter à la page et appuyer sur **Télécharger les mesures (CSV)**.
 
-   | Fichier | Contenu (une ligne toutes les 5 minutes) |
+   | Fichier | Contenu (une ligne toutes les minutes) |
    |---|---|
    | `mesures.csv` | `Heure` ; `Production mobile` (Wh, 4 panneaux mobiles) ; `Production fixes` (Wh, cellules fixes, déjà multipliée par 2) ; `Consommation` (Wh, servos + ESP32) |
 
-2. La **date** est en haut du fichier. Chaque ligne donne l'énergie **des 5 minutes** qui se terminent à l'heure indiquée. `Production fixes` est **déjà multipliée par 2** : c'est l'énergie de 4 cellules fixes, directement comparable à celle des 4 mobiles.
+2. La **date** est en haut du fichier. Chaque ligne donne l'énergie **de la minute** qui se termine à l'heure indiquée. `Production fixes` est **déjà multipliée par 2** : c'est l'énergie de 4 cellules fixes, directement comparable à celle des 4 mobiles.
 3. La dernière ligne de la journée, **`Total`**, donne le total de chaque colonne.
 4. Seulement **après avoir vérifié le fichier téléchargé**, appuyer sur **Effacer les mesures**. Sinon, la journée suivante s'ajoute à la suite.
 

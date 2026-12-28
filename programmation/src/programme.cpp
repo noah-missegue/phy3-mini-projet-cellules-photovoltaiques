@@ -38,9 +38,9 @@ bool     journee          = false;  // true : soleil levé, mesures en cours (du
 int      jourCourant      = -1;
 uint32_t dernierSuiviMs   = 0;
 uint32_t derniereMesureMs = 0;
-time_t   finPeriode       = 0;      // fin de la période de 5 min en cours (prochaine ligne CSV)
+time_t   finPeriode       = 0;      // fin de la période (PERIODE_LOG_S) en cours (prochaine ligne CSV)
 
-// Énergies cumulées à la dernière ligne CSV : la différence donne l'énergie de la période (5 min)
+// Énergies cumulées à la dernière ligne CSV : la différence donne l'énergie de la période
 double eMobilesLigne_Wh = 0.0;
 double eFixesLigne_Wh   = 0.0;
 double eConsoLigne_Wh   = 0.0;
@@ -102,7 +102,7 @@ void suivreSoleil(time_t instant) {
     }
 }
 
-// Énergies de la journée à zéro (production, consommation et périodes de 5 min)
+// Énergies de la journée à zéro (production, consommation et périodes du CSV)
 void remettreEnergiesAZero() {
     compteur.remettreAZero();
     compteurFixes.remettreAZero();
@@ -113,7 +113,7 @@ void remettreEnergiesAZero() {
 // Fichier mesures.csv, séparateur ';', énergies en Wh :
 //   heure ; production des panneaux mobiles ; production des cellules fixes
 //   (x FACTEUR_CELLULES_FIXES) ; consommation du tracker
-// Une ligne = énergie d'une période de 5 minutes ; ligne "Total" à la fin de la journée.
+// Une ligne = énergie d'une période de PERIODE_LOG_S (1 minute) ; ligne "Total" à la fin de la journée.
 // Chaque journée commence par sa date, puis les titres et les unités des colonnes.
 void enregistrerEnTeteCsv(time_t instant) {
     const horloge::TexteDate date = horloge::formaterLocal(instant);  // "AAAA-MM-JJ HH:MM:SS"
@@ -124,7 +124,7 @@ void enregistrerEnTeteCsv(time_t instant) {
     journal::ecrire(ligne);
 }
 
-// Fin de la période en cours, sur une heure ronde (11:05, 11:10...)
+// Fin de la période en cours, sur une minute ronde (11:05, 11:06...)
 time_t finPeriodeCsv(time_t instant) { return (instant / PERIODE_LOG_S + 1) * PERIODE_LOG_S; }
 
 void enregistrerLigneCsv(time_t instant) {
@@ -132,7 +132,7 @@ void enregistrerLigneCsv(time_t instant) {
     if (!journee) return;
 
     // Énergies depuis la ligne précédente. La première et la dernière période de la
-    // journée peuvent être plus courtes que 5 minutes.
+    // journée peuvent être plus courtes que PERIODE_LOG_S.
     const double eMobiles_Wh = compteur.energieTotale_Wh();
     const double eFixes_Wh   = compteurFixes.energieTotale_Wh();
     const double eConso_Wh   = conso.energie_Wh();

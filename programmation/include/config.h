@@ -137,4 +137,4 @@ constexpr double TENSION_ALIM_V     = 5.0;   // valeur proposée par défaut sur
 // -----------------------------------------------------------------------------
 constexpr uint32_t PERIODE_MESURE_MS = 1000;   // mesure + intégration de l'énergie
 constexpr uint32_t PERIODE_SUIVI_MS  = 30000;  // recalcul de la position du soleil
-constexpr int      PERIODE_LOG_S     = 300;    // une ligne CSV toutes les 5 min, aux heures rondes
+constexpr int      PERIODE_LOG_S     = 60;     // une ligne CSV toutes les minutes, aux minutes rondes
