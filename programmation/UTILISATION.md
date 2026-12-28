@@ -98,7 +98,7 @@ L'ESP32 crée son propre réseau WiFi, sans internet.
    |---|---|---|
    | Date / heure | Cocher « Utiliser l'heure du téléphone » (conseillé), ou les saisir | Rien à saisir : la journée simulée est celle **d'aujourd'hui** (date du téléphone) et démarre directement au **lever du soleil** |
    | Latitude, longitude | Position du tracker : + pour Nord / Est, **−** pour Sud / Ouest. Le bouton **±** à côté du champ change le signe (le clavier des téléphones n'a souvent pas de touche −) | idem |
-   | Décalage UTC | Rempli automatiquement d'après le téléphone (1 en hiver, 2 en été) | idem, pour la date choisie |
+   | Décalage UTC | Rempli automatiquement d'après le téléphone (1 en hiver, 2 en été, voir « Heure et décalage UTC » plus bas) | idem, pour la date choisie |
    | Accélération | — | 600 = 1 s réelle pour 10 min simulées |
    | Tension de l'alimentation | Tension **réglée sur l'alimentation** (ex. 5.00 V, entre 3 et 7 V) : sert à calculer l'énergie consommée | — (pas demandée) |
 
@@ -110,6 +110,18 @@ L'ESP32 crée son propre réseau WiFi, sans internet.
    - lancé la nuit ou avant le lever : le badge affiche **Attente du lever du soleil**, le tracker reste en position 0 et rien n'est compté ;
    - au lever du soleil (ou tout de suite si le soleil est déjà levé au **Lancer**) : les énergies (panneaux, cellules fixes, consommation) partent de zéro et les mesures commencent ;
    - au coucher du soleil : le bilan est écrit, le tracker revient en position 0 et **s'arrête tout seul**. Pour la journée suivante, appuyer de nouveau sur **Lancer** (on peut le faire le soir même : il attendra le lever).
+
+### Heure et décalage UTC
+
+L'**UTC** est l'heure de référence, la même partout dans le monde. Le programme en a besoin pour calculer la position du soleil : heure UTC = heure du téléphone − décalage UTC.
+
+| En Suisse | Décalage UTC | Si le téléphone affiche 13:00 |
+|---|---|---|
+| Hiver | **1** | il est 12:00 UTC |
+| Été (du dernier dimanche de mars au dernier dimanche d'octobre) | **2** | il est 11:00 UTC |
+
+- **Rien à corriger au changement d'heure** : l'heure du téléphone et le décalage changent ensemble, et la page remplit le décalage toute seule. Vérifier seulement la valeur avant **Lancer**. Si elle a été modifiée à la main, recharger la page pour reprendre celle du téléphone.
+- **Si le décalage est faux d'une heure**, le tracker vise le soleil avec une heure d'écart : en décembre, l'erreur de rotation est de 11° à 15° selon l'heure. Trop grand (2 en hiver), le tracker regarde trop à l'Est ; trop petit (1 en été), trop à l'Ouest.
 
 ### Test moteurs
 
