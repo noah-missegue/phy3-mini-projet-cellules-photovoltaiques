@@ -12,8 +12,8 @@ Le \tabref{tab:materiel-pv} donne le matériel utilisé pour la manipulation.
         \textbf{Description} & \textbf{Type/Matériel} & \textbf{Marque} & \textbf{Modèle} \\
         \midrule
         Source de lumière & Module d'éclairage 4 ampoules & lexsolar & --- \\
-        Alimentation du module & Alimentation DC 8 V & --- & --- \\
-        Cellule étudiée & Cellule photovoltaïque & lexsolar & --- \\
+        Alimentation du module & Alimentation DC 8 V & \alabocourt & \alabocourt \\
+        Cellule étudiée & Cellule photovoltaïque & lexsolar & \alabocourt \\
         Recouvrement de la cellule & 4 caches plastiques (1/4 de cellule) & lexsolar & --- \\
         Charges & Résistances, potentiomètres & lexsolar & --- \\
         Mesure de $U$, $I$ et $R$ & Multimètres True RMS (voltmètre et ampèremètre) & Fluke & 189 \\
@@ -22,13 +22,13 @@ Le \tabref{tab:materiel-pv} donne le matériel utilisé pour la manipulation.
     \caption{Matériel utilisé pour la manipulation 1}
     \label{tab:materiel-pv}
 \end{table}
-\afaire{modèles de l'alimentation et de la cellule}
+\alabo{modèles alimentation et cellule}
 
 \textbf{Montage général.} La cellule photovoltaïque est placée sous le module d'éclairage, alimenté à 8 V. Les ampoules sont allumées ou éteintes en les vissant ou en les dévissant. La cellule est reliée aux charges et aux multimètres sur la plaque de montage du set lexsolar-PV, selon les figures 5, 6 et 8 de la notice \citeit{notice_manip8}.
 
 \textbf{Déroulement des mesures.} Les quatre expériences se suivent sur le même montage. Les deux premières mesurent $I_{\mathrm{sc}}$ et $U_{\mathrm{oc}}$ en changeant la lumière reçue par la cellule, d'abord en éteignant des ampoules, puis en recouvrant la cellule. Les deux dernières ajoutent une charge résistive pour mesurer la résistance interne, puis la caractéristique $I(U)$ complète. Le détail de chaque expérience est donné avec ses résultats, à la section suivante.
 
-\textbf{Incertitudes.} Les tensions, courants et résistances sont lus sur des multimètres Fluke 189, en calibre automatique. Leur incertitude est celle donnée par le fabricant \citeit{fluke_189}, sous la forme $\pm$(\% de la lecture + nombre de digits), un digit valant la résolution du calibre. Le \tabref{tab:incertitudes-fluke} donne ces valeurs pour les calibres utilisés.
+\textbf{Incertitudes.} Les tensions, courants et résistances sont lus sur des multimètres Fluke 189, en calibre automatique \alabo{calibre auto}. Leur incertitude est celle donnée par le fabricant \citeit{fluke_189}, sous la forme $\pm$(\% de la lecture + nombre de digits), un digit valant la résolution du calibre. Le \tabref{tab:incertitudes-fluke} donne ces valeurs pour les calibres utilisés.
 
 \begin{table}[H]
     \centering

@@ -54,7 +54,7 @@ En court-circuit, la tension sur la diode est presque nulle et elle ne conduit p
   \item $U_{\mathrm{oc}}$ : tension en circuit ouvert, mesurée pour $I = 0$ [V]
 \end{legendevar}
 
-En circuit ouvert, tout le courant photovoltaïque passe dans la diode. La tension ne croît donc que comme le logarithme de la lumière reçue, et la pente de $U_{\mathrm{oc}}$ en fonction de $\ln I_{\mathrm{sc}}$ donne le facteur d'idéalité $n$.
+En circuit ouvert, tout le courant photovoltaïque passe dans la diode. La tension ne croît donc que comme le logarithme de la lumière reçue, et $U_{\mathrm{oc}}$ suit une droite en fonction de $\ln I_{\mathrm{sc}}$.
 
 \notionrappel{Loi des mailles et résistance interne :}
 \begin{equation}
@@ -111,6 +111,18 @@ En faisant varier la charge $R$, on parcourt la caractéristique $I(U)$ de la ce
 \begin{legendevar}
   \item $\varepsilon$ : écart relatif [\%]
   \item $x_{\mathrm{mes}}$, $x_{\mathrm{att}}$ : valeurs mesurée et attendue
+\end{legendevar}
+
+\notionrappel{Moyenne et écart-type :}
+\begin{equation}
+  \bar{x} = \frac{1}{m}\sum x_i
+  \qquad
+  s = \sqrt{\frac{\sum (x_i - \bar{x})^2}{m-1}}
+  \label{eq:pv-moyenne}
+\end{equation}
+\begin{legendevar}
+  \item $\bar{x}$ : moyenne des $m$ valeurs $x_i$
+  \item $s$ : écart-type de l'échantillon
 \end{legendevar}
 
 \notionrappel{Régression linéaire $y = a\,x + b$ (moindres carrés) :}

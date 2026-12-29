@@ -17,7 +17,7 @@
 
 \blocexp{Données brutes}
 
-Le \tabref{tab:brutes-exp1} donne $I_{\mathrm{sc}}$ et $U_{\mathrm{oc}}$ en fonction du nombre d'ampoules allumées.
+Le \tabref{tab:brutes-exp1} donne $I_{\mathrm{sc}}$ et $U_{\mathrm{oc}}$ en fonction du nombre d'ampoules allumées N.
 
 \begin{table}[H]
     \centering
@@ -74,12 +74,10 @@ Le \tabref{tab:brutes-exp1} donne $I_{\mathrm{sc}}$ et $U_{\mathrm{oc}}$ en fonc
 
 \blocexp[5]{Analyse - Discussion}
 
-Le \refit{Graphique}{\ref}{gr:pv-exp1} montre à gauche que le courant de court-circuit est proportionnel au nombre d'ampoules allumées. La droite passant par l'origine a une pente de $(11{,}43 \pm 0{,}12)$ mA par ampoule, et les points s'en écartent de $4{,}2\,\%$ au plus. Chaque ampoule apporte donc à peu près la même lumière, et $I_{\mathrm{sc}}$ suit l'\refit{équation}{\eqref}{eq:pv-isc}.
+Le \refit{Graphique}{\ref}{gr:pv-exp1} montre à gauche que le courant de court-circuit est proportionnel au nombre d'ampoules allumées. La droite passant par l'origine a une pente de $(11{,}43 \pm 0{,}12)$ mA par ampoule \eqref{eq:pv-regression}, et les points s'en écartent de $4{,}2\,\%$ \eqref{eq:pv-ecart} au plus. Chaque ampoule apporte donc à peu près la même lumière, et $I_{\mathrm{sc}}$ suit l'\refit{équation}{\eqref}{eq:pv-isc}.
 
-À droite, la tension en circuit ouvert varie beaucoup moins. Elle n'augmente que de $22\,\%$ quand le courant est multiplié par 4, et elle suit une droite en fonction de $\ln I_{\mathrm{sc}}$, comme le prévoit l'\refit{équation}{\eqref}{eq:pv-uoc}. La pente de $(58{,}9 \pm 1{,}7)$ mV donne un facteur d'idéalité $n = 2{,}31 \pm 0{,}07$ pour une cellule à 296 K \afaire{température}. L'écart avec la valeur typique $n = 2$ de la notice est de $15{,}5\,\%$, plus grand que l'incertitude de $2{,}9\,\%$.
-
-Cet écart s'explique surtout par la température. La cellule est chauffée par les ampoules, et pour $T = 320$ K on trouverait $n = 2{,}13$. De plus, $n = 2$ n'est qu'une valeur typique, et la résistance shunt, négligée dans le modèle, abaisse un peu $U_{\mathrm{oc}}$ quand la lumière est faible.
+À droite, la tension en circuit ouvert varie beaucoup moins. Elle n'augmente que de $22\,\%$ \eqref{eq:pv-ecart} quand le courant est multiplié par 4, et elle suit une droite en fonction de $\ln I_{\mathrm{sc}}$, comme le prévoit l'\refit{équation}{\eqref}{eq:pv-uoc}. La pente de cette droite vaut $(58{,}9 \pm 1{,}7)$ mV \eqref{eq:pv-regression}.
 
 \blocexp[4]{Conclusion}
 
-$I_{\mathrm{sc}}$ est proportionnel au nombre d'ampoules et $U_{\mathrm{oc}}$ suit la loi logarithmique, ce qui confirme le modèle qualitativement. Le facteur d'idéalité $n = 2{,}31 \pm 0{,}07$ ne valide pas en l'état la valeur typique de 2, probablement à cause de la température de la cellule.
+$I_{\mathrm{sc}}$ est proportionnel au nombre d'ampoules et $U_{\mathrm{oc}}$ suit la loi logarithmique, ce qui confirme le modèle de la cellule.

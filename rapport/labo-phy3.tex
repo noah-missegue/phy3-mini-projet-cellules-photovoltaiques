@@ -53,6 +53,11 @@
 \newcommand{\blocexp}[2][12]{\par\needspace{#1\baselineskip}\noindent\textbf{#2}\par\nopagebreak}
 % Élément à compléter par le groupe (en rouge, à supprimer avant la remise)
 \newcommand{\afaire}[1]{\textcolor{red}{\textbf{[À compléter : #1]}}}
+% Point à vérifier lors de la prochaine séance au labo (rouge surligné jaune)
+\newcommand{\alabocourt}{\colorbox{yellow}{\textcolor{red}{\textbf{\small à vérifier}}}} % version courte pour les tableaux
+\usepackage{soul} % surlignage qui passe à la ligne
+\sethlcolor{yellow}
+\newcommand{\alabo}[1]{{\color{red}\bfseries\hl{[À vérifier au labo : #1]}}}
 
 
 % fichier avec les constantes (à adapter pour les étudiants)
