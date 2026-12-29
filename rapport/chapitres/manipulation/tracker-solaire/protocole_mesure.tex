@@ -1,10 +1,112 @@
 \newpage
 \subsubsection{Protocole de mesure}
 
+Le protocole suit le mode d'emploi du tracker \citeit{mode_emploi_tracker}, que nous avons rédigé pendant la réalisation du projet.
+
 \noindent\textbf{Matériel}
+\medskip
+
+Le \tabref{tab:materiel-tracker} donne le matériel utilisé pour la manipulation.
+
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{*{4}{>{\centering\arraybackslash}m{0.22\linewidth}}}
+        \toprule
+        \textbf{Description} & \textbf{Type/Matériel} & \textbf{Marque} & \textbf{Modèle} \\
+        \midrule
+        Production d'énergie & 6 cellules photovoltaïques, 0,5 V, 850 mA \citeit{elv_sm850} & Sol Expert & SM850 \\
+        Commande et mesure & Microcontrôleur & Espressif & ESP32-S3-DevKitC-1 \\
+        Rotation et inclinaison & 2 servomoteurs, 0° à 180° & --- & SG90 \\
+        Charge des cellules & 6 résistances, 1 $\Omega$, 1 W & --- & --- \\
+        Mesure de la consommation & 1 résistance, 1 $\Omega$, 1 W & --- & --- \\
+        Alimentation & Alimentation 5 V, au moins 2 A & --- & --- \\
+        Orientation & Boussole et rapporteur & --- & --- \\
+        Commande à distance & Téléphone avec WiFi & --- & --- \\
+        \bottomrule
+    \end{tabular}
+    \caption{Matériel utilisé pour le tracker solaire}
+    \label{tab:materiel-tracker}
+\end{table}
 
 \noindent\textbf{Partie calculs théoriques avant mesure}
+\begin{enumerate}
+    \item Calculer l'azimut $a$ et la hauteur $h$ du soleil pour le lieu et les heures de mesure.
+    \item Calculer l'angle d'incidence sur les cellules fixes avec l'\refit{équation}{\eqref}{eq:incidence}, puis le rapport théorique avec l'\refit{équation}{\eqref}{eq:rapport-direct} en lumière directe ou l'\refit{équation}{\eqref}{eq:rapport-diffus} par ciel couvert.
+\end{enumerate}
 
 \noindent\textbf{Montage expérimental}
 
+\textbf{Câblage.} Le montage est câblé selon la \figref{fig:schema-cablage}. Le haut de chaque résistance de charge est relié directement à une entrée analogique de l'ESP32, broches 4 à 7 pour les cellules mobiles, 8 et 9 pour les cellules fixes et 1 pour la consommation. La tension lue doit rester inférieure à 0,95~V, limite de la plage de mesure choisie \citeit{espressif_adc}. Le retour de courant des servomoteurs passe par la résistance de mesure et jamais par l'ESP32, car il fausserait les tensions mesurées. Des fils séparés alimentent l'ESP32 et les servomoteurs, pour éviter que les pics de courant ne fassent redémarrer le microcontrôleur.
+
+\textbf{Disposition.} La \figref{fig:plan-planche} montre l'orientation de la planche. Les cellules fixes sont placées à l'est du tracker, à 120~mm de son axe, alors que les cellules mobiles balaient un cercle de 96~mm de rayon. En position 0, le tracker regarde vers l'est, c'est-à-dire vers les cellules fixes.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[scale=0.026,>=latex,font=\small]
+        \draw[fill=brown!15,draw=brown!70!black,thick] (0,0) rectangle (390,220);
+        \draw[fill=gray!20] (35,35) rectangle (185,185);
+        \draw[dashed,blue] (110,110) circle (96);
+        \fill (110,110) circle (3);
+        \draw[->,very thick,red] (110,110) -- (180,110) node[above left,inner sep=2pt] {0°};
+        \draw[->,very thick,green!50!black] (110,110) -- (110,45) node[right] {90°};
+        \draw[->,very thick,violet] (110,110) -- (40,110) node[above right,inner sep=2pt] {180°};
+        \node at (110,165) {Tracker};
+        \draw[fill=blue!15] (230,50) rectangle (370,170);
+        \node[align=center] at (300,110) {Cellules fixes\\face au sud, 35°};
+        \draw[<->] (110,205) -- node[above] {120 mm} (230,205);
+        \draw[dotted] (230,205) -- (230,170);
+        \node at (195,238) {Nord};
+        \node at (195,-18) {Sud};
+        \node[rotate=90] at (-18,110) {Ouest};
+        \node[rotate=-90] at (408,110) {Est};
+    \end{tikzpicture}
+    \caption{Disposition du tracker et des cellules fixes sur la planche, vue de dessus. Les angles sont ceux de la rotation du tracker.}
+    \label{fig:plan-planche}
+\end{figure}
+
+\textbf{Mise en service.}
+\begin{enumerate}
+    \item Poser la planche à plat et tourner son bord est vers l'est à l'aide d'une boussole, loin des servomoteurs et des objets en acier.
+    \item Alimenter le tracker en 5~V et attendre qu'il rejoigne lentement la position 0. Ne pas le tourner à la main hors tension, car il reviendrait brusquement à sa dernière position.
+    \item Connecter le téléphone au réseau WiFi du tracker, puis ouvrir dans le navigateur la page à l'adresse \texttt{192.168.4.1}.
+    \item Dans l'onglet \textit{Test moteurs}, appuyer sur \textit{Position 0} puis sur \textit{Milieu}. Vérifier que le tracker regarde vers l'est, puis vers le sud.
+    \item Dans l'onglet \textit{Simulation}, lancer une journée accélérée et vérifier que le tracker suit le soleil d'est en ouest, puis revient en position 0. Rien n'est enregistré dans ce mode.
+\end{enumerate}
+
 \noindent\textbf{Partie expérimentale}
+
+\textbf{Expérience 1 - Précision du pointage}
+
+Cette vérification se fait sans soleil. On donne au tracker une heure choisie et on mesure la direction dans laquelle il se place.
+\begin{enumerate}
+    \item Étalonner la rotation en comparant l'angle demandé et l'angle réel à l'est, au sud et à l'ouest, puis reporter ces trois points dans le programme.
+    \item Dans l'onglet \textit{Suivi du soleil}, désactiver l'heure du téléphone, saisir la date et une heure de la journée, puis appuyer sur \textit{Lancer}.
+    \item Attendre l'arrêt du tracker et mesurer au rapporteur, par rapport à la planche, la direction vers laquelle regardent les cellules.
+    \item Appuyer sur \textit{Arrêter}, attendre le retour en position 0 et répéter les points 2 et 3 pour 11~h, 13~h et 16~h.
+    \item Effacer les lignes enregistrées pendant ce test et réactiver l'heure du téléphone.
+\end{enumerate}
+
+\textbf{Expérience 2 - Gain du suivi du soleil}
+
+\begin{enumerate}
+    \item Avant le lever du soleil, ouvrir l'onglet \textit{Suivi du soleil} et activer l'heure du téléphone.
+    \item Vérifier la latitude, la longitude et le décalage UTC, qui vaut 1~h en hiver et 2~h en été. Une heure d'erreur décalerait le pointage de 11° à 15° en décembre.
+    \item Saisir la tension réglée sur l'alimentation et appuyer sur \textit{Lancer}. Le téléphone peut ensuite être déconnecté.
+    \item Laisser le tracker fonctionner toute la journée. Il attend le lever du soleil, met les énergies à zéro, recalcule la position du soleil toutes les 30~s et mesure chaque tension toutes les secondes.
+    \item Au coucher du soleil, le tracker écrit le total de la journée et revient en position 0. Télécharger alors le fichier \texttt{mesures.csv}, le contrôler, puis effacer la mémoire.
+    \item Noter la météo du jour et répéter la mesure sur plusieurs journées.
+\end{enumerate}
+
+Le fichier donne l'énergie produite par les cellules mobiles, celle des cellules fixes et la consommation, par tranche de 5~minutes. L'énergie des deux cellules fixes est multipliée par 2 par le programme, afin de comparer quatre cellules mobiles à quatre cellules fixes équivalentes.
+
+\textbf{Expérience 3 - Bilan énergétique du tracker}
+
+\begin{enumerate}
+    \item Relever la consommation enregistrée pendant les mêmes journées que l'expérience 2. Elle est calculée par le programme avec l'\refit{équation}{\eqref}{eq:puissance-conso}.
+    \item Séparer la part de l'ESP32, égale à $U_{\mathrm{alim}} \cdot I_{\mathrm{ESP}}$ multiplié par la durée du jour, et celle des servomoteurs, qui est le reste.
+    \item Calculer le bilan et le seuil de rentabilité avec l'\refit{équation}{\eqref}{eq:bilan}.
+\end{enumerate}
+
+\textbf{Incertitudes.} L'incertitude des angles mesurés au rapporteur est estimée à $\pm 3$° et celle de l'orientation de la planche et des cellules à $\pm 5$°. L'incertitude des tensions est estimée à $\pm 5$~mV et celle des résistances de 1~$\Omega$ à $\pm 5\,\%$. Le courant de l'ESP32 n'a pas été mesuré, la valeur de 0,10~A est une hypothèse à laquelle nous attribuons une incertitude de $\pm 0{,}02$~A. Toutes ces valeurs sont des estimations et non des écarts-types obtenus par répétition.

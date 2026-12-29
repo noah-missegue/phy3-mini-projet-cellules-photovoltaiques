@@ -1,1 +1,133 @@
 \subsubsection{Rappels théoriques}
+
+\notionrappel{Position du soleil et orientation du tracker :}
+
+La position du soleil est décrite par deux angles. L'azimut $a$ est l'angle horizontal mesuré depuis le nord dans le sens horaire (90° à l'est, 180° au sud, 270° à l'ouest). La hauteur $h$ est l'angle entre l'horizon et le soleil. Le programme les calcule avec l'algorithme de la NOAA \citeit{noaa_solcalc} à partir de l'heure UTC, de la latitude et de la longitude. Les angles à donner au tracker s'en déduisent.
+\begin{equation}
+  \alpha_{\mathrm{rot}} = a - 90^\circ \qquad \alpha_{\mathrm{inc}} = h
+  \label{eq:angles-tracker}
+\end{equation}
+\begin{legendevar}
+  \item $\alpha_{\mathrm{rot}}$ : angle de rotation du tracker, 0° à l'est [°]
+  \item $\alpha_{\mathrm{inc}}$ : angle d'inclinaison des cellules, 0° face à l'horizon, 90° à plat [°]
+  \item $a$ : azimut du soleil [°]
+  \item $h$ : hauteur du soleil [°]
+\end{legendevar}
+
+Cette relation est valable tant que le soleil reste dans la moitié sud du ciel, ce qui est toujours le cas en hiver.
+
+\notionrappel{Perte due à une erreur de pointage :}
+\begin{equation}
+  p = 1 - \cos(\delta)
+  \label{eq:perte-pointage}
+\end{equation}
+\begin{legendevar}
+  \item $p$ : part de la lumière directe perdue [-]
+  \item $\delta$ : angle entre la direction visée et celle du soleil [°]
+\end{legendevar}
+
+\notionrappel{Puissance fournie par une cellule à sa résistance de charge :}
+\begin{equation}
+  P = \frac{U^2}{R}
+  \label{eq:puissance-cellule}
+\end{equation}
+\begin{legendevar}
+  \item $P$ : puissance électrique [W]
+  \item $U$ : tension aux bornes de la résistance de charge [V]
+  \item $R$ : résistance de charge, 1,0 [$\Omega$]
+\end{legendevar}
+
+\notionrappel{Puissance consommée par le tracker :}
+\begin{equation}
+  P_{\mathrm{c}} = U_{\mathrm{alim}} \cdot \left( \frac{U_{\mathrm{m}}}{R_{\mathrm{m}}} + I_{\mathrm{ESP}} \right)
+  \label{eq:puissance-conso}
+\end{equation}
+\begin{legendevar}
+  \item $P_{\mathrm{c}}$ : puissance consommée [W]
+  \item $U_{\mathrm{alim}}$ : tension de l'alimentation, 5,0 [V]
+  \item $U_{\mathrm{m}}$ : tension aux bornes de la résistance de mesure [V]
+  \item $R_{\mathrm{m}}$ : résistance de mesure des servomoteurs, 1,0 [$\Omega$]
+  \item $I_{\mathrm{ESP}}$ : courant de l'ESP32, supposé constant, 0,10 [A]
+\end{legendevar}
+
+\notionrappel{Énergie sur une durée donnée (méthode des trapèzes) :}
+\begin{equation}
+  E = \int P \, \mathrm{d}t \approx \sum_{i} \frac{P_{i} + P_{i+1}}{2} \cdot \Delta t
+  \label{eq:energie}
+\end{equation}
+\begin{legendevar}
+  \item $E$ : énergie [Wh]
+  \item $P_i$ : puissance à la mesure $i$ [W]
+  \item $\Delta t$ : durée entre deux mesures, 1 s, convertie en heures [h]
+\end{legendevar}
+
+\notionrappel{Angle d'incidence sur les cellules fixes :}
+\begin{equation}
+  \cos(\theta) = \sin(h)\cos(\beta) + \cos(h)\sin(\beta)\cos(a - 180^\circ)
+  \label{eq:incidence}
+\end{equation}
+\begin{legendevar}
+  \item $\theta$ : angle entre les rayons du soleil et la normale aux cellules fixes [°]
+  \item $\beta$ : inclinaison des cellules fixes par rapport à l'horizontale, 35 [°]
+\end{legendevar}
+
+\notionrappel{Rapport des énergies et gain du suivi :}
+\begin{equation}
+  q = \frac{E_{\mathrm{m}}}{E_{\mathrm{f}}} \qquad g = (q - 1) \cdot 100
+  \label{eq:gain}
+\end{equation}
+\begin{legendevar}
+  \item $q$ : rapport des énergies [-]
+  \item $E_{\mathrm{m}}$ : énergie des quatre cellules mobiles [Wh]
+  \item $E_{\mathrm{f}}$ : énergie de quatre cellules fixes équivalentes [Wh]
+  \item $g$ : gain du suivi [\%]
+\end{legendevar}
+
+\notionrappel{Rapport théorique en lumière directe :}
+
+Le courant d'une cellule est proportionnel à la lumière reçue. Tant que la tension reste nettement inférieure à la tension à vide, la puissance dans une résistance fixe varie donc comme le carré de cette lumière, car $P = R\,I^2$. Les cellules mobiles sont face au soleil et les cellules fixes ne reçoivent qu'une fraction $\cos(\theta)$ des rayons.
+\begin{equation}
+  q_{\mathrm{dir}} = \frac{1}{\cos^2(\theta)}
+  \label{eq:rapport-direct}
+\end{equation}
+
+Cette valeur est une limite supérieure. Lorsque la lumière est forte, la tension plafonne près de 0,5~V et la puissance n'augmente presque plus, ce qui rapproche les deux groupes de cellules.
+
+\notionrappel{Rapport théorique par ciel couvert :}
+
+Par ciel couvert, la lumière est diffuse. En supposant qu'elle vient uniformément de tout le ciel, une surface inclinée de $\beta$ en reçoit la fraction $(1+\cos\beta)/2$. Les cellules mobiles sont inclinées de $90^\circ - h$ par rapport à l'horizontale.
+\begin{equation}
+  q_{\mathrm{dif}} = \left( \frac{1 + \sin(h)}{1 + \cos(\beta)} \right)^2
+  \label{eq:rapport-diffus}
+\end{equation}
+
+\notionrappel{Bilan du suivi et seuil de rentabilité :}
+\begin{equation}
+  B = (E_{\mathrm{m}} - E_{\mathrm{f}}) - E_{\mathrm{c}} \qquad N = 4 \cdot \frac{E_{\mathrm{c}}}{E_{\mathrm{m}} - E_{\mathrm{f}}}
+  \label{eq:bilan}
+\end{equation}
+\begin{legendevar}
+  \item $B$ : bilan du suivi, positif si le suivi est rentable [Wh]
+  \item $E_{\mathrm{c}}$ : énergie consommée par les servomoteurs et l'ESP32 [Wh]
+  \item $N$ : nombre de cellules mobiles pour lequel $B = 0$ [-]
+\end{legendevar}
+
+Le seuil $N$ suppose que la consommation du tracker ne change pas avec le nombre de cellules. Il n'a de sens que si $E_{\mathrm{m}} > E_{\mathrm{f}}$.
+
+\notionrappel{Propagation des incertitudes :}
+\begin{equation}
+  \frac{\Delta P}{P} = \sqrt{\left(\frac{2\,\Delta U}{U}\right)^2 + \left(\frac{\Delta R}{R}\right)^2} \qquad \frac{\Delta q}{q} = \sqrt{\left(\frac{\Delta E_{\mathrm{m}}}{E_{\mathrm{m}}}\right)^2 + \left(\frac{\Delta E_{\mathrm{f}}}{E_{\mathrm{f}}}\right)^2}
+  \label{eq:incertitudes}
+\end{equation}
+
+L'incertitude d'une somme ou d'une différence est la racine de la somme des carrés des incertitudes. L'erreur sur $U$ est considérée comme commune à toutes les cellules d'un groupe. Les erreurs sur les résistances sont indépendantes, leur effet est donc divisé par $\sqrt{4}$ pour les cellules mobiles et par $\sqrt{2}$ pour les cellules fixes.
+
+\notionrappel{Écart relatif à la valeur attendue :}
+\begin{equation}
+  \varepsilon = \frac{x_{\mathrm{mes}} - x_{\mathrm{att}}}{x_{\mathrm{att}}} \cdot 100
+  \label{eq:ecart-relatif}
+\end{equation}
+\begin{legendevar}
+  \item $\varepsilon$ : écart relatif [\%]
+  \item $x_{\mathrm{mes}}$, $x_{\mathrm{att}}$ : valeur mesurée et valeur attendue
+\end{legendevar}
