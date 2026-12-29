@@ -65,7 +65,15 @@ La \figref{fig:schema-cablage} présente le câblage du tracker. Chaque cellule 
 
 \subsubsection{Programme et commande}
 
-Le programme de l'ESP32 est écrit en C++. L'ESP32 crée son propre réseau WiFi et propose une page web, ce qui permet de tout commander depuis un téléphone sans connexion internet. La page comporte trois modes. Le mode \textit{Suivi du soleil} effectue la mesure réelle, le mode \textit{Simulation} fait défiler une journée en accéléré pour vérifier les mouvements et le mode \textit{Test moteurs} permet de bouger chaque axe à la main. Pendant une mesure, les énergies sont enregistrées dans la mémoire de l'ESP32, dans un fichier que l'on télécharge le soir depuis la page.
+Le programme de l'ESP32 est écrit en C++. L'ESP32 crée son propre réseau WiFi et propose une page web, ce qui permet de tout commander depuis un téléphone sans connexion internet. La page comporte trois modes.
+
+\begin{itemize}
+  \item Le mode \textit{Suivi du soleil} effectue la mesure réelle.
+  \item Le mode \textit{Simulation} fait défiler une journée en accéléré pour vérifier les mouvements.
+  \item Le mode \textit{Test moteurs} permet de bouger chaque axe à la main.
+\end{itemize}
+
+Pendant une mesure, les énergies sont enregistrées dans la mémoire de l'ESP32, dans un fichier CSV que l'on télécharge le soir depuis la page. Pour plus d'informations sur la page web ou la programmation, se référer au mode d'emploi du tracker \citeit{mode_emploi_tracker}.
 
 \subsubsection{Objectifs et tâches}
 
