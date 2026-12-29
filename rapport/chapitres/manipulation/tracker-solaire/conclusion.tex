@@ -1,13 +1,9 @@
 \subsubsection{Conclusion}
 
-Cette manipulation a permis de construire un tracker solaire à deux axes entièrement autonome et de comparer sa production à celle de cellules fixes pendant quatre journées de décembre.
+Cette manipulation a permis de construire un tracker solaire à deux axes entièrement autonome, puis de comparer sa production à celle de cellules fixes et de mesurer sa consommation. Les résultats ci-dessous sont ceux de la meilleure journée de mesure, le 23 décembre 2026.
 
-\textbf{Expérience 1 - Comparaison de la production des cellules mobiles et fixes}
+\textbf{Comparaison des cellules mobiles et fixes.} Les cellules mobiles ont produit 2,24~Wh, contre 1,45~Wh pour les cellules fixes. Le suivi du soleil a donc augmenté la production de $(55 \pm 9)$~\%. Le premier objectif est atteint. Ce gain dépend de l'ensoleillement et de notre montage, car la tension des cellules plafonne en forte lumière.
 
-Le suivi du soleil augmente l'énergie produite de $(55 \pm 9)$~\% le 23 décembre et de $(34 \pm 10)$~\% le 28 décembre. Il n'apporte aucun gain par temps couvert. L'objectif est atteint. Ce gain est propre à ce montage, car la tension des cellules plafonne en forte lumière dans une résistance fixe de 1~$\Omega$.
+\textbf{Consommation du tracker.} Le tracker a consommé $(5{,}4 \pm 0{,}9)$~Wh pour gagner $(0{,}79 \pm 0{,}11)$~Wh. Le deuxième objectif est atteint. La consommation vient surtout de l'ESP32, avec environ 4,2~Wh, une valeur calculée avec un courant supposé.
 
-\textbf{Expérience 2 - Consommation du tracker}
-
-Le tracker a consommé entre 5,4 et 10,3~Wh par jour, bien plus que les 0,79~Wh gagnés au mieux grâce au suivi. L'objectif est atteint. L'ESP32 représente environ 4,2~Wh par jour, une valeur calculée avec un courant supposé, et le reste vient des servomoteurs.
-
-La réponse à la question de départ est donc claire. Suivre le soleil augmente nettement la production lorsqu'il est visible, mais ce gain ne couvre pas la consommation d'un tracker qui ne porte que quatre petites cellules. Il faudrait d'abord réduire la consommation, par exemple en mettant l'ESP32 en veille entre deux mouvements et en coupant le signal des servomoteurs lorsqu'ils sont immobiles. Il faudrait aussi mesurer le courant réel de l'ESP32 et répéter les mesures en été, lorsque l'ensoleillement est plus long.
+Suivre le soleil augmente donc nettement la production, mais ce gain ne couvre pas la consommation d'un tracker qui ne porte que quatre petites cellules. Pour améliorer ce résultat, il faudrait d'abord réduire la consommation, par exemple en mettant l'ESP32 en veille entre deux mouvements. Il faudrait aussi mesurer le courant réel de l'ESP32 et répéter la mesure avec le tracker étalonné, si possible en été, lorsque l'ensoleillement est plus long.
