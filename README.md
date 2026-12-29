@@ -6,7 +6,7 @@ Il mesure la puissance et l'énergie produites par chaque cellule, ainsi que cel
 
 Tout se commande depuis un **téléphone**, par une page web que l'ESP32 sert sur son propre réseau WiFi, sans internet.
 
-Ce document explique pas à pas comment utiliser le projet sans le connaître. Le mode d'emploi détaillé (réglages, dépannage, explications) se trouve dans [programmation/UTILISATION.md](programmation/UTILISATION.md).
+Ce document explique pas à pas comment utiliser le projet sans le connaître. Le mode d'emploi détaillé (réglages, dépannage, explications) se trouve dans [programmation/mode-emploi.md](programmation/mode-emploi.md).
 
 ---
 
@@ -123,4 +123,4 @@ La page a trois onglets : **Suivi du soleil**, **Simulation** et **Test moteurs*
 | Le tracker ne bouge plus après une coupure | Il est en attente : se reconnecter et appuyer sur **Lancer** |
 | Le tracker ne bouge pas après **Lancer** | Le soleil n'est pas encore levé (badge « Attente du lever du soleil ») : c'est normal |
 
-Pour aller plus loin (réglages, durée des simulations, récupération des données par câble, calcul de l'énergie) : [programmation/UTILISATION.md](programmation/UTILISATION.md).
+Pour aller plus loin (réglages, durée des simulations, récupération des données par câble, calcul de l'énergie) : [programmation/mode-emploi.md](programmation/mode-emploi.md).
