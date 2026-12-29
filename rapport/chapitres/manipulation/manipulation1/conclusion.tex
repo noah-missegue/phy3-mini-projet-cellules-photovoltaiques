@@ -12,13 +12,12 @@ Cette manipulation a permis de caractériser une cellule photovoltaïque du set 
         \midrule
         1 & $I_{\mathrm{sc}}/N$ [mA] & $11{,}43 \pm 0{,}12$ & 1,0 & --- & --- & --- \\
         1 & $n$ [-] & $2{,}31 \pm 0{,}07$ & 2,9 & 2 & --- & 15,5 \\
-        2 & $I_{\mathrm{sc}}$ (3/4) [mA] & 30,1 & \afaire{} & 35,25 & --- & $-14{,}6$ \\
-        2 & $I_{\mathrm{sc}}$ (1/2) [mA] & 17,9 & \afaire{} & 23,5 & --- & $-23{,}8$ \\
-        2 & $I_{\mathrm{sc}}$ (1/4) [mA] & 8,7 & \afaire{} & 11,75 & --- & $-26{,}0$ \\
+        2 & $I_{\mathrm{sc}}$ (3/4) [mA] & 30,1 & 0,2 & 35,25 & --- & $-14{,}6$ \\
+        2 & $I_{\mathrm{sc}}$ (1/2) [mA] & 17,9 & 0,2 & 23,5 & --- & $-23{,}8$ \\
+        2 & $I_{\mathrm{sc}}$ (1/4) [mA] & 8,7 & 0,3 & 11,75 & --- & $-26{,}0$ \\
         3 & $R_{\mathrm{int}}$ [$\Omega$] & $3{,}09 \pm 0{,}08$ & 2,6 & --- & --- & --- \\
-        4 & $P_{\mathrm{MPP}}$ [mW] & 0,520 & \afaire{} & --- & --- & --- \\
-        4 & $FF$ [-] & $\approx 0{,}25$ & \afaire{} & --- & --- & --- \\
-        4 & $\eta$ [\%] & \afaire{} & & --- & --- & --- \\
+        4 & $P_{\mathrm{MPP}}$ [mW] & $0{,}520 \pm 0{,}002$ & 0,3 & --- & --- & --- \\
+        4 & $FF$ [-] & $\approx 0{,}25$ & estimé & --- & --- & --- \\
         \bottomrule
     \end{tabular}
     \caption{Tableau récapitulatif de la manipulation 1. Comparaison entre valeurs expérimentales et valeurs attendues}
@@ -29,4 +28,4 @@ Cette manipulation a permis de caractériser une cellule photovoltaïque du set 
 
 \textbf{Performances de la cellule (expériences 3 et 4).} La résistance interne de la cellule vaut environ $(3{,}09 \pm 0{,}08)$ $\Omega$ et paraît plus grande près du circuit ouvert, à cause du comportement non linéaire de la diode. Cette résistance fait chuter la tension dès que le courant augmente. La caractéristique $I(U)$ mesurée est donc beaucoup moins carrée que la courbe théorique (\refit{Graphique}{\ref}{gr:pv-exp4-ff}), et le fill factor n'est que d'environ $0{,}25$. La puissance maximale, $0{,}520$ mW, est obtenue pour une charge d'environ 100 $\Omega$. Pour tirer le plus de puissance d'une cellule, il faut donc adapter la charge à son point de puissance maximale.
 
-\textbf{Bilan.} Les objectifs 1 et 2 sont atteints. Le modèle de la cellule est confirmé qualitativement, mais pas entièrement quantitativement, à cause de la température et de la méthode de recouvrement. L'objectif 3 n'est atteint que partiellement. Le point de puissance maximale est déterminé, mais le fill factor exact et le rendement restent à calculer, car la mesure de $I_{\mathrm{sc}}$ de l'expérience 4 est incohérente et la surface de la cellule n'a pas été reportée. \afaire{conclure sur $FF$ et $\eta$}
+\textbf{Bilan.} Les objectifs 1 et 2 sont atteints. Le modèle de la cellule est confirmé qualitativement, mais pas entièrement quantitativement, à cause de la température et de la méthode de recouvrement. L'objectif 3 n'est atteint que partiellement. Le point de puissance maximale est déterminé, mais le fill factor n'est qu'estimé, car la mesure de $I_{\mathrm{sc}}$ de l'expérience 4 est incohérente. \afaire{conclure sur $FF$}

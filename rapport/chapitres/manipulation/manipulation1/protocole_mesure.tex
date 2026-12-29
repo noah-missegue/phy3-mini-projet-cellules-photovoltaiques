@@ -7,25 +7,47 @@ Le \tabref{tab:materiel-pv} donne le matériel utilisé pour la manipulation.
     \centering
     \small
     \renewcommand{\arraystretch}{1.25}
-    \begin{tabular}{*{3}{>{\centering\arraybackslash}m{0.28\linewidth}}}
+    \begin{tabular}{*{4}{>{\centering\arraybackslash}m{0.21\linewidth}}}
         \toprule
-        \textbf{Description} & \textbf{Type/Matériel} & \textbf{Marque} \\
+        \textbf{Description} & \textbf{Type/Matériel} & \textbf{Marque} & \textbf{Modèle} \\
         \midrule
-        Source de lumière & Module d'éclairage 4 ampoules & lexsolar \\
-        Alimentation du module & Alimentation DC 8 V & --- \\
-        Cellule étudiée & Cellule photovoltaïque & lexsolar \\
-        Recouvrement de la cellule & 4 caches plastiques (1/4 de cellule) & lexsolar \\
-        Charges & Résistances, potentiomètres & lexsolar \\
-        Mesure de $U$, $I$ et $R$ & Multimètres & Fluke \\
+        Source de lumière & Module d'éclairage 4 ampoules & lexsolar & --- \\
+        Alimentation du module & Alimentation DC 8 V & --- & --- \\
+        Cellule étudiée & Cellule photovoltaïque & lexsolar & --- \\
+        Recouvrement de la cellule & 4 caches plastiques (1/4 de cellule) & lexsolar & --- \\
+        Charges & Résistances, potentiomètres & lexsolar & --- \\
+        Mesure de $U$, $I$ et $R$ & Multimètres True RMS (voltmètre et ampèremètre) & Fluke & 189 \\
         \bottomrule
     \end{tabular}
     \caption{Matériel utilisé pour la manipulation 1}
     \label{tab:materiel-pv}
 \end{table}
-\afaire{modèles de l'alimentation, de la cellule et des multimètres}
+\afaire{modèles de l'alimentation et de la cellule}
 
 \textbf{Montage général.} La cellule photovoltaïque est placée sous le module d'éclairage, alimenté à 8 V. Les ampoules sont allumées ou éteintes en les vissant ou en les dévissant. La cellule est reliée aux charges et aux multimètres sur la plaque de montage du set lexsolar-PV, selon les figures 5, 6 et 8 de la notice \citeit{notice_manip8}.
 
 \textbf{Déroulement des mesures.} Les quatre expériences se suivent sur le même montage. Les deux premières mesurent $I_{\mathrm{sc}}$ et $U_{\mathrm{oc}}$ en changeant la lumière reçue par la cellule, d'abord en éteignant des ampoules, puis en recouvrant la cellule. Les deux dernières ajoutent une charge résistive pour mesurer la résistance interne, puis la caractéristique $I(U)$ complète. Le détail de chaque expérience est donné avec ses résultats, à la section suivante.
 
-\textbf{Incertitudes.} \afaire{incertitudes des multimètres pour $U$, $I$ et $R$ (résolution et précision du constructeur)}. Les incertitudes données dans les résultats sont celles des régressions linéaires \eqref{eq:pv-regression}.
+\textbf{Incertitudes.} Les tensions, courants et résistances sont lus sur des multimètres Fluke 189, en calibre automatique. Leur incertitude est celle donnée par le fabricant \citeit{fluke_189}, sous la forme $\pm$(\% de la lecture + nombre de digits), un digit valant la résolution du calibre. Le \tabref{tab:incertitudes-fluke} donne ces valeurs pour les calibres utilisés.
+
+\begin{table}[H]
+    \centering
+    \small
+    \begin{tabular}{cccc}
+        \toprule
+        Grandeur & Calibre & Résolution & Précision $\pm$(\% lecture + digits) \\
+        \midrule
+        $U$ & 500,00 mV & 0,01 mV & 0,03 \% + 2 \\
+            & 3000,0 mV & 0,1 mV & 0,025 \% + 5 \\
+        $I$ & 500,00 µA & 0,01 µA & 0,25 \% + 20 \\
+            & 5000,0 µA & 0,1 µA & 0,25 \% + 2 \\
+            & 50,000 mA & 0,001 mA & 0,15 \% + 10 \\
+        $R$ & 500,00 $\Omega$ & 0,01 $\Omega$ & 0,05 \% + 10 \\
+            & 5,0000 k$\Omega$ & 0,0001 k$\Omega$ & 0,05 \% + 2 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Incertitudes des multimètres Fluke 189 en courant continu, selon \citeit{fluke_189}}
+    \label{tab:incertitudes-fluke}
+\end{table}
+
+Ces incertitudes sont inférieures à $0{,}3\,\%$ sur chaque mesure de tension et de courant. Elles sont donc en général plus petites que la dispersion des points, et les incertitudes données dans les résultats sont celles des régressions linéaires \eqref{eq:pv-regression}. Elles ne deviennent importantes que pour la résistance interne calculée point par point, où la différence $U_{\mathrm{oc}} - U_{\mathrm{charge}}$ est petite (3 à $6\,\%$).

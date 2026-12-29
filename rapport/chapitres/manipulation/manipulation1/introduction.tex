@@ -2,4 +2,116 @@
 
 Une cellule photovoltaïque convertit directement une partie de la lumière qu'elle reçoit en énergie électrique. Elle est formée d'une jonction PN et se comporte, pour le courant, comme une diode éclairée. Une cellule seule ne fournit qu'une faible puissance, sous une tension inférieure à un volt \citeit{notice_manip8}.
 
-Dans cette manipulation, nous avons caractérisé une cellule du set lexsolar-PV éclairée par un module de quatre ampoules alimenté à 8 V, en suivant la partie 2.1 de la notice \citeit{notice_manip8}. Nous avons d'abord observé comment le courant de court-circuit et la tension en circuit ouvert dépendent de la lumière reçue, puis mesuré la résistance interne de la cellule, et enfin relevé sa caractéristique courant-tension pour trouver sa puissance maximale, son fill factor et son rendement. Ces mesures répondent aux objectifs 1 à 3 de la \refit{section}{\ref}{sec:but-objectifs}.
+Dans cette manipulation, nous avons caractérisé une cellule du set lexsolar-PV éclairée par un module de quatre ampoules alimenté à 8 V, en suivant la partie 2.1 de la notice \citeit{notice_manip8}. Nous avons d'abord observé comment le courant de court-circuit et la tension en circuit ouvert dépendent de la lumière reçue, puis mesuré la résistance interne de la cellule, et enfin relevé sa caractéristique courant-tension pour trouver sa puissance maximale et son fill factor. Ces mesures répondent aux objectifs 1 à 3 de la \refit{section}{\ref}{sec:but-objectifs}.
+
+\subsubsection{Principe de fonctionnement d'une cellule photovoltaïque}
+
+Une cellule produit de l'électricité en trois étapes. Un photon libère un électron, la jonction PN sépare les charges, puis celles-ci circulent dans le circuit extérieur \citeit{notice_manip8}.
+
+\textbf{Absorption d'un photon.} Dans le silicium, les électrons liés aux atomes occupent la bande de valence, et les électrons libres la bande de conduction. Les deux bandes sont séparées par une bande interdite de largeur $E_g$ \citeit{sze_ng}. Un photon dont l'énergie est supérieure à $E_g$ peut faire passer un électron dans la bande de conduction. Il laisse à sa place un trou, qui se comporte comme une charge positive mobile, et crée ainsi une paire électron-trou (\figref{fig:pv-bandes}).
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[scale=0.95, every node/.style={font=\small}]
+        % bandes
+        \fill[blue!12] (0,3) rectangle (7,4.2);
+        \fill[red!12] (0,-1.2) rectangle (7,0);
+        \draw[thick] (0,3) -- (7,3) node[right] {$E_C$};
+        \draw[thick] (0,0) -- (7,0) node[right] {$E_V$};
+        \node[anchor=west] at (0.1,3.75) {Bande de conduction (électrons libres)};
+        \node[anchor=west] at (0.1,-0.75) {Bande de valence (électrons liés)};
+        \node at (4.9,1.5) {Bande interdite};
+        % gap
+        \draw[<->, >=Stealth] (6.4,0.05) -- (6.4,2.95) node[midway, right] {$E_g$};
+        % photon
+        \draw[->, >=Stealth, thick, orange!90!black, decorate, decoration={snake, amplitude=2pt, segment length=7pt, post length=4pt}] (-2.2,2.2) -- (2.35,0.35);
+        \node[orange!90!black, anchor=south] at (-2.0,2.3) {photon};
+        % transition
+        \draw[->, >=Stealth, thick] (2.5,0.15) -- (2.5,2.85);
+        \fill[blue!70!black] (2.5,3.25) circle[radius=0.14];
+        \node[anchor=west] at (2.7,3.25) {électron $e^-$};
+        \draw[thick, red!70!black, fill=white] (2.5,-0.25) circle[radius=0.14];
+        \node[anchor=west] at (2.7,-0.28) {trou $h^+$};
+    \end{tikzpicture}
+    \caption{Création d'une paire électron-trou par absorption d'un photon d'énergie supérieure à la bande interdite $E_g$}
+    \label{fig:pv-bandes}
+\end{figure}
+
+Un photon trop peu énergétique n'est pas absorbé, et l'énergie en trop d'un photon plus énergétique est perdue en chaleur. Ces pertes limitent le rendement d'une cellule au silicium \citeit{notice_manip8}.
+
+\textbf{Jonction PN.} La cellule est formée de deux zones de silicium dopé. La zone N, dopée au phosphore, contient des électrons libres en excès, et la zone P, dopée au bore, des trous libres. À leur contact, les charges libres diffusent et se recombinent. Il ne reste près de la jonction que des ions fixes, qui forment la zone de charge d'espace et créent un champ électrique interne $\vec{E}$ dirigé de N vers P (\figref{fig:pv-jonction}).
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[scale=0.95, every node/.style={font=\small},
+        trou/.style={circle, draw=red!70!black, thick, fill=white, inner sep=0pt, minimum size=9pt, font=\scriptsize\bfseries, text=red!70!black},
+        elec/.style={circle, fill=blue!70!black, inner sep=0pt, minimum size=9pt, font=\scriptsize\bfseries, text=white},
+        ionm/.style={rectangle, draw=red!70!black, inner sep=0pt, minimum size=9pt, font=\scriptsize\bfseries, text=red!70!black},
+        ionp/.style={rectangle, draw=blue!70!black, inner sep=0pt, minimum size=9pt, font=\scriptsize\bfseries, text=blue!70!black}]
+        % zones
+        \fill[red!10] (0,0) rectangle (4,3);
+        \fill[blue!10] (4,0) rectangle (8,3);
+        \fill[gray!25] (3,0) rectangle (5,3);
+        \draw[thick] (0,0) rectangle (8,3);
+        \draw[dashed] (4,0) -- (4,3);
+        \node[anchor=south] at (1.5,3.05) {Zone P (bore)};
+        \node[anchor=south] at (6.5,3.05) {Zone N (phosphore)};
+        % trous libres côté P
+        \foreach \x in {0.5,1.5,2.5} \foreach \y in {0.5,1.5,2.5} \node[trou] at (\x,\y) {$+$};
+        % électrons libres côté N
+        \foreach \x in {5.5,6.5,7.5} \foreach \y in {0.5,1.5,2.5} \node[elec] at (\x,\y) {$-$};
+        % ions fixes dans la zone de charge d'espace
+        \foreach \y in {0.5,1.5,2.5} {\node[ionm] at (3.5,\y) {$-$}; \node[ionp] at (4.5,\y) {$+$};}
+        % accolade zone de charge d'espace
+        \draw[decorate, decoration={brace, amplitude=5pt, mirror}] (3,-0.1) -- (5,-0.1) node[midway, below=6pt, align=center] {zone de charge\\d'espace};
+        % champ
+        \draw[->, >=Stealth, very thick] (5.2,4.0) -- (2.8,4.0) node[midway, above] {$\vec{E}$ interne};
+        % légende
+        \node[trou] at (0.3,-1.6) {$+$}; \node[anchor=west] at (0.5,-1.6) {trou libre};
+        \node[elec] at (2.6,-1.6) {$-$}; \node[anchor=west] at (2.8,-1.6) {électron libre};
+        \node[ionm] at (5.6,-1.6) {$-$}; \node[ionp] at (6.0,-1.6) {$+$}; \node[anchor=west] at (6.2,-1.6) {ions fixes};
+    \end{tikzpicture}
+    \caption{Jonction PN à l'équilibre, sans lumière. Les ions fixes de la zone de charge d'espace créent le champ électrique interne}
+    \label{fig:pv-jonction}
+\end{figure}
+
+\textbf{Production du courant.} Le champ interne sépare chaque paire créée près de la jonction avant qu'elle ne se recombine. Il pousse l'électron vers la zone N et le trou vers la zone P, ce qui fait apparaître une tension entre les deux faces (\figref{fig:pv-cellule}). Reliés par une charge $R$, les électrons traversent le circuit extérieur et produisent le courant $I$.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[scale=0.95, every node/.style={font=\small}]
+        % couches
+        \fill[blue!10] (0,2.3) rectangle (6,3);
+        \fill[gray!25] (0,1.9) rectangle (6,2.3);
+        \fill[red!10] (0,0) rectangle (6,1.9);
+        \draw[thick] (0,0) rectangle (6,3);
+        \node[anchor=east] at (-0.1,2.65) {zone N};
+        \node[anchor=east] at (-0.1,2.1) {zone de charge d'espace};
+        \node[anchor=east] at (-0.1,0.95) {zone P};
+        % contacts
+        \foreach \x in {0.6,2.1,3.6,5.1} \fill[black] (\x,3) rectangle (\x+0.3,3.15);
+        \fill[black] (0,-0.15) rectangle (6,0);
+        % photons
+        \foreach \x in {1.4,2.9} \draw[->, >=Stealth, thick, orange!90!black, decorate, decoration={snake, amplitude=2pt, segment length=6pt, post length=4pt}] (\x-0.6,4.6) -- (\x,2.15);
+        \node[orange!90!black, anchor=south] at (1.5,4.6) {photons};
+        % paire séparée
+        \fill[blue!70!black] (2.9,2.62) circle[radius=0.12];
+        \draw[thick, red!70!black, fill=white] (2.9,1.55) circle[radius=0.12];
+        \draw[->, >=Stealth, blue!70!black, thick] (3.1,2.2) -- (3.1,2.75);
+        \draw[->, >=Stealth, red!70!black, thick] (3.1,2.0) -- (3.1,1.4);
+        \node[blue!70!black, anchor=west] at (3.2,2.75) {$e^-$ vers N};
+        \node[red!70!black, anchor=west] at (3.2,1.35) {$h^+$ vers P};
+        % circuit extérieur
+        \draw[thick] (5.25,3.15) -- (5.25,4) -- (9.5,4);
+        \draw (9.5,4) to[R, l_=$R$] (9.5,-0.5);
+        \draw[thick] (9.5,-0.5) -- (3,-0.5) -- (3,-0.15);
+        \node at (4.9,3.75) {$-$};
+        \node at (2.6,-0.35) {$+$};
+        \draw[->, >=Stealth, thick, red!70!black] (10.1,-0.2) -- (10.1,3.7) node[midway, right] {$I$};
+        \draw[->, >=Stealth, thick, blue!70!black] (6.3,4.25) -- (8.8,4.25) node[midway, above] {$e^-$};
+    \end{tikzpicture}
+    \caption{Cellule photovoltaïque éclairée et reliée à une charge $R$. Le champ interne sépare les paires électron-trou et les électrons circulent dans le circuit extérieur}
+    \label{fig:pv-cellule}
+\end{figure}
+
+Chaque photon absorbé fournissant au plus un électron, le courant est proportionnel à la lumière reçue, alors que la tension reste limitée par la jonction. Ces propriétés, ainsi que les pertes internes de la cellule, sont étudiées dans les expériences de cette manipulation.
