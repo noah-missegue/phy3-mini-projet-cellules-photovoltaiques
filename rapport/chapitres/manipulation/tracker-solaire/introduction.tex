@@ -10,23 +10,30 @@ Le tracker ne possède aucun capteur de lumière. Un microcontrôleur ESP32-S3 c
 
 \subsubsection{Réalisation mécanique}
 
-Toutes les pièces ont été dessinées avec le logiciel OpenSCAD, puis imprimées en 3D. La \figref{fig:tracker-3d} montre leur assemblage. Le socle contient le servomoteur de rotation et porte un plateau tournant. Deux bras fixés sur ce plateau tiennent le support des quatre cellules, et le servomoteur d'inclinaison est monté sur l'un d'eux. Un boîtier protège l'électronique.
+Toutes les pièces ont été dessinées avec le logiciel OpenSCAD, puis imprimées en 3D. La \figref{fig:tracker-3d} montre leur assemblage. Le socle contient le servomoteur de rotation et porte le plateau, qui tourne avec les cellules. Deux bras sont fixés sur ce plateau. Le bras servo porte le servomoteur d'inclinaison et le bras pivot tient l'axe de l'autre côté. Le support des cellules est relié à ces bras par deux pièces, le flasque servo et le flasque pivot. Un boîtier placé sous le socle contient l'électronique, c'est-à-dire l'ESP32 et son câblage.
 
 \begin{figure}[H]
     \centering
-    \begin{minipage}[b]{0.42\linewidth}
-        \centering
-        \includegraphics[width=\linewidth]{./images/tracker-solaire/assemblage.png}
-
-        Assemblage
-    \end{minipage}
-    \hspace{0.08\linewidth}
-    \begin{minipage}[b]{0.33\linewidth}
-        \centering
-        \includegraphics[width=\linewidth]{./images/tracker-solaire/vue-eclatee.png}
-
-        Vue éclatée
-    \end{minipage}
+    \begin{tikzpicture}[>=latex,font=\small]
+        \node[anchor=south,inner sep=0] (ass) at (0,0) {\includegraphics[height=7cm]{./images/tracker-solaire/assemblage.png}};
+        \node[anchor=south,inner sep=0] (ecl) at (6.95,0) {\includegraphics[height=9cm]{./images/tracker-solaire/vue-eclatee.png}};
+        \node[below=2mm] at (ass.south) {Assemblage};
+        \node[below=2mm] at (ecl.south) {Vue éclatée};
+        \begin{scope}[shift={(ecl.south west)},x={(ecl.south east)},y={(ecl.north west)}]
+            \draw[<-,thick] (0.868,0.949) -- (1.12,0.949) node[right,align=left] {Cellules mobiles};
+            \draw[<-,thick] (0.807,0.679) -- (1.12,0.775) node[right,align=left] {Flasque servo};
+            \draw[<-,thick] (0.997,0.648) -- (1.12,0.67) node[right,align=left] {Servomoteur\\d'inclinaison};
+            \draw[<-,thick] (0.899,0.589) -- (1.12,0.56) node[right,align=left] {Bras servo};
+            \draw[<-,thick] (0.725,0.476) -- (1.12,0.45) node[right,align=left] {Plateau};
+            \draw[<-,thick] (0.603,0.403) -- (1.12,0.35) node[right,align=left] {Servomoteur\\de rotation};
+            \draw[<-,thick] (0.613,0.132) -- (1.12,0.21) node[right,align=left] {Électronique\\(ESP32)};
+            \draw[<-,thick] (0.81,0.073) -- (1.12,0.073) node[right,align=left] {Boîtier};
+            \draw[<-,thick] (0.117,0.718) -- (-0.12,0.79) node[left,align=right] {Support\\des cellules};
+            \draw[<-,thick] (0.163,0.656) -- (-0.12,0.68) node[left,align=right] {Flasque pivot};
+            \draw[<-,thick] (0.087,0.597) -- (-0.12,0.59) node[left,align=right] {Bras pivot};
+            \draw[<-,thick] (0.042,0.362) -- (-0.12,0.362) node[left,align=right] {Socle};
+        \end{scope}
+    \end{tikzpicture}
     \caption{Modèle 3D du tracker solaire}
     \label{fig:tracker-3d}
 \end{figure}
@@ -35,7 +42,12 @@ Le tracker et les cellules fixes sont vissés sur une même planche en bois, vis
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\linewidth]{./images/tracker-solaire/montage-planche.jpg}
+    % À REMPLACER par la nouvelle photo :
+    % \includegraphics[width=0.85\linewidth]{./images/tracker-solaire/NOM-DE-LA-PHOTO.jpg}
+    \begin{tikzpicture}
+        \draw[thick] (0,0) rectangle (0.85\linewidth,5cm);
+        \node[red,font=\Large\bfseries] at (0.425\linewidth,2.5cm) {image tracker};
+    \end{tikzpicture}
     \caption{Tracker solaire (à gauche) et cellules fixes (à droite), vus de dessus}
     \label{fig:montage-planche}
 \end{figure}
