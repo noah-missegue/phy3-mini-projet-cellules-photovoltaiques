@@ -33,7 +33,7 @@ Le \tabref{tab:materiel-tracker} donne le matériel utilisé pour la manipulatio
 
 \textbf{Câblage.} Le montage est câblé selon la \figref{fig:schema-cablage}. Le haut de chaque résistance de charge est relié directement à une entrée analogique de l'ESP32, broches 4 à 7 pour les cellules mobiles, 8 et 9 pour les cellules fixes et 1 pour la consommation. La tension lue doit rester inférieure à 0,95~V, limite de la plage de mesure choisie \citeit{espressif_adc}. Le retour de courant des servomoteurs passe par la résistance de mesure et jamais par l'ESP32, car il fausserait les tensions mesurées. Des fils séparés alimentent l'ESP32 et les servomoteurs, pour éviter que les pics de courant ne fassent redémarrer le microcontrôleur.
 
-\textbf{Disposition.} La \figref{fig:plan-planche} montre l'orientation de la planche. Les cellules fixes sont placées à l'est du tracker, à 120~mm de son axe, alors que les cellules mobiles balaient un cercle de 96~mm de rayon. En position 0, le tracker regarde vers l'est, c'est-à-dire vers les cellules fixes.
+\textbf{Disposition.} La \figref{fig:plan-planche} montre l'orientation de la planche et les angles de rotation du tracker. Les cellules fixes sont placées à l'est du tracker, à 120~mm de son axe, alors que les cellules mobiles balaient un cercle de 96~mm de rayon. En position 0, le tracker regarde vers l'est, c'est-à-dire vers les cellules fixes.
 
 \begin{figure}[H]
     \centering
@@ -55,7 +55,7 @@ Le \tabref{tab:materiel-tracker} donne le matériel utilisé pour la manipulatio
         \node[rotate=90] at (-18,110) {Ouest};
         \node[rotate=-90] at (408,110) {Est};
     \end{tikzpicture}
-    \caption{Disposition du tracker et des cellules fixes sur la planche, vue de dessus. Les angles sont ceux de la rotation du tracker.}
+    \caption{Disposition du tracker et des cellules fixes, vue de dessus}
     \label{fig:plan-planche}
 \end{figure}
 
