@@ -97,9 +97,39 @@ Les rapports $U/I$ \eqref{eq:pv-ohm} correspondent aux résistances réglées à
 
 \blocexp[5]{Analyse - Discussion}
 
-Le \refit{Graphique}{\ref}{gr:pv-exp4} montre la caractéristique $I(U)$ mesurée et la puissance fournie à chaque charge. La courbe a bien l'allure de la \figref{fig:pv-iu-theorique}, mais elle est beaucoup moins \og carrée \fg{}. Le courant ne reste pas constant aux faibles tensions et diminue presque linéairement avec $U$. La puissance passe par un maximum $P_{\mathrm{MPP}} = 0{,}520$ mW pour $R = 100$ $\Omega$, avec $U_{\mathrm{MPP}} = 0{,}225$ V et $I_{\mathrm{MPP}} = 2{,}312$ mA. Comme aucune charge n'a été mesurée entre 100 $\Omega$ et 300 $\Omega$, le maximum exact peut se trouver dans cet intervalle.
+Le \refit{Graphique}{\ref}{gr:pv-exp4} montre la caractéristique $I(U)$ mesurée et la puissance fournie à chaque charge. La courbe a bien l'allure de la figure 4 de la notice \citeit{notice_manip8}, mais elle est beaucoup moins \og carrée \fg{}. Le courant ne reste pas constant aux faibles tensions et diminue presque linéairement avec $U$. La puissance passe par un maximum $P_{\mathrm{MPP}} = 0{,}520$ mW pour $R = 100$ $\Omega$, avec $U_{\mathrm{MPP}} = 0{,}225$ V et $I_{\mathrm{MPP}} = 2{,}312$ mA. Comme aucune charge n'a été mesurée entre 100 $\Omega$ et 300 $\Omega$, le maximum exact peut se trouver dans cet intervalle.
 
-Pour le fill factor, le courant $I = 0{,}726$ mA du \tabref{tab:brutes-exp4a} ne peut pas être le courant de court-circuit, car il est plus faible que tous les courants mesurés avec une charge, jusqu'à $4{,}231$ mA. Avec cette valeur, l'\refit{équation}{\eqref}{eq:pv-ff} donnerait $FF = 1{,}56$, ce qui est impossible. Il s'agit probablement d'une erreur de mesure ou de saisie. \afaire{vérifier $I_{\mathrm{sc}}$} En prolongeant les trois dernières mesures jusqu'à $U = 0$, on estime $I_{\mathrm{sc}} \approx 4{,}60$ mA, d'où $FF \approx 0{,}25$. Cette valeur faible correspond bien à la forme peu carrée de la courbe, due à la résistance interne qui fait chuter la tension dès que le courant augmente.
+Pour le fill factor, le courant $I = 0{,}726$ mA du \tabref{tab:brutes-exp4a} ne peut pas être le courant de court-circuit, car il est plus faible que tous les courants mesurés avec une charge, jusqu'à $4{,}231$ mA. Avec cette valeur, l'\refit{équation}{\eqref}{eq:pv-ff} donnerait $FF = 1{,}56$, ce qui est impossible. Il s'agit probablement d'une erreur de mesure ou de saisie. \afaire{vérifier $I_{\mathrm{sc}}$} En prolongeant les trois dernières mesures jusqu'à $U = 0$, on estime $I_{\mathrm{sc}} \approx 4{,}60$ mA, d'où $FF \approx 0{,}25$. Le \refit{Graphique}{\ref}{gr:pv-exp4-ff} reprend nos mesures pour illustrer ce calcul. Le rectangle bleu a pour aire $P_{\mathrm{MPP}} = 0{,}520$ mW, et le rectangle pointillé $U_{\mathrm{oc}} \cdot I_{\mathrm{sc}} = 0{,}4603\ \mathrm{V} \cdot 4{,}60\ \mathrm{mA} = 2{,}12$ mW. Le rectangle bleu n'occupe qu'un quart du rectangle pointillé, ce qui correspond à $FF \approx 0{,}25$. Cette valeur faible vient de la forme peu carrée de la courbe, due à la résistance interne qui fait chuter la tension dès que le courant augmente.
+
+\begin{graphique}
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=0.75\linewidth, height=7cm,
+            grid=major, grid style={gray!25},
+            xlabel={$U$ [V]}, ylabel={$I$ [mA]},
+            xmin=0, xmax=0.62, ymin=0, ymax=5.4, xtick distance=0.1,
+            x tick label style={/pgf/number format/fixed, /pgf/number format/precision=1},
+            legend style={at={(0.5,-0.22)}, anchor=north, font=\small}, legend columns=2, legend cell align=left,
+            clip=false,
+        ]
+            \addplot[draw=none, fill=blue!15, area legend] coordinates {(0,0) (0.225,0) (0.225,2.312) (0,2.312) (0,0)};
+            \addlegendentry{$P_{\mathrm{MPP}} = 0{,}520$ mW}
+            \addplot[black, dashed] coordinates {(0,4.598) (0.4603,4.598) (0.4603,0)};
+            \addlegendentry{$U_{\mathrm{oc}} \cdot I_{\mathrm{sc}} = 2{,}12$ mW}
+            \addplot[blue, thin, mark=*] coordinates {(0.421,0.382) (0.415,0.458) (0.404,0.577) (0.385,0.771) (0.345,1.146) (0.225,2.312) (0.202,2.540) (0.171,2.866) (0.137,3.208) (0.104,3.527) (0.0764,3.802) (0.0585,3.982) (0.0353,4.231)};
+            \addlegendentry{$I(U)$ mesuré}
+            \addplot[red, densely dashed, thick, domain=0:0.0764] {4.598-10.452*x};
+            \addlegendentry{extrapolation de $I_{\mathrm{sc}}$}
+            \fill[black] (axis cs:0.225,2.312) circle[radius=2.4pt];
+            \node[anchor=south west, font=\small] at (axis cs:0.232,2.35) {MPP};
+            \node[font=\small, anchor=south west] at (axis cs:0.005,4.64) {$I_{\mathrm{sc}} \approx 4{,}60$ mA (extrapolé)};
+            \node[font=\small, anchor=west, fill=white, inner sep=1pt] at (axis cs:0.468,0.45) {$U_{\mathrm{oc}} = 0{,}4603$ V};
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Données réduites, expérience 4, manipulation 1, fill factor}
+    \label{gr:pv-exp4-ff}
+\end{graphique}
 
 Les courants de cette expérience sont environ dix fois plus faibles que ceux de l'expérience 1, alors que $U_{\mathrm{oc}} = 0{,}4603$ V est comparable. \afaire{préciser le nombre d'ampoules et la cellule utilisés} Le rendement se calcule avec l'\refit{équation}{\eqref}{eq:pv-rendement}, $\eta = 0{,}520\ \mathrm{mW} / (N \cdot 1{,}75\ \mathrm{mW/cm^2} \cdot A)$. \afaire{calcul de $\eta$ avec $N$ et $A$}
 
