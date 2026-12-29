@@ -333,3 +333,7 @@ auto/*
 # Fichiers Windows (WSL)
 *:Zone.Identifier
 *Zone.Identifier
+
+## PDF compilé du rapport
+rapport/labo-phy3.pdf
+*.lgr
