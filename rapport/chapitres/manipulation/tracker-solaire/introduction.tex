@@ -4,7 +4,7 @@ Un panneau photovoltaïque fixe ne reçoit les rayons du soleil de face qu'à un
 
 Cette manipulation est un mini-projet sans notice. Nous avons conçu, construit et programmé le tracker, puis défini nous-mêmes les mesures à réaliser. Le fonctionnement complet de l'appareil est décrit dans son mode d'emploi \citeit{mode_emploi_tracker} et les cellules photovoltaïques sont étudiées dans la manipulation 1 de ce rapport.
 
-\subsubsection{Principe du tracker}
+\subsubsection{Principe du tracker}\label{sec:principe-tracker}
 
 Le tracker ne possède aucun capteur de lumière. Un microcontrôleur ESP32-S3 calcule la position du soleil à partir de la date, de l'heure, de la latitude et de la longitude, avec l'algorithme de la NOAA \citeit{noaa_solcalc}, puis il commande les deux axes du tracker, entraînés chacun par un servomoteur. Le servomoteur de rotation fait tourner l'ensemble d'est en ouest pour suivre la direction du soleil. Le servomoteur d'inclinaison penche plus ou moins les cellules pour suivre la hauteur du soleil dans le ciel. Nous avions seulement six cellules identiques à disposition. Quatre sont montées sur le tracker et les deux autres fixes, sont placées à côté pour connaître l'énergie qu'on obtiendrait sans suivi. La production de chacune des deux cellules fixes est multipliée par 2, ce qui permet de comparer quatre cellules mobiles à l'équivalent de quatre cellules fixes.
 

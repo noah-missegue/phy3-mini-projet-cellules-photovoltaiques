@@ -1,14 +1,14 @@
 \subsubsection{Rappels théoriques}
 
-Les relations ci-dessous sont celles utilisées par le programme de l'ESP32. Il mesure les tensions toutes les secondes, calcule les puissances produite et consommée, puis les additionne au cours du temps pour obtenir les énergies.
+Les relations ci-dessous sont celles utilisées par le programme de l'ESP32. Il mesure les tensions toutes les secondes, calcule les puissances produite et consommée, puis les additionne au cours du temps pour obtenir les énergies. Les formules qui donnent la position du soleil ne sont pas présentées ici, car elles font partie de l'algorithme de la NOAA \citeit{noaa_solcalc}, comme expliqué dans le principe du tracker (\refit{section}{\ref}{sec:principe-tracker}).
 
 \notionrappel{Puissance produite par une cellule mobile :}
 \begin{equation}
-  P = \frac{U^2}{R}
+  P_{\mathrm{m}} = \frac{U^2}{R}
   \label{eq:puissance-cellule}
 \end{equation}
 \begin{legendevar}
-  \item $P$ : puissance produite [W]
+  \item $P_{\mathrm{m}}$ : puissance produite par une cellule mobile [W]
   \item $U$ : tension aux bornes de la résistance de charge [V]
   \item $R$ : résistance de charge, 1,0 [$\Omega$]
 \end{legendevar}
