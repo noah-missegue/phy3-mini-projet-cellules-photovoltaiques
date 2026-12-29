@@ -212,9 +212,17 @@ Ce qui est attendu :
 
 En simulation, rien n'est enregistré.
 
-## 7. Mesure réelle
+## 7. Protocole de mesure
 
-1. **Avant le lever du soleil** (la veille au soir ou le matin) : alimenter l'ESP32 par la broche 5V, se connecter avec le téléphone, choisir **Suivi du soleil**, cocher « Utiliser l'heure du téléphone », puis **Lancer**. On peut ensuite partir : le tracker attend le lever du soleil. Lancé plus tard dans la journée, il commence tout de suite, mais la journée mesurée est alors incomplète.
+1. **Avant le lever du soleil** (la veille au soir ou le matin), préparer le tracker :
+   1. Nettoyer les cellules mobiles et fixes avec un chiffon propre.
+   2. Mettre la planche en bois de niveau : la caler et contrôler avec un niveau à bulle.
+   3. Orienter les cellules fixes plein sud avec la boussole, en la tenant loin des servos et des objets en acier.
+   4. Alimenter le tracker en 5 V (broche 5V de l'ESP32).
+   5. Se connecter avec le téléphone au WiFi **`Tracker-Solaire`**, ouvrir **http://192.168.4.1** et contrôler que le fichier de la veille a bien été effacé : appuyer sur **Télécharger les mesures (CSV)**, le téléchargement doit échouer. Si un fichier arrive, le garder, puis appuyer sur **Effacer les mesures**.
+   6. Choisir **Suivi du soleil**, cocher « Utiliser l'heure du téléphone », puis appuyer sur **Lancer** avant que le soleil se lève.
+
+   On peut ensuite partir : le tracker attend le lever du soleil. Lancé plus tard dans la journée, il commence tout de suite, mais la journée mesurée est alors incomplète.
 2. **Pendant la journée** : du **lever au coucher du soleil**, le tracker suit le soleil et enregistre toutes les minutes (`PERIODE_LOG_S`, en secondes) une ligne dans le fichier **`mesures.csv`** de sa mémoire flash. Les énergies (production **et** consommation) ne sont comptées que sur cette période : elles partent de zéro au lever. Au coucher du soleil, il écrit la ligne `Total`, revient en position 0 et **s'arrête tout seul** : le total couvre donc exactement la journée, du lever au coucher.
    | Fichier | Contenu (une ligne toutes les minutes) |
    |---|---|
