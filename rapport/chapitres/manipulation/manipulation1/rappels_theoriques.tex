@@ -1,1 +1,168 @@
 \subsubsection{Rappels théoriques}
+
+\notionrappel{Schéma équivalent d'une cellule photovoltaïque :}
+
+Une cellule éclairée se modélise par une source de courant $I_{\mathrm{ph}}$, proportionnelle à la lumière reçue, en parallèle avec une diode et une résistance shunt $R_s$. La résistance interne $R_i$ est en série avec la charge $R$ (\figref{fig:pv-schema}).
+
+\begin{figure}[H]
+    \centering
+    \begin{circuitikz}[scale=0.9, transform shape]
+        \draw (0,0) to[I, l=$I_{\mathrm{ph}}$] (0,3)
+              -- (2.2,3) to[D*, l=$I_D$] (2.2,0)
+              (2.2,3) -- (4.2,3) to[R, l=$R_s$] (4.2,0)
+              (4.2,3) to[R, l=$R_i$, i>^=$I$] (7.2,3)
+              to[R, l_=$R$, v^>=$U$] (7.2,0) -- (0,0);
+    \end{circuitikz}
+    \caption[Schéma équivalent d'une cellule photovoltaïque]{Schéma équivalent d'une cellule photovoltaïque branchée sur une charge $R$, selon \citeit{notice_manip8}}
+    \label{fig:pv-schema}
+\end{figure}
+
+\notionrappel{Caractéristique de la diode (jonction PN) :}
+\begin{equation}
+  I_D = I_S \left[ \exp\!\left( \frac{e\,V_D}{n\,k_B\,T} \right) - 1 \right]
+  \label{eq:pv-diode}
+\end{equation}
+\begin{legendevar}
+  \item $I_D$ : courant dans la diode [A]
+  \item $V_D$ : tension aux bornes de la diode [V]
+  \item $I_S$ : courant de saturation de la diode [A]
+  \item $e$ : charge élémentaire, $1{,}602 \times 10^{-19}$ [C]
+  \item $n$ : facteur d'idéalité, typiquement $n = 2$ [-]
+  \item $k_B$ : constante de Boltzmann, $1{,}381 \times 10^{-23}$ [J/K]
+  \item $T$ : température absolue de la cellule [K]
+\end{legendevar}
+
+\notionrappel{Courant de court-circuit :}
+\begin{equation}
+  I_{\mathrm{sc}} \approx I_{\mathrm{ph}} \propto N \cdot A_{\mathrm{éc}}
+  \label{eq:pv-isc}
+\end{equation}
+\begin{legendevar}
+  \item $I_{\mathrm{sc}}$ : courant de court-circuit, mesuré pour $U = 0$ [A]
+  \item $N$ : nombre d'ampoules allumées [-]
+  \item $A_{\mathrm{éc}}$ : surface éclairée de la cellule [cm$^2$]
+\end{legendevar}
+
+En court-circuit, la tension sur la diode est presque nulle et elle ne conduit pas. Tout le courant photovoltaïque passe donc dans le circuit extérieur, et il est proportionnel à la puissance lumineuse reçue.
+
+\notionrappel{Tension en circuit ouvert :}
+\begin{equation}
+  U_{\mathrm{oc}} = \frac{n\,k_B\,T}{e} \ln\!\left( \frac{I_{\mathrm{sc}}}{I_S} + 1 \right) \approx \frac{n\,k_B\,T}{e} \ln I_{\mathrm{sc}} + \text{cste}
+  \label{eq:pv-uoc}
+\end{equation}
+\begin{legendevar}
+  \item $U_{\mathrm{oc}}$ : tension en circuit ouvert, mesurée pour $I = 0$ [V]
+\end{legendevar}
+
+En circuit ouvert, tout le courant photovoltaïque passe dans la diode. La tension ne croît donc que comme le logarithme de la lumière reçue, et la pente de $U_{\mathrm{oc}}$ en fonction de $\ln I_{\mathrm{sc}}$ donne le facteur d'idéalité $n$.
+
+\notionrappel{Loi des mailles et résistance interne :}
+\begin{equation}
+  U_{\mathrm{int}} = U_{\mathrm{oc}} - U_{\mathrm{charge}}
+  \quad\Longleftrightarrow\quad
+  R_{\mathrm{int}} = \frac{U_{\mathrm{oc}} - U_{\mathrm{charge}}}{I}
+  \label{eq:pv-rint}
+\end{equation}
+\begin{legendevar}
+  \item $U_{\mathrm{int}}$ : tension perdue dans la résistance interne [V]
+  \item $U_{\mathrm{charge}}$ : tension aux bornes de la charge [V]
+  \item $I$ : courant débité dans la charge [A]
+  \item $R_{\mathrm{int}}$ : résistance interne de la cellule [$\Omega$]
+\end{legendevar}
+
+\notionrappel{Loi d'Ohm :}
+\begin{equation}
+  R = \frac{U}{I}
+  \label{eq:pv-ohm}
+\end{equation}
+\begin{legendevar}
+  \item $R$ : résistance de charge [$\Omega$]
+  \item $U$ : tension aux bornes de la charge [V]
+\end{legendevar}
+
+\notionrappel{Puissance fournie à la charge :}
+\begin{equation}
+  P = U \cdot I
+  \label{eq:pv-puissance}
+\end{equation}
+\begin{legendevar}
+  \item $P$ : puissance électrique fournie par la cellule [W]
+\end{legendevar}
+
+\notionrappel{Point de puissance maximale et fill factor :}
+
+En faisant varier la charge $R$, on parcourt la caractéristique $I(U)$ de la cellule, du court-circuit ($U = 0$, $I = I_{\mathrm{sc}}$) au circuit ouvert ($U = U_{\mathrm{oc}}$, $I = 0$). La \figref{fig:pv-iu-theorique} montre son allure. La puissance $P = U \cdot I$ est l'aire du rectangle placé sous la courbe, et elle est maximale en un seul point, le point de puissance maximale (MPP). Le fill factor compare le rectangle du MPP au rectangle $U_{\mathrm{oc}} \cdot I_{\mathrm{sc}}$. Plus la courbe est \og carrée \fg{}, plus $FF$ est proche de 1.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=0.62\linewidth, height=6.2cm,
+            axis lines=left, xmin=0, xmax=1.18, ymin=0, ymax=1.22,
+            xlabel={$U$ [V]}, ylabel={$I$ [A]},
+            xtick={0.807,1}, xticklabels={$U_{\mathrm{MPP}}$,$U_{\mathrm{oc}}$},
+            ytick={0.910,1}, yticklabels={$I_{\mathrm{MPP}}$,$I_{\mathrm{sc}}$},
+            tick label style={font=\small},
+            clip=false,
+        ]
+            \fill[blue!15] (axis cs:0,0) rectangle (axis cs:0.807,0.910);
+            \draw[dashed] (axis cs:0,1) -- (axis cs:1,1) -- (axis cs:1,0);
+            \draw[dashed, gray] (axis cs:0.807,0) -- (axis cs:0.807,0.910) -- (axis cs:0,0.910);
+            \addplot[thick, black, domain=0:1, samples=120] {1-(exp(x/0.08)-1)/(exp(1/0.08)-1)};
+            \fill (axis cs:0.807,0.910) circle[radius=2.2pt];
+            \node[anchor=south west, font=\small] at (axis cs:0.83,0.93) {MPP};
+            \node[font=\small, align=center] at (axis cs:0.40,0.45) {$P_{\mathrm{MPP}} = U_{\mathrm{MPP}} \cdot I_{\mathrm{MPP}}$};
+            \node[anchor=south, font=\small] at (axis cs:0.5,1.01) {$U_{\mathrm{oc}} \cdot I_{\mathrm{sc}}$};
+        \end{axis}
+    \end{tikzpicture}
+    \caption[Caractéristique $I(U)$ théorique, MPP et fill factor]{Caractéristique $I(U)$ théorique d'une cellule, point de puissance maximale et fill factor, selon \citeit{notice_manip8}}
+    \label{fig:pv-iu-theorique}
+\end{figure}
+
+\begin{equation}
+  FF = \frac{P_{\mathrm{MPP}}}{U_{\mathrm{oc}} \cdot I_{\mathrm{sc}}}
+  \label{eq:pv-ff}
+\end{equation}
+\begin{legendevar}
+  \item $FF$ : fill factor [-]
+  \item $P_{\mathrm{MPP}}$ : puissance au point de puissance maximale [W]
+\end{legendevar}
+
+\notionrappel{Rendement :}
+\begin{equation}
+  \eta = \frac{P_{\mathrm{MPP}}}{P_l} = \frac{P_{\mathrm{MPP}}}{N \cdot E_1 \cdot A}
+  \label{eq:pv-rendement}
+\end{equation}
+\begin{legendevar}
+  \item $\eta$ : rendement de la cellule [-]
+  \item $P_l$ : puissance lumineuse reçue par la cellule [W]
+  \item $E_1$ : éclairement d'une ampoule à 8 V, $1{,}75$ [mW/cm$^2$] selon \citeit{notice_manip8}
+  \item $A$ : surface active de la cellule [cm$^2$]
+\end{legendevar}
+
+\notionrappel{Écart relatif à la valeur attendue :}
+\begin{equation}
+  \varepsilon = \frac{x_{\mathrm{mes}} - x_{\mathrm{att}}}{x_{\mathrm{att}}} \cdot 100
+  \label{eq:pv-ecart}
+\end{equation}
+\begin{legendevar}
+  \item $\varepsilon$ : écart relatif [\%]
+  \item $x_{\mathrm{mes}}$, $x_{\mathrm{att}}$ : valeurs mesurée et attendue
+\end{legendevar}
+
+\notionrappel{Régression linéaire $y = a\,x + b$ (moindres carrés) :}
+\begin{equation}
+  a = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2}
+  \qquad
+  b = \bar{y} - a\,\bar{x}
+  \qquad
+  \Delta a = \sqrt{\frac{\sum (y_i - a\,x_i - b)^2}{(m-2)\sum (x_i - \bar{x})^2}}
+  \label{eq:pv-regression}
+\end{equation}
+\begin{legendevar}
+  \item $a$, $b$ : pente et ordonnée à l'origine de la droite
+  \item $\Delta a$ : incertitude sur la pente
+  \item $m$ : nombre de points de mesure [-]
+\end{legendevar}
+
+Pour une droite qui passe par l'origine, la pente devient $a = \sum x_i y_i / \sum x_i^2$, et le dénominateur de $\Delta a$ devient $(m-1)\sum x_i^2$.

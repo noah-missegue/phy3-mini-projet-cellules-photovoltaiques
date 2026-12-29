@@ -1,0 +1,85 @@
+\subsubsection{Expérience 1 - $I_{\mathrm{sc}}$ et $U_{\mathrm{oc}}$ en fonction de l'intensité lumineuse}
+
+\blocexp{Protocole de mesure}
+\begin{enumerate}
+    \item Alimenter le module d'éclairage à 8 V, avec les 4 ampoules vissées.
+    \item Brancher l'ampèremètre seul aux bornes de la cellule et lire le courant de court-circuit $I_{\mathrm{sc}}$.
+    \item Brancher le voltmètre seul aux bornes de la cellule et lire la tension en circuit ouvert $U_{\mathrm{oc}}$.
+    \item Dévisser une ampoule et répéter les points 2 et 3, jusqu'à une seule ampoule allumée.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\linewidth]{./images/manipulation1/montage-U-I.jpeg}
+    \caption{Montage expérience 1, manipulation 1}
+    \label{fig:montage-exp1}
+\end{figure}
+
+\blocexp{Données brutes}
+
+Le \tabref{tab:brutes-exp1} donne $I_{\mathrm{sc}}$ et $U_{\mathrm{oc}}$ en fonction du nombre d'ampoules allumées.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{ccc}
+        \toprule
+        $N$ [-] & $I_{\mathrm{sc}}$ [A] & $U_{\mathrm{oc}}$ [V] \\
+        \midrule
+        4 & 0,0462 & 0,4696 \\
+        3 & 0,0344 & 0,4491 \\
+        2 & 0,0219 & 0,423 \\
+        1 & 0,0112 & 0,3853 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Données brutes, expérience 1, manipulation 1}
+    \label{tab:brutes-exp1}
+\end{table}
+
+\blocexp{Résultats réduits}
+
+\begin{graphique}
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=0.49\linewidth, height=6cm,
+            grid=major, grid style={gray!25},
+            xlabel={$N$ [-]}, ylabel={$I_{\mathrm{sc}}$ [mA]},
+            xmin=0, xmax=4.5, ymin=0, ymax=55, xtick={0,1,2,3,4},
+            legend pos=north west, legend cell align=left, legend style={font=\scriptsize},
+        ]
+            \addplot[blue, mark=*, only marks] coordinates {(4,46.2) (3,34.4) (2,21.9) (1,11.2)};
+            \addlegendentry{mesures}
+            \addplot[blue, thin, domain=0:4.5] {11.43*x};
+            \addlegendentry{$I_{\mathrm{sc}} = (11{,}43 \pm 0{,}12)\,N$}
+        \end{axis}
+    \end{tikzpicture}\hfill
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=0.49\linewidth, height=6cm,
+            grid=major, grid style={gray!25},
+            xlabel={$\ln(I_{\mathrm{sc}}/1\,\mathrm{mA})$ [-]}, ylabel={$U_{\mathrm{oc}}$ [V]},
+            xmin=2, xmax=4.2, ymin=0.36, ymax=0.49,
+            y tick label style={/pgf/number format/fixed, /pgf/number format/precision=2},
+            legend pos=north west, legend cell align=left, legend style={font=\scriptsize},
+        ]
+            \addplot[blue, mark=*, only marks] coordinates {(3.8330,0.4696) (3.5381,0.4491) (3.0865,0.4230) (2.4159,0.3853)};
+            \addlegendentry{mesures}
+            \addplot[blue, thin, domain=2:4.2] {0.05891*x+0.24214};
+            \addlegendentry{pente $(58{,}9 \pm 1{,}7)$ mV}
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Données réduites, expérience 1, manipulation 1}
+    \label{gr:pv-exp1}
+\end{graphique}
+
+\blocexp[5]{Analyse - Discussion}
+
+Le \refit{Graphique}{\ref}{gr:pv-exp1} montre à gauche que le courant de court-circuit est proportionnel au nombre d'ampoules allumées. La droite passant par l'origine a une pente de $(11{,}43 \pm 0{,}12)$ mA par ampoule, et les points s'en écartent de $4{,}2\,\%$ au plus. Chaque ampoule apporte donc à peu près la même lumière, et $I_{\mathrm{sc}}$ suit l'\refit{équation}{\eqref}{eq:pv-isc}.
+
+À droite, la tension en circuit ouvert varie beaucoup moins. Elle n'augmente que de $22\,\%$ quand le courant est multiplié par 4, et elle suit une droite en fonction de $\ln I_{\mathrm{sc}}$, comme le prévoit l'\refit{équation}{\eqref}{eq:pv-uoc}. La pente de $(58{,}9 \pm 1{,}7)$ mV donne un facteur d'idéalité $n = 2{,}31 \pm 0{,}07$ pour une cellule à 296 K \afaire{température}. L'écart avec la valeur typique $n = 2$ de la notice est de $15{,}5\,\%$, plus grand que l'incertitude de $2{,}9\,\%$.
+
+Cet écart s'explique surtout par la température. La cellule est chauffée par les ampoules, et pour $T = 320$ K on trouverait $n = 2{,}13$. De plus, $n = 2$ n'est qu'une valeur typique, et la résistance shunt, négligée dans le modèle, abaisse un peu $U_{\mathrm{oc}}$ quand la lumière est faible.
+
+\blocexp[4]{Conclusion}
+
+$I_{\mathrm{sc}}$ est proportionnel au nombre d'ampoules et $U_{\mathrm{oc}}$ suit la loi logarithmique, ce qui confirme le modèle qualitativement. Le facteur d'idéalité $n = 2{,}31 \pm 0{,}07$ ne valide pas en l'état la valeur typique de 2, probablement à cause de la température de la cellule.

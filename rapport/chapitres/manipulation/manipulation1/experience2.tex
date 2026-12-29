@@ -1,0 +1,74 @@
+\subsubsection{Expérience 2 - $I_{\mathrm{sc}}$ et $U_{\mathrm{oc}}$ en fonction de la surface éclairée}
+
+\blocexp{Protocole de mesure}
+\begin{enumerate}
+    \item Allumer les 4 ampoules sous 8 V et mesurer la surface active de la cellule. \afaire{surface $A$}
+    \item Mesurer $I_{\mathrm{sc}}$ et $U_{\mathrm{oc}}$ avec la cellule entièrement éclairée, comme à l'expérience 1.
+    \item Recouvrir un quart de la cellule avec un cache plastique et répéter la mesure.
+    \item Ajouter un cache à la fois, jusqu'à la cellule entièrement recouverte (\figref{fig:caches}).
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=4.5cm]{./images/manipulation1/cellule-cachee-1-caches.jpeg}\hfill
+    \includegraphics[height=4.5cm]{./images/manipulation1/cellule-cachee-2-caches.jpeg}\hfill
+    \includegraphics[height=4.5cm]{./images/manipulation1/cellule-cachee-3-caches.jpeg}
+    \caption{Montage expérience 2, manipulation 1, cellule recouverte de 1, 2 et 3 caches}
+    \label{fig:caches}
+\end{figure}
+
+\blocexp{Données brutes}
+
+Le \tabref{tab:brutes-exp2} donne $I_{\mathrm{sc}}$ et $U_{\mathrm{oc}}$ en fonction du nombre de quarts de cellule recouverts.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{ccc}
+        \toprule
+        Quarts recouverts [-] & $I_{\mathrm{sc}}$ [A] & $U_{\mathrm{oc}}$ [V] \\
+        \midrule
+        0 & 0,047 & 0,457 \\
+        1 & 0,0301 & 0,437 \\
+        2 & 0,0179 & 0,409 \\
+        3 & 0,0087 & 0,367 \\
+        4 & 0,0001 & 0,078 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Données brutes, expérience 2, manipulation 1}
+    \label{tab:brutes-exp2}
+\end{table}
+
+\blocexp{Résultats réduits}
+
+\begin{graphique}
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=0.68\linewidth, height=6.5cm,
+            grid=major, grid style={gray!25},
+            xlabel={Fraction éclairée de la cellule [-]}, ylabel={$I_{\mathrm{sc}}$ [mA]},
+            xmin=0, xmax=1.05, ymin=0, ymax=50,
+            xtick={0,0.25,0.5,0.75,1}, xticklabels={0, 1/4, 1/2, 3/4, 1},
+            legend pos=north west, legend cell align=left, legend style={font=\small},
+        ]
+            \addplot[blue, thin, mark=*] coordinates {(1,47.0) (0.75,30.1) (0.5,17.9) (0.25,8.7) (0,0.1)};
+            \addlegendentry{mesures}
+            \addplot[black, dashed, domain=0:1] {47.0*x};
+            \addlegendentry{\eqref{eq:pv-isc} proportionnalité}
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Données réduites, expérience 2, manipulation 1}
+    \label{gr:pv-exp2}
+\end{graphique}
+
+\blocexp[5]{Analyse - Discussion}
+
+Le \refit{Graphique}{\ref}{gr:pv-exp2} montre que le courant de court-circuit diminue avec la surface éclairée, jusqu'à devenir presque nul ($0{,}1$ mA) quand la cellule est entièrement recouverte. Les points restent cependant sous la droite de proportionnalité. Pour 3/4, 1/2 et 1/4 de la cellule éclairée, on attend $35{,}25$ mA, $23{,}5$ mA et $11{,}75$ mA, et on mesure $30{,}1$ mA, $17{,}9$ mA et $8{,}7$ mA, soit des écarts de $-14{,}6\,\%$, $-23{,}8\,\%$ et $-26{,}0\,\%$.
+
+La proportionnalité à la surface n'est donc pas validée par cette mesure. Les caches couvrent peut-être un peu plus d'un quart de la surface active et font de l'ombre sur la partie voisine. L'éclairement n'est pas non plus uniforme, car chaque quart de la cellule est surtout éclairé par l'ampoule placée juste au-dessus. \afaire{comparer la taille d'un cache à la surface active}
+
+La tension en circuit ouvert, elle, baisse peu, de $0{,}457$ V à $0{,}367$ V, tant qu'une partie de la cellule reste éclairée. Avec la droite de l'expérience 1, les courants mesurés ici donnent $0{,}443$ V, $0{,}412$ V et $0{,}370$ V, à $1{,}3\,\%$ près des valeurs mesurées. La tension dépend donc seulement du courant produit, que l'on réduise la lumière en éteignant des ampoules ou en recouvrant la cellule.
+
+\blocexp[4]{Conclusion}
+
+$I_{\mathrm{sc}}$ diminue avec la surface éclairée, mais de $15$ à $26\,\%$ de plus que prévu, ce qui ne valide pas la proportionnalité à la surface. $U_{\mathrm{oc}}$ suit la même loi qu'à l'expérience 1.

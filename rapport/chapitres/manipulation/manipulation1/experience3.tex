@@ -1,0 +1,72 @@
+\subsubsection{Expérience 3 - Résistance interne de la cellule}
+
+\blocexp{Protocole de mesure}
+\begin{enumerate}
+    \item Tourner la cellule de 90° par rapport à l'expérience 1, comme l'indique la notice \citeit{notice_manip8}, et l'éclairer avec les 4 ampoules sous 8 V.
+    \item Mesurer la tension en circuit ouvert $U_{\mathrm{oc}}$.
+    \item Brancher une résistance de 100 $\Omega$ aux bornes de la cellule et mesurer la tension $U_{\mathrm{charge}}$ et le courant $I$.
+    \item Ajouter une deuxième, puis une troisième résistance en parallèle et répéter la mesure.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=6cm]{./images/manipulation1/montage-resistance-interne.jpeg}\hspace{1cm}
+    \includegraphics[height=6cm]{./images/manipulation1/resistance-charge.jpeg}
+    \caption{Montage expérience 3, manipulation 1, circuit de mesure (gauche) et résistance de charge (droite)}
+    \label{fig:montage-exp3}
+\end{figure}
+
+\blocexp{Données brutes}
+
+Le \tabref{tab:brutes-exp3} donne $U_{\mathrm{charge}}$ et $I$ pour 1, 2 et 3 résistances en parallèle, avec $U_{\mathrm{oc}} = 539{,}4$ mV. Les trois dernières colonnes sont calculées.
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{cccccc}
+        \toprule
+        N° (en //) & $U_{\mathrm{charge}}$ [mV] & $I$ [mA] & $U_{\mathrm{int}}$ [mV] \eqref{eq:pv-rint} & $R_{\mathrm{int}}$ [$\Omega$] \eqref{eq:pv-rint} & $R_{\mathrm{charge}}$ [$\Omega$] \eqref{eq:pv-ohm} \\
+        \midrule
+        1 & 517,15 & 5,189 & 22,25 & 4,29 & 99,66 \\
+        2 & 502,59 & 10,12 & 36,81 & 3,64 & 49,66 \\
+        3 & 487,78 & 14,697 & 51,62 & 3,51 & 33,19 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Données brutes, expérience 3, manipulation 1}
+    \label{tab:brutes-exp3}
+\end{table}
+
+\blocexp{Résultats réduits}
+
+\begin{graphique}
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=0.68\linewidth, height=6.5cm,
+            grid=major, grid style={gray!25},
+            xlabel={$R_{\mathrm{charge}}$ [$\Omega$]}, ylabel={$R_{\mathrm{int}}$ [$\Omega$]},
+            xmin=0, xmax=110, ymin=0, ymax=5,
+            legend pos=south east, legend cell align=left, legend style={font=\small},
+        ]
+            \addplot[blue, thin, mark=*] coordinates {(33.19,3.51) (49.66,3.64) (99.66,4.29)};
+            \addlegendentry{\eqref{eq:pv-rint} point par point}
+            \addplot[black, dashed, domain=0:110] {3.09};
+            \addlegendentry{pente de $U_{\mathrm{charge}}(I)$}
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Données réduites, expérience 3, manipulation 1}
+    \label{gr:pv-exp3}
+\end{graphique}
+
+\blocexp[5]{Analyse - Discussion}
+
+Le \refit{Graphique}{\ref}{gr:pv-exp3} montre que la résistance interne calculée avec l'\refit{équation}{\eqref}{eq:pv-rint} n'est pas constante. Elle passe de $4{,}29$ $\Omega$ à $3{,}51$ $\Omega$ quand la charge diminue de $99{,}66$ $\Omega$ à $33{,}19$ $\Omega$, avec une moyenne de $(3{,}81 \pm 0{,}42)$ $\Omega$.
+
+Une autre façon de l'obtenir est de tracer $U_{\mathrm{charge}}$ en fonction de $I$. La pente de la droite donne $R_{\mathrm{int}} = (3{,}09 \pm 0{,}08)$ $\Omega$ (droite pointillée), et son ordonnée à l'origine vaut $(533{,}4 \pm 0{,}9)$ mV, soit $1{,}1\,\%$ de moins que $U_{\mathrm{oc}} = 539{,}4$ mV.
+
+Cette différence vient de la diode \eqref{eq:pv-diode}. Près du circuit ouvert, un petit courant suffit à faire baisser fortement la tension, si bien que la résistance calculée à partir de $U_{\mathrm{oc}}$ paraît plus grande pour les faibles courants. Quand le courant augmente, la caractéristique devient presque linéaire et $R_{\mathrm{int}}$ se rapproche de la pente, environ $3{,}1$ $\Omega$. Avec seulement trois charges, cette tendance reste à confirmer.
+
+\blocexp[4]{Conclusion}
+
+La résistance interne vaut $(3{,}09 \pm 0{,}08)$ $\Omega$ d'après la pente de $U_{\mathrm{charge}}(I)$. Calculée point par point, elle diminue avec la charge à cause du comportement non linéaire de la diode.

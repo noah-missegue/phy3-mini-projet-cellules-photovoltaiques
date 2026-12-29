@@ -46,11 +46,17 @@
 \newenvironment{legendevar}{\begin{list}{}{\setlength{\leftmargin}{1.5cm}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\setlength{\topsep}{2pt}}}{\end{list}} % liste des symboles
 \usepackage{pdfpages}
 \usepackage{color}
+\setcounter{tocdepth}{3}
+\usepackage{needspace}
+% Titre de bloc dans une expérience (jamais seul en bas de page)
+\newcommand{\blocexp}[2][12]{\par\needspace{#1\baselineskip}\noindent\textbf{#2}\par\nopagebreak}
+% Élément à compléter par le groupe (en rouge, à supprimer avant la remise)
+\newcommand{\afaire}[1]{\textcolor{red}{\textbf{[À compléter : #1]}}}
 
 
 % fichier avec les constantes (à adapter pour les étudiants)
 \input{chapitres/constantes.tex}
-\hypersetup{pdftitle={\typelabo{} : \titre{} -- \soustitre}, pdfauthor={M. Thiébaud, N. Missègue}}
+\hypersetup{pdftitle={\typelabo{} : \titre}, pdfauthor={M. Thiébaud, N. Missègue}}
 
 % Entête et pieds de page (A ADAPTER)
 \pagestyle{empty}
@@ -108,9 +114,15 @@
 	\input{chapitres/manipulation/manipulation1/rappels_theoriques.tex}
 	\input{chapitres/manipulation/manipulation1/protocole_mesure.tex}
 	\newpage
-	\subsection{Résultats - Analyse}
-	\input{chapitres/manipulation/manipulation1/donnees_brutes.tex}
-	\input{chapitres/manipulation/manipulation1/resultats_reduits_analyse_discussion.tex}
+	\subsection{Expériences}
+	\input{chapitres/manipulation/manipulation1/experiences_intro.tex}
+	\input{chapitres/manipulation/manipulation1/experience1.tex}
+	\newpage
+	\input{chapitres/manipulation/manipulation1/experience2.tex}
+	\newpage
+	\input{chapitres/manipulation/manipulation1/experience3.tex}
+	\newpage
+	\input{chapitres/manipulation/manipulation1/experience4.tex}
 	\input{chapitres/manipulation/manipulation1/conclusion.tex}
 	\newpage
 

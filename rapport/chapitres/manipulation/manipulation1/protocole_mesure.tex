@@ -1,10 +1,31 @@
 \newpage
 \subsubsection{Protocole de mesure}
 
-\noindent\textbf{Matériel}
+Le \tabref{tab:materiel-pv} donne le matériel utilisé pour la manipulation.
 
-\noindent\textbf{Partie calculs théoriques avant mesure}
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{*{3}{>{\centering\arraybackslash}m{0.28\linewidth}}}
+        \toprule
+        \textbf{Description} & \textbf{Type/Matériel} & \textbf{Marque} \\
+        \midrule
+        Source de lumière & Module d'éclairage 4 ampoules & lexsolar \\
+        Alimentation du module & Alimentation DC 8 V & --- \\
+        Cellule étudiée & Cellule photovoltaïque & lexsolar \\
+        Recouvrement de la cellule & 4 caches plastiques (1/4 de cellule) & lexsolar \\
+        Charges & Résistances, potentiomètres & lexsolar \\
+        Mesure de $U$, $I$ et $R$ & Multimètres & Fluke \\
+        \bottomrule
+    \end{tabular}
+    \caption{Matériel utilisé pour la manipulation 1}
+    \label{tab:materiel-pv}
+\end{table}
+\afaire{modèles de l'alimentation, de la cellule et des multimètres}
 
-\noindent\textbf{Montage expérimental}
+\textbf{Montage général.} La cellule photovoltaïque est placée sous le module d'éclairage, alimenté à 8 V. Les ampoules sont allumées ou éteintes en les vissant ou en les dévissant. La cellule est reliée aux charges et aux multimètres sur la plaque de montage du set lexsolar-PV, selon les figures 5, 6 et 8 de la notice \citeit{notice_manip8}.
 
-\noindent\textbf{Partie expérimentale}
+\textbf{Déroulement des mesures.} Les quatre expériences se suivent sur le même montage. Les deux premières mesurent $I_{\mathrm{sc}}$ et $U_{\mathrm{oc}}$ en changeant la lumière reçue par la cellule, d'abord en éteignant des ampoules, puis en recouvrant la cellule. Les deux dernières ajoutent une charge résistive pour mesurer la résistance interne, puis la caractéristique $I(U)$ complète. Le détail de chaque expérience est donné avec ses résultats, à la section suivante.
+
+\textbf{Incertitudes.} \afaire{incertitudes des multimètres pour $U$, $I$ et $R$ (résolution et précision du constructeur)}. Les incertitudes données dans les résultats sont celles des régressions linéaires \eqref{eq:pv-regression}.

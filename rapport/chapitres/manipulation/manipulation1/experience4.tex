@@ -1,0 +1,108 @@
+\subsubsection{Expérience 4 - Point de puissance maximale, fill factor et rendement}
+
+\blocexp{Protocole de mesure}
+\begin{enumerate}
+    \item Éclairer la cellule avec \afaire{nombre} ampoule(s) sous 8 V.
+    \item Mesurer $U_{\mathrm{oc}}$ et $I_{\mathrm{sc}}$, comme à l'expérience 1.
+    \item Circuit ouvert, régler les deux potentiomètres sur environ 1100 $\Omega$ et contrôler la valeur $R$ au multimètre.
+    \item Fermer le circuit et mesurer la tension $U$ et le courant $I$.
+    \item Répéter les points 3 et 4 pour $R \approx$ 900, 700, 500, 300, 100, 80, 60, 40, 30, 20, 15 et 10 $\Omega$.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.42\linewidth]{./images/manipulation1/montage-fil-factor.jpeg}
+    \caption{Montage expérience 4, manipulation 1}
+    \label{fig:montage-exp4}
+\end{figure}
+
+\blocexp{Données brutes}
+
+Le \tabref{tab:brutes-exp4a} donne les mesures en circuit ouvert et en court-circuit, et le \tabref{tab:brutes-exp4b} la tension et le courant pour chaque charge. La puissance est calculée.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{cc}
+        \toprule
+        $U_{\mathrm{oc}}$ [V] & $I$ [A] \\
+        \midrule
+        0,4603 & 0,000726 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Données brutes, expérience 4, manipulation 1, circuit ouvert et court-circuit}
+    \label{tab:brutes-exp4a}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{cccc}
+        \toprule
+        $R$ [$\Omega$] & $U$ [V] & $I$ [A] & $P$ [mW] \eqref{eq:pv-puissance} \\
+        \midrule
+        1100 & 0,421 & 0,000382 & 0,161 \\
+        900 & 0,415 & 0,000458 & 0,190 \\
+        700 & 0,404 & 0,000577 & 0,233 \\
+        500 & 0,385 & 0,000771 & 0,297 \\
+        300 & 0,345 & 0,001146 & 0,395 \\
+        100 & 0,225 & 0,002312 & 0,520 \\
+        80 & 0,202 & 0,00254 & 0,513 \\
+        60 & 0,171 & 0,002866 & 0,490 \\
+        40 & 0,137 & 0,003208 & 0,440 \\
+        30 & 0,104 & 0,003527 & 0,367 \\
+        20 & 0,0764 & 0,003802 & 0,290 \\
+        15 & 0,0585 & 0,003982 & 0,233 \\
+        10 & 0,0353 & 0,004231 & 0,149 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Données brutes, expérience 4, manipulation 1, caractéristique $I(U)$}
+    \label{tab:brutes-exp4b}
+\end{table}
+
+Les rapports $U/I$ \eqref{eq:pv-ohm} correspondent aux résistances réglées à moins de $3\,\%$ près, sauf pour 40 $\Omega$ ($6{,}8\,\%$) et 10 $\Omega$ ($17\,\%$). Les mesures de tension et de courant sont donc cohérentes avec les charges réglées.
+
+\blocexp{Résultats réduits}
+
+\begin{graphique}
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=0.7\linewidth, height=7cm,
+            grid=major, grid style={gray!25},
+            xlabel={$U$ [V]}, ylabel={$I$ [mA]},
+            xmin=0, xmax=0.5, ymin=0, ymax=5, xtick distance=0.1,
+            x tick label style={/pgf/number format/fixed, /pgf/number format/precision=1},
+            axis y line*=left,
+        ]
+            \addplot[blue, thin, mark=*] coordinates {(0.421,0.382) (0.415,0.458) (0.404,0.577) (0.385,0.771) (0.345,1.146) (0.225,2.312) (0.202,2.540) (0.171,2.866) (0.137,3.208) (0.104,3.527) (0.0764,3.802) (0.0585,3.982) (0.0353,4.231)};
+            \label{pl:iu}
+        \end{axis}
+        \begin{axis}[
+            width=0.7\linewidth, height=7cm,
+            xmin=0, xmax=0.5, ymin=0, ymax=0.6,
+            axis y line*=right, axis x line=none,
+            ylabel={$P$ [mW]},
+            y tick label style={/pgf/number format/fixed, /pgf/number format/precision=1},
+            legend style={at={(0.5,-0.22)}, anchor=north, font=\small}, legend columns=3, legend cell align=left,
+        ]
+            \addlegendimage{/pgfplots/refstyle=pl:iu}\addlegendentry{$I(U)$}
+            \addplot[red, thin, mark=*] coordinates {(0.421,0.1608) (0.415,0.1901) (0.404,0.2331) (0.385,0.2968) (0.345,0.3954) (0.225,0.5202) (0.202,0.5131) (0.171,0.4901) (0.137,0.4395) (0.104,0.3668) (0.0764,0.2905) (0.0585,0.2329) (0.0353,0.1494)};
+            \addlegendentry{\eqref{eq:pv-puissance} $P(U)$}
+            \addplot[black, dashed] coordinates {(0.225,0) (0.225,0.5202)};
+            \addlegendentry{MPP}
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Données réduites, expérience 4, manipulation 1}
+    \label{gr:pv-exp4}
+\end{graphique}
+
+\blocexp[5]{Analyse - Discussion}
+
+Le \refit{Graphique}{\ref}{gr:pv-exp4} montre la caractéristique $I(U)$ mesurée et la puissance fournie à chaque charge. La courbe a bien l'allure de la \figref{fig:pv-iu-theorique}, mais elle est beaucoup moins \og carrée \fg{}. Le courant ne reste pas constant aux faibles tensions et diminue presque linéairement avec $U$. La puissance passe par un maximum $P_{\mathrm{MPP}} = 0{,}520$ mW pour $R = 100$ $\Omega$, avec $U_{\mathrm{MPP}} = 0{,}225$ V et $I_{\mathrm{MPP}} = 2{,}312$ mA. Comme aucune charge n'a été mesurée entre 100 $\Omega$ et 300 $\Omega$, le maximum exact peut se trouver dans cet intervalle.
+
+Pour le fill factor, le courant $I = 0{,}726$ mA du \tabref{tab:brutes-exp4a} ne peut pas être le courant de court-circuit, car il est plus faible que tous les courants mesurés avec une charge, jusqu'à $4{,}231$ mA. Avec cette valeur, l'\refit{équation}{\eqref}{eq:pv-ff} donnerait $FF = 1{,}56$, ce qui est impossible. Il s'agit probablement d'une erreur de mesure ou de saisie. \afaire{vérifier $I_{\mathrm{sc}}$} En prolongeant les trois dernières mesures jusqu'à $U = 0$, on estime $I_{\mathrm{sc}} \approx 4{,}60$ mA, d'où $FF \approx 0{,}25$. Cette valeur faible correspond bien à la forme peu carrée de la courbe, due à la résistance interne qui fait chuter la tension dès que le courant augmente.
+
+Les courants de cette expérience sont environ dix fois plus faibles que ceux de l'expérience 1, alors que $U_{\mathrm{oc}} = 0{,}4603$ V est comparable. \afaire{préciser le nombre d'ampoules et la cellule utilisés} Le rendement se calcule avec l'\refit{équation}{\eqref}{eq:pv-rendement}, $\eta = 0{,}520\ \mathrm{mW} / (N \cdot 1{,}75\ \mathrm{mW/cm^2} \cdot A)$. \afaire{calcul de $\eta$ avec $N$ et $A$}
+
+\blocexp[4]{Conclusion}
+
+La puissance maximale est de $0{,}520$ mW pour une charge d'environ 100 $\Omega$, avec un fill factor estimé à $0{,}25$. Le fill factor exact et le rendement restent à déterminer, car la mesure de $I_{\mathrm{sc}}$ est incohérente.
