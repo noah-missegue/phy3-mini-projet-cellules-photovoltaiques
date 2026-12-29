@@ -45,6 +45,7 @@
 
 % fichier avec les constantes (à adapter pour les étudiants)
 \input{chapitres/constantes.tex}
+\hypersetup{pdftitle={\typelabo{} : \titre{} -- \soustitre}, pdfauthor={M. Thiébaud, N. Missègue}}
 
 % Entête et pieds de page (A ADAPTER)
 \pagestyle{empty}
@@ -53,7 +54,7 @@
 \pagestyle{fancy}
 % Entête :
 \renewcommand{\headrulewidth}{1pt}
-\fancyhead[L]{Labo \nbrlabo : \titre} 
+\fancyhead[L]{\typelabo : \titre} 
 \fancyhead[R]{Rapport de laboratoire} 
 % Pied de page
 \fancyfoot{} % clear all footer fields
@@ -96,7 +97,7 @@
 	\newpage
 
 	%Manipulation 1
-	\section{Manipulation 1}
+	\section{Manipulation 1 - Caractérisation d'une cellule photovoltaïque}
 	\input{chapitres/manipulation/manipulation1/introduction.tex}
 	\subsection{Méthode - Approche}
 	\input{chapitres/manipulation/manipulation1/rappels_theoriques.tex}
@@ -108,8 +109,8 @@
 	\input{chapitres/manipulation/manipulation1/conclusion.tex}
 	\newpage
 
-	%Tracker solaire
-	\section{Tracker solaire}
+	%Manipulation 2 : tracker solaire
+	\section{Manipulation 2 - Tracker solaire 2 axes}
 	\input{chapitres/manipulation/tracker-solaire/introduction.tex}
 	\subsection{Méthode - Approche}
 	\input{chapitres/manipulation/tracker-solaire/rappels_theoriques.tex}
