@@ -1,12 +1,12 @@
 \subsection{Introduction}
 
-Un panneau photovoltaïque fixe ne reçoit les rayons du soleil de face qu'à un seul moment de la journée. Le reste du temps, les rayons arrivent de biais et la puissance produite diminue. Un tracker solaire à deux axes corrige ce défaut en orientant les cellules vers le soleil du lever au coucher. Il consomme toutefois lui-même de l'énergie pour ses moteurs et pour sa commande. La question à laquelle répond cette manipulation est donc la suivante, combien d'énergie gagne-t-on en suivant le soleil et ce gain couvre-t-il la consommation du tracker ?
+Un panneau photovoltaïque fixe ne reçoit les rayons du soleil de face qu'à un seul moment de la journée. Le reste du temps, les rayons arrivent de biais et la puissance produite diminue. Un tracker solaire à deux axes corrige ce défaut en orientant les cellules vers le soleil du lever au coucher. Il consomme toutefois lui-même de l'énergie pour ses moteurs et pour sa commande. La question à laquelle répond cette manipulation est donc la suivante, combien d'énergie produisent des cellules qui suivent le soleil par rapport à des cellules fixes, et combien d'énergie le tracker consomme-t-il pour cela ?
 
 Cette manipulation est un mini-projet sans notice. Nous avons conçu, construit et programmé le tracker, puis défini nous-mêmes les mesures à réaliser. Le fonctionnement complet de l'appareil est décrit dans son mode d'emploi \citeit{mode_emploi_tracker} et les cellules photovoltaïques sont étudiées dans la notice de la manipulation 8 \citeit{notice_manip8}.
 
 \textbf{Principe du tracker}
 
-Le tracker ne possède aucun capteur de lumière. Un microcontrôleur ESP32-S3 calcule la position du soleil à partir de la date, de l'heure, de la latitude et de la longitude, puis il commande deux servomoteurs. Le premier fait tourner l'ensemble autour d'un axe vertical pour suivre la direction du soleil, d'est en ouest. Le second incline les cellules autour d'un axe horizontal pour suivre sa hauteur dans le ciel. Le tracker porte quatre cellules mobiles. Deux cellules identiques, fixes, sont placées à côté et servent de référence pour connaître l'énergie qu'on obtiendrait sans suivi.
+Le tracker ne possède aucun capteur de lumière. Un microcontrôleur ESP32-S3 calcule la position du soleil à partir de la date, de l'heure, de la latitude et de la longitude, avec l'algorithme de la NOAA \citeit{noaa_solcalc}, puis il commande deux servomoteurs. Le premier fait tourner l'ensemble autour d'un axe vertical pour suivre la direction du soleil, d'est en ouest. Le second incline les cellules autour d'un axe horizontal pour suivre sa hauteur dans le ciel. Le tracker porte quatre cellules mobiles. Deux cellules identiques, fixes, sont placées à côté et servent de référence pour connaître l'énergie qu'on obtiendrait sans suivi.
 
 \textbf{Réalisation mécanique}
 
@@ -46,7 +46,7 @@ La \figref{fig:schema-cablage} présente le câblage. Chaque cellule débite dan
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\linewidth]{./images/tracker-solaire/schema-cablage.pdf}
+    \includegraphics[width=0.65\linewidth]{./images/tracker-solaire/schema-cablage.pdf}
     \caption{Schéma de câblage du tracker solaire.}
     \label{fig:schema-cablage}
 \end{figure}
@@ -58,22 +58,14 @@ Le programme de l'ESP32 est écrit en C++. L'ESP32 crée son propre réseau WiFi
 \textbf{Objectifs et tâches}
 
 \begin{itemize}
-  \item Objectif 1 : Précision du pointage -- vérifier que le tracker s'oriente dans la direction du soleil.
+  \item Objectif 1 : Comparaison de la production des cellules mobiles et fixes -- déterminer l'énergie supplémentaire apportée par le suivi du soleil.
   \begin{itemize}
-    \item Tâche 1-1 : mesurer l'azimut du tracker à trois heures de la journée.
-    \item Tâche 1-2 : calculer l'azimut théorique du soleil aux mêmes heures.
-    \item Tâche 1-3 : comparer les valeurs et en déduire la perte de lumière.
+    \item Tâche 1-1 : mesurer l'énergie produite par les cellules mobiles et par les cellules fixes.
+    \item Tâche 1-2 : comparer les deux énergies et calculer le gain de chaque journée.
   \end{itemize}
-  \item Objectif 2 : Gain du suivi du soleil -- déterminer l'énergie supplémentaire apportée par le suivi.
+  \item Objectif 2 : Consommation du tracker -- déterminer l'énergie utilisée pour suivre le soleil.
   \begin{itemize}
-    \item Tâche 2-1 : mesurer l'énergie des cellules mobiles et fixes pendant quatre journées complètes.
-    \item Tâche 2-2 : calculer le rapport théorique entre les deux énergies.
-    \item Tâche 2-3 : comparer les rapports mesurés et théoriques.
-  \end{itemize}
-  \item Objectif 3 : Bilan énergétique du tracker -- déterminer si le suivi est rentable.
-  \begin{itemize}
-    \item Tâche 3-1 : mesurer l'énergie consommée par le tracker pendant les mêmes journées.
-    \item Tâche 3-2 : calculer le bilan entre l'énergie gagnée et l'énergie consommée.
-    \item Tâche 3-3 : calculer le nombre de cellules à partir duquel le suivi devient rentable.
+    \item Tâche 2-1 : mesurer l'énergie consommée par le tracker pendant les mêmes journées.
+    \item Tâche 2-2 : comparer cette consommation à l'énergie gagnée grâce au suivi.
   \end{itemize}
 \end{itemize}

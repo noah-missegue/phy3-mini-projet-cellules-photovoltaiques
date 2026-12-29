@@ -1,4 +1,3 @@
-\newpage
 \subsubsection{Protocole de mesure}
 
 Le protocole suit le mode d'emploi du tracker \citeit{mode_emploi_tracker}, que nous avons rédigé pendant la réalisation du projet.
@@ -11,8 +10,8 @@ Le \tabref{tab:materiel-tracker} donne le matériel utilisé pour la manipulatio
 \begin{table}[H]
     \centering
     \small
-    \renewcommand{\arraystretch}{1.25}
-    \begin{tabular}{*{4}{>{\centering\arraybackslash}m{0.22\linewidth}}}
+    \renewcommand{\arraystretch}{1.1}
+    \begin{tabular}{>{\centering\arraybackslash}m{0.24\linewidth}>{\centering\arraybackslash}m{0.34\linewidth}>{\centering\arraybackslash}m{0.12\linewidth}>{\centering\arraybackslash}m{0.18\linewidth}}
         \toprule
         \textbf{Description} & \textbf{Type/Matériel} & \textbf{Marque} & \textbf{Modèle} \\
         \midrule
@@ -30,12 +29,6 @@ Le \tabref{tab:materiel-tracker} donne le matériel utilisé pour la manipulatio
     \label{tab:materiel-tracker}
 \end{table}
 
-\noindent\textbf{Partie calculs théoriques avant mesure}
-\begin{enumerate}
-    \item Calculer l'azimut $a$ et la hauteur $h$ du soleil pour le lieu et les heures de mesure.
-    \item Calculer l'angle d'incidence sur les cellules fixes avec l'\refit{équation}{\eqref}{eq:incidence}, puis le rapport théorique avec l'\refit{équation}{\eqref}{eq:rapport-direct} en lumière directe ou l'\refit{équation}{\eqref}{eq:rapport-diffus} par ciel couvert.
-\end{enumerate}
-
 \noindent\textbf{Montage expérimental}
 
 \textbf{Câblage.} Le montage est câblé selon la \figref{fig:schema-cablage}. Le haut de chaque résistance de charge est relié directement à une entrée analogique de l'ESP32, broches 4 à 7 pour les cellules mobiles, 8 et 9 pour les cellules fixes et 1 pour la consommation. La tension lue doit rester inférieure à 0,95~V, limite de la plage de mesure choisie \citeit{espressif_adc}. Le retour de courant des servomoteurs passe par la résistance de mesure et jamais par l'ESP32, car il fausserait les tensions mesurées. Des fils séparés alimentent l'ESP32 et les servomoteurs, pour éviter que les pics de courant ne fassent redémarrer le microcontrôleur.
@@ -44,7 +37,7 @@ Le \tabref{tab:materiel-tracker} donne le matériel utilisé pour la manipulatio
 
 \begin{figure}[H]
     \centering
-    \begin{tikzpicture}[scale=0.026,>=latex,font=\small]
+    \begin{tikzpicture}[scale=0.021,>=latex,font=\small]
         \draw[fill=brown!15,draw=brown!70!black,thick] (0,0) rectangle (390,220);
         \draw[fill=gray!20] (35,35) rectangle (185,185);
         \draw[dashed,blue] (110,110) circle (96);
@@ -72,23 +65,13 @@ Le \tabref{tab:materiel-tracker} donne le matériel utilisé pour la manipulatio
     \item Alimenter le tracker en 5~V et attendre qu'il rejoigne lentement la position 0. Ne pas le tourner à la main hors tension, car il reviendrait brusquement à sa dernière position.
     \item Connecter le téléphone au réseau WiFi du tracker, puis ouvrir dans le navigateur la page à l'adresse \texttt{192.168.4.1}.
     \item Dans l'onglet \textit{Test moteurs}, appuyer sur \textit{Position 0} puis sur \textit{Milieu}. Vérifier que le tracker regarde vers l'est, puis vers le sud.
+    \item Étalonner la rotation en comparant au rapporteur l'angle demandé et l'angle réel à l'est, au sud et à l'ouest, puis reporter ces trois points dans le programme.
     \item Dans l'onglet \textit{Simulation}, lancer une journée accélérée et vérifier que le tracker suit le soleil d'est en ouest, puis revient en position 0. Rien n'est enregistré dans ce mode.
 \end{enumerate}
 
 \noindent\textbf{Partie expérimentale}
 
-\textbf{Expérience 1 - Précision du pointage}
-
-Cette vérification se fait sans soleil. On donne au tracker une heure choisie et on mesure la direction dans laquelle il se place.
-\begin{enumerate}
-    \item Étalonner la rotation en comparant l'angle demandé et l'angle réel à l'est, au sud et à l'ouest, puis reporter ces trois points dans le programme.
-    \item Dans l'onglet \textit{Suivi du soleil}, désactiver l'heure du téléphone, saisir la date et une heure de la journée, puis appuyer sur \textit{Lancer}.
-    \item Attendre l'arrêt du tracker et mesurer au rapporteur, par rapport à la planche, la direction vers laquelle regardent les cellules.
-    \item Appuyer sur \textit{Arrêter}, attendre le retour en position 0 et répéter les points 2 et 3 pour 11~h, 13~h et 16~h.
-    \item Effacer les lignes enregistrées pendant ce test et réactiver l'heure du téléphone.
-\end{enumerate}
-
-\textbf{Expérience 2 - Gain du suivi du soleil}
+\textbf{Expérience 1 - Comparaison de la production des cellules mobiles et fixes}
 
 \begin{enumerate}
     \item Avant le lever du soleil, ouvrir l'onglet \textit{Suivi du soleil} et activer l'heure du téléphone.
@@ -99,14 +82,14 @@ Cette vérification se fait sans soleil. On donne au tracker une heure choisie e
     \item Noter la météo du jour et répéter la mesure sur plusieurs journées.
 \end{enumerate}
 
-Le fichier donne l'énergie produite par les cellules mobiles, celle des cellules fixes et la consommation, par tranche de 5~minutes. L'énergie des deux cellules fixes est multipliée par 2 par le programme, afin de comparer quatre cellules mobiles à quatre cellules fixes équivalentes.
+Le fichier donne l'énergie produite par les cellules mobiles, celle des cellules fixes et la consommation, par tranche de 5~minutes. L'énergie des deux cellules fixes est multipliée par 2 par le programme (\refit{équation}{\eqref}{eq:puissance-fixe}), afin de comparer quatre cellules mobiles à quatre cellules fixes équivalentes.
 
-\textbf{Expérience 3 - Bilan énergétique du tracker}
+\textbf{Expérience 2 - Consommation du tracker}
 
 \begin{enumerate}
-    \item Relever la consommation enregistrée pendant les mêmes journées que l'expérience 2. Elle est calculée par le programme avec l'\refit{équation}{\eqref}{eq:puissance-conso}.
-    \item Séparer la part de l'ESP32, égale à $U_{\mathrm{alim}} \cdot I_{\mathrm{ESP}}$ multiplié par la durée du jour, et celle des servomoteurs, qui est le reste.
-    \item Calculer le bilan et le seuil de rentabilité avec l'\refit{équation}{\eqref}{eq:bilan}.
+    \item Relever la consommation enregistrée pendant les mêmes journées que l'expérience 1. Elle est calculée par le programme avec l'\refit{équation}{\eqref}{eq:puissance-conso}.
+    \item Séparer la part de l'ESP32, calculée avec son courant supposé constant pendant toute la durée du jour, et celle des servomoteurs, qui est le reste.
+    \item Comparer l'énergie consommée à l'énergie supplémentaire produite par les cellules mobiles.
 \end{enumerate}
 
-\textbf{Incertitudes.} L'incertitude des angles mesurés au rapporteur est estimée à $\pm 3$° et celle de l'orientation de la planche et des cellules à $\pm 5$°. L'incertitude des tensions est estimée à $\pm 5$~mV et celle des résistances de 1~$\Omega$ à $\pm 5\,\%$. Le courant de l'ESP32 n'a pas été mesuré, la valeur de 0,10~A est une hypothèse à laquelle nous attribuons une incertitude de $\pm 0{,}02$~A. Toutes ces valeurs sont des estimations et non des écarts-types obtenus par répétition.
+\textbf{Incertitudes.} L'incertitude des tensions est estimée à $\pm 5$~mV et celle des résistances de 1~$\Omega$ à $\pm 5\,\%$. Le courant de l'ESP32 n'a pas été mesuré, la valeur de 0,10~A est une hypothèse à laquelle nous attribuons une incertitude de $\pm 0{,}02$~A. Toutes ces valeurs sont des estimations et non des écarts-types obtenus par répétition.

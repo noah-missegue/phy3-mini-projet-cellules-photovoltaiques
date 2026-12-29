@@ -1,27 +1,6 @@
 \subsubsection{Données brutes}
 
-\textbf{Expérience 1 - Précision du pointage}
-
-Le \tabref{tab:brut-pointage} donne les azimuts mesurés le 26 décembre 2026 après l'étalonnage de la rotation, pour une date saisie au 27 décembre 2026.
-
-\begin{table}[H]
-    \centering
-    \begin{tabular}{ccc}
-        \toprule
-        Heure saisie & $a_{\mathrm{mes}}$ [°] & $\Delta a_{\mathrm{mes}}$ [°] \\
-        \midrule
-        11~h & 165 & 3 \\
-        13~h & 187 & 3 \\
-        16~h & 225 & 3 \\
-        \bottomrule
-    \end{tabular}
-    \caption{Données brutes, expérience 1, tracker solaire}
-    \label{tab:brut-pointage}
-\end{table}
-
-Avant cet étalonnage, il manquait 5° au tracker pour atteindre l'est et 20° pour atteindre l'ouest. Les mesures des 23 et 24 décembre ont donc été faites avec un pointage moins précis que celles des 27 et 28 décembre.
-
-\textbf{Expérience 2 - Gain du suivi du soleil}
+\textbf{Expérience 1 - Comparaison de la production des cellules mobiles et fixes}
 
 Le \tabref{tab:brut-meteo} résume la météo annoncée pour les quatre journées à Lovens, avec Fribourg-Posieux comme station de référence. Ces valeurs viennent des relevés d'une application météo faits le jour même. Ce sont des prévisions et non des mesures faites à côté du tracker.
 
@@ -42,6 +21,8 @@ Le \tabref{tab:brut-meteo} résume la météo annoncée pour les quatre journée
     \label{tab:brut-meteo}
 \end{table}
 
+La rotation du tracker a été étalonnée le 26 décembre. Avant cet étalonnage, il lui manquait 5° pour atteindre l'est et 20° pour atteindre l'ouest. Les mesures des 23 et 24 décembre ont donc été faites avec un pointage moins précis que celles des 27 et 28 décembre.
+
 Le \tabref{tab:brut-energies} donne les totaux enregistrés par le tracker du lever au coucher du soleil. L'énergie des cellules fixes est déjà multipliée par 2.
 
 \begin{table}[H]
@@ -56,7 +37,7 @@ Le \tabref{tab:brut-energies} donne les totaux enregistrés par le tracker du le
         28.12.2026 & 0,66294 & 0,49356 & 6,90345 \\
         \bottomrule
     \end{tabular}
-    \caption{Données brutes, expériences 2 et 3, tracker solaire}
+    \caption{Données brutes, expériences 1 et 2, tracker solaire}
     \label{tab:brut-energies}
 \end{table}
 
@@ -73,7 +54,7 @@ Chaque journée comporte 103 lignes de mesure. Le \refit{Graphique}{\ref}{fig:br
             \legend{cellules mobiles,cellules fixes}
         \end{axis}
     \end{tikzpicture}
-    \caption{Données brutes, expérience 2, production du 23 décembre 2026}
+    \caption{Données brutes, expérience 1, production du 23 décembre 2026}
     \label{fig:brut-23}
 \end{graphique}
 
@@ -88,13 +69,13 @@ Chaque journée comporte 103 lignes de mesure. Le \refit{Graphique}{\ref}{fig:br
             \legend{cellules mobiles,cellules fixes}
         \end{axis}
     \end{tikzpicture}
-    \caption{Données brutes, expérience 2, production du 28 décembre 2026}
+    \caption{Données brutes, expérience 1, production du 28 décembre 2026}
     \label{fig:brut-28}
 \end{graphique}
 
 Les deux groupes de cellules réagissent en même temps au passage des nuages, ce qui montre que la mesure fonctionne correctement. Le 23 décembre, presque toute l'énergie est produite entre 12~h et 15~h~25. La production devient presque nulle après 15~h~30, alors que le soleil ne se couche que vers 16~h~45. Un obstacle à l'horizon ou des nuages peuvent l'expliquer, mais les données ne permettent pas de trancher.
 
-\textbf{Expérience 3 - Bilan énergétique du tracker}
+\textbf{Expérience 2 - Consommation du tracker}
 
 Le \refit{Graphique}{\ref}{fig:brut-conso} montre l'énergie consommée pendant les quatre journées. Le trait en pointillés correspond à la part supposée constante de l'ESP32, soit 41,7~mWh par tranche de 5~minutes.
 
@@ -112,6 +93,6 @@ Le \refit{Graphique}{\ref}{fig:brut-conso} montre l'énergie consommée pendant 
             \legend{23.12,24.12,27.12,28.12,ESP32 seul}
         \end{axis}
     \end{tikzpicture}
-    \caption{Données brutes, expérience 3, énergie consommée par le tracker}
+    \caption{Données brutes, expérience 2, énergie consommée par le tracker}
     \label{fig:brut-conso}
 \end{graphique}

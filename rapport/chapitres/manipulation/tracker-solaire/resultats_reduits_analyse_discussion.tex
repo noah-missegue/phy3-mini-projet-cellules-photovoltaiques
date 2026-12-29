@@ -1,39 +1,18 @@
 \subsubsection{Résultats réduits et analyse - discussion}
 
-\textbf{Méthode de réduction.} Le gain et le bilan de chaque journée sont calculés à partir des totaux avec l'\refit{équation}{\eqref}{eq:gain} et l'\refit{équation}{\eqref}{eq:bilan}. Les incertitudes sont calculées avec l'\refit{équation}{\eqref}{eq:incertitudes} à partir de la tension moyenne de chaque tranche de 5~minutes. Les angles du soleil sont calculés pour le milieu de chaque tranche, aux coordonnées de la station de Fribourg-Posieux (46,77° N, 7,02° E).
+\textbf{Méthode de réduction.} Le gain de chaque journée est calculé à partir des énergies totales. Les incertitudes sont obtenues par propagation des incertitudes sur la tension et sur les résistances, à partir de la tension moyenne de chaque tranche de 5~minutes. L'incertitude relative sur la tension compte double, car la puissance dépend du carré de la tension (\refit{équation}{\eqref}{eq:puissance-cellule}).
 
-\textbf{Expérience 1 - Précision du pointage}\nopagebreak[4]
+L'erreur sur $U$ est considérée comme commune à toutes les cellules d'un groupe. Les erreurs sur les résistances sont indépendantes, elles se compensent donc en partie lorsqu'on additionne plusieurs cellules.
 
-Le \tabref{tab:recap-pointage} compare les azimuts mesurés aux azimuts calculés pour Lausanne, le 27 décembre 2026.
+\textbf{Expérience 1 - Comparaison de la production des cellules mobiles et fixes}\nopagebreak[4]
 
-\begin{table}[H]
-    \centering
-    \begin{tabular}{ccccc}
-        \toprule
-        Heure & $a_{\mathrm{mes}}$ [°] & $a_{\mathrm{th}}$ [°] & Écart $\delta$ [°] & Perte $p$ [\%] \eqref{eq:perte-pointage} \\
-        \midrule
-        11~h & $165 \pm 3$ & 157,4 & $+7{,}6$ & 0,9 \\
-        13~h & $187 \pm 3$ & 186,2 & $+0{,}8$ & $< 0{,}1$ \\
-        16~h & $225 \pm 3$ & 226,2 & $-1{,}2$ & $< 0{,}1$ \\
-        \bottomrule
-    \end{tabular}
-    \caption{Tableau récapitulatif de l'expérience 1, tracker solaire. Comparaison entre azimuts mesurés et théoriques}
-    \label{tab:recap-pointage}
-\end{table}
-
-À 13~h et à 16~h, les écarts de 0,8° et 1,2° sont inférieurs à l'incertitude de 3°. Le pointage est donc validé à ces deux heures. À 11~h, l'écart de 7,6° dépasse l'incertitude et le pointage n'est pas validé. L'étalonnage n'utilise que trois points et suppose que le servomoteur est régulier entre eux, ce qui n'est sans doute pas le cas entre l'est et le sud. Une erreur de lecture au rapporteur est aussi possible, car chaque angle n'a été mesuré qu'une fois.
-
-L'effet sur la production reste très faible, puisque la perte de lumière directe est de 0,9~\% au plus. Cette vérification est faite par rapport à la planche. Elle ne contrôle ni l'inclinaison, ni l'orientation de la planche vers l'est. En extérieur, nous avons d'ailleurs observé un écart d'environ 15° entre le tracker et le soleil, soit une perte de 3,4~\%. La cause la plus probable est une boussole déviée par les éléments métalliques du bâtiment, mais elle n'a pas été confirmée.
-
-\textbf{Expérience 2 - Gain du suivi du soleil}\nopagebreak[4]
-
-Le \tabref{tab:reduit-gain} donne le rapport des énergies et le gain de chaque journée.
+Le \tabref{tab:reduit-gain} donne le rapport $q$ entre l'énergie des cellules mobiles et celle des cellules fixes, ainsi que le gain $g$ de chaque journée, c'est-à-dire l'énergie supplémentaire en pour cent de celle des cellules fixes.
 
 \begin{table}[H]
     \centering
     \begin{tabular}{cccc}
         \toprule
-        Date & $E_{\mathrm{m}} - E_{\mathrm{f}}$ [Wh] & $q$ [-] \eqref{eq:gain} & $g$ [\%] \eqref{eq:gain} \\
+        Date & $E_{\mathrm{m}} - E_{\mathrm{f}}$ [Wh] & $q$ [-] & $g$ [\%] \\
         \midrule
         23.12.2026 & $0{,}79 \pm 0{,}11$ & $1{,}55 \pm 0{,}09$ & $+55 \pm 9$ \\
         24.12.2026 & $-0{,}020 \pm 0{,}007$ & $0{,}32 \pm 0{,}13$ & $-68 \pm 13$ \\
@@ -41,95 +20,38 @@ Le \tabref{tab:reduit-gain} donne le rapport des énergies et le gain de chaque 
         28.12.2026 & $0{,}17 \pm 0{,}04$ & $1{,}34 \pm 0{,}10$ & $+34 \pm 10$ \\
         \bottomrule
     \end{tabular}
-    \caption{Données réduites, expérience 2, tracker solaire}
+    \caption{Tableau récapitulatif de l'expérience 1, tracker solaire. Comparaison entre cellules mobiles et cellules fixes}
     \label{tab:reduit-gain}
 \end{table}
 
 Le suivi apporte un gain net lorsque le soleil est visible, de $(55 \pm 9)$~\% le 23 décembre et de $(34 \pm 10)$~\% le 28 décembre. Par temps couvert, il n'apporte rien. Le 27 décembre, le gain de $(-1 \pm 27)$~\% est compatible avec zéro. Le 24 décembre, les cellules mobiles ont même produit moins que les cellules fixes. Ces deux journées ne représentent toutefois que quelques centièmes de wattheure.
 
-Pour comparer ces résultats à la théorie, le \refit{Graphique}{\ref}{fig:rapport-theorie} montre le rapport $q$ pendant la période la plus ensoleillée, le 23 décembre de 13~h~10 à 15~h~20.
+Le gain par temps ensoleillé s'explique par l'orientation des cellules. Les cellules mobiles restent face au soleil, alors que les cellules fixes, tournées vers le sud et inclinées de 35°, reçoivent les rayons de biais. L'écart entre les deux groupes diminue lorsque la lumière est la plus forte. Le 23 décembre vers 14~h~30, la tension moyenne atteint 0,51~V sur les cellules mobiles et 0,46~V sur les cellules fixes. Les deux groupes sont alors proches de leur tension maximale et produisent presque autant.
 
-\begin{graphique}
-    \centering
-    \begin{tikzpicture}
-        \begin{axis}[width=0.85\linewidth,height=7cm,grid=major,grid style={gray!25},
-            xlabel={Heure [h]},ylabel={$q$ [-]},xmin=13,xmax=15.5,ymin=0.5,ymax=4.2,
-            legend pos=north west,legend cell align=left,legend style={font=\small}]
-            \addplot[blue,mark=*,mark size=1.5pt,error bars/.cd,y dir=both,y explicit] table[x=h,y=q,y error=dq] {chapitres/manipulation/tracker-solaire/donnees/rapport.dat};
-            \addplot[black,dashed,thick] table[x=h,y=q2] {chapitres/manipulation/tracker-solaire/donnees/rapport.dat};
-            \legend{mesures,\eqref{eq:rapport-direct} lumière directe}
-        \end{axis}
-    \end{tikzpicture}
-    \caption{Données réduites, expérience 2, rapport des énergies le 23 décembre 2026}
-    \label{fig:rapport-theorie}
-\end{graphique}
+Par ciel couvert, la lumière vient de tout le ciel et suivre le soleil n'a plus d'intérêt. En décembre, le soleil est bas et les cellules mobiles sont presque verticales. Elles voient donc une plus petite partie du ciel que les cellules fixes, ce qui peut expliquer la perte du 24 décembre. Les tensions ne dépassent pas 0,12~V pendant les deux journées couvertes et l'erreur de 5~mV y pèse beaucoup.
 
-Le rapport mesuré augmente au cours de l'après-midi, comme le prévoit la théorie, car le soleil s'éloigne du sud et éclaire les cellules fixes de plus en plus de biais. Les mesures restent cependant le plus souvent sous la courbe théorique. L'écart est le plus grand vers 14~h~30, quand la lumière est la plus forte. La tension moyenne atteint alors 0,51~V sur les cellules mobiles et 0,46~V sur les cellules fixes, donc les deux groupes sont proches de leur tension maximale et produisent presque autant. Les points isolés de 13~h~55 et 14~h~05 correspondent à des chutes de production qui touchent surtout un seul des deux groupes, probablement à cause d'une ombre passagère.
+Deux éléments limitent la précision de cette comparaison. En extérieur, nous avons observé un écart d'environ 15° entre le tracker et le soleil, ce qui fait perdre environ 3~\% de la lumière directe. La cause la plus probable est une boussole déviée par les éléments métalliques du bâtiment, mais elle n'a pas été confirmée. De plus, l'équivalence des six cellules n'a pas été vérifiée en les plaçant toutes dans la même orientation.
 
-Le \tabref{tab:recap-gain} compare les rapports mesurés et théoriques. La journée du 28 décembre n'y figure pas, car elle mélange soleil et nuages et aucun des deux modèles ne s'y applique.
+\textbf{Expérience 2 - Consommation du tracker}\nopagebreak[4]
+
+Le \tabref{tab:recap-conso} répartit la consommation entre l'ESP32 et les servomoteurs et rappelle l'énergie gagnée grâce au suivi.
 
 \begin{table}[H]
     \centering
-    \small
-    \setlength{\tabcolsep}{4pt}
-    \begin{tabular}{lccccc}
+    \begin{tabular}{ccccc}
         \toprule
-        Situation & $q_{\mathrm{exp}}$ [-] & $\Delta q_{\mathrm{exp}}/q_{\mathrm{exp}}$ [\%] & $q_{\mathrm{th}}$ [-] & $\Delta q_{\mathrm{th}}/q_{\mathrm{th}}$ [\%] & Écart [\%] \\
+        Date & $E_{\mathrm{ESP}}$ [Wh] & $E_{\mathrm{servos}}$ [Wh] & $E_{\mathrm{c}}$ [Wh] & $E_{\mathrm{m}} - E_{\mathrm{f}}$ [Wh] \\
         \midrule
-        Soleil, 23.12 \eqref{eq:rapport-direct} & $1{,}62 \pm 0{,}09$ & 6 & $1{,}98 \pm 0{,}16$ & 8 & $-18$ \\
-        Couvert, 24.12 \eqref{eq:rapport-diffus} & $0{,}32 \pm 0{,}13$ & 41 & $0{,}53 \pm 0{,}07$ & 13 & $-39$ \\
-        Couvert, 27.12 \eqref{eq:rapport-diffus} & $0{,}99 \pm 0{,}27$ & 27 & $0{,}52 \pm 0{,}07$ & 13 & $+92$ \\
+        23.12.2026 & 4,24 & 1,20 & $5{,}4 \pm 0{,}9$ & $0{,}79 \pm 0{,}11$ \\
+        24.12.2026 & 4,22 & 6,12 & $10{,}3 \pm 0{,}9$ & $-0{,}020 \pm 0{,}007$ \\
+        27.12.2026 & 4,24 & 2,22 & $6{,}5 \pm 0{,}9$ & $0{,}000 \pm 0{,}009$ \\
+        28.12.2026 & 4,24 & 2,66 & $6{,}9 \pm 0{,}9$ & $0{,}17 \pm 0{,}04$ \\
         \bottomrule
     \end{tabular}
-    \caption{Tableau récapitulatif de l'expérience 2, tracker solaire. Comparaison entre rapports expérimentaux et théoriques}
-    \label{tab:recap-gain}
+    \caption{Tableau récapitulatif de l'expérience 2, tracker solaire. Comparaison entre énergie consommée et énergie gagnée}
+    \label{tab:recap-conso}
 \end{table}
 
-En lumière directe, l'écart de $-18$~\% est supérieur à l'incertitude combinée d'environ 10~\%. Le modèle n'est donc pas validé quantitativement, mais il donne bien la limite supérieure attendue. Trois raisons vont dans le sens de l'écart observé. La tension des cellules plafonne en forte lumière, une partie de la lumière est diffuse même par beau temps, et le tracker n'était pas encore étalonné ce jour-là.
-
-Par ciel couvert, le modèle explique qualitativement pourquoi le suivi peut faire perdre de l'énergie. En décembre, le soleil est bas et les cellules mobiles sont presque verticales, donc elles voient une plus petite partie du ciel que les cellules fixes inclinées de 35°. La perte prévue de près de moitié n'est toutefois confirmée quantitativement par aucune des deux journées. Le 24 décembre, l'écart n'est que légèrement supérieur à l'incertitude. Le 27 décembre, les deux groupes ont produit autant, ce que le modèle n'explique pas. Les tensions ne dépassent pas 0,12~V pendant ces journées et l'erreur de 5~mV y pèse beaucoup. De plus, le ciel n'est pas uniforme, et l'équivalence des six cellules n'a pas été vérifiée en les plaçant toutes dans la même orientation.
-
-\textbf{Expérience 3 - Bilan énergétique du tracker}\nopagebreak[4]
-
-Le \tabref{tab:recap-bilan} répartit la consommation entre l'ESP32 et les servomoteurs et donne le bilan de chaque journée.
-
-\begin{table}[H]
-    \centering
-    \small
-    \begin{tabular}{cccccc}
-        \toprule
-        Date & $E_{\mathrm{ESP}}$ [Wh] & $E_{\mathrm{servos}}$ [Wh] & $E_{\mathrm{c}}$ [Wh] & $B$ [Wh] \eqref{eq:bilan} & $N$ [-] \eqref{eq:bilan} \\
-        \midrule
-        23.12.2026 & 4,24 & 1,20 & $5{,}4 \pm 0{,}9$ & $-4{,}6 \pm 0{,}9$ & $27 \pm 6$ \\
-        24.12.2026 & 4,22 & 6,12 & $10{,}3 \pm 0{,}9$ & $-10{,}4 \pm 0{,}9$ & --- \\
-        27.12.2026 & 4,24 & 2,22 & $6{,}5 \pm 0{,}9$ & $-6{,}5 \pm 0{,}9$ & --- \\
-        28.12.2026 & 4,24 & 2,66 & $6{,}9 \pm 0{,}9$ & $-6{,}7 \pm 0{,}9$ & $163 \pm 46$ \\
-        \bottomrule
-    \end{tabular}
-    \caption{Tableau récapitulatif de l'expérience 3, tracker solaire. Le seuil $N$ n'est pas défini lorsque le suivi n'apporte pas de gain}
-    \label{tab:recap-bilan}
-\end{table}
-
-Le bilan est négatif pour les quatre journées, avec un écart à zéro au moins cinq fois plus grand que l'incertitude. Le suivi n'est donc pas rentable avec quatre petites cellules. Même la meilleure journée, le tracker consomme 5,4~Wh pour en gagner 0,79~Wh. Cette conclusion ne dépend pas de l'hypothèse faite sur le courant de l'ESP32. En effet, les servomoteurs consomment à eux seuls 1,20~Wh le 23 décembre et 2,66~Wh le 28 décembre, soit déjà plus que l'énergie gagnée.
-
-Le \refit{Graphique}{\ref}{fig:seuil} montre le bilan que l'on obtiendrait avec davantage de cellules, à consommation égale. Le suivi deviendrait rentable à partir de $27 \pm 6$ cellules avec l'ensoleillement du 23 décembre, soit environ 12~W de puissance nominale. Il en faudrait $163 \pm 46$ avec celui du 28 décembre. Ce seuil est optimiste, car des panneaux plus grands sont plus lourds, prennent plus le vent et demandent des moteurs plus puissants.
-
-\begin{graphique}
-    \centering
-    \begin{tikzpicture}
-        \begin{axis}[width=0.85\linewidth,height=6.5cm,grid=major,grid style={gray!25},
-            xlabel={Nombre de cellules mobiles [-]},ylabel={$B$ [Wh]},xmin=0,xmax=200,ymin=-8,ymax=8,
-            legend pos=south east,legend cell align=left,legend style={font=\small}]
-            \addplot[blue,thick,domain=0:67,samples=2] {0.79301*x/4-5.43463};
-            \addplot[green!50!black,thick,domain=0:200,samples=2] {0.16938*x/4-6.90345};
-            \addplot[black,dashed,thick,domain=0:200,samples=2] {0};
-            \addplot[blue,only marks,mark=*] coordinates {(27.4,0)};
-            \addplot[green!50!black,only marks,mark=*] coordinates {(163.0,0)};
-            \legend{23.12,28.12,seuil de rentabilité}
-        \end{axis}
-    \end{tikzpicture}
-    \caption{Données réduites, expérience 3, bilan du suivi selon le nombre de cellules}
-    \label{fig:seuil}
-\end{graphique}
+Le tracker consomme chaque jour bien plus que l'énergie gagnée. Même la meilleure journée, il utilise 5,4~Wh pour en gagner 0,79~Wh. Cette conclusion ne dépend pas de l'hypothèse faite sur le courant de l'ESP32. En effet, les servomoteurs consomment à eux seuls 1,20~Wh le 23 décembre et 2,66~Wh le 28 décembre, soit déjà plus que l'énergie gagnée.
 
 La consommation varie beaucoup d'un jour à l'autre alors que le trajet du soleil est presque identique. Le 24 décembre au matin, elle monte plusieurs fois par paliers jusqu'à 230~mWh par tranche de 5~minutes, soit 2,8~W, puis retombe brusquement (\refit{Graphique}{\ref}{fig:brut-conso}). Cette forme suggère qu'un servomoteur forçait sans atteindre l'angle demandé. Les 27 et 28 décembre, la consommation augmente de la même manière en fin de journée. Les servomoteurs produisaient aussi un bruit continu à leur retour en position 0. Le programme coupe désormais leur signal dans cette position, mais cette modification a été faite après les mesures présentées ici et n'agit pas pendant le suivi.

@@ -1,17 +1,13 @@
 \subsubsection{Conclusion}
 
-Cette manipulation a permis de construire un tracker solaire à deux axes entièrement autonome et de mesurer son intérêt pendant quatre journées de décembre.
+Cette manipulation a permis de construire un tracker solaire à deux axes entièrement autonome et de comparer sa production à celle de cellules fixes pendant quatre journées de décembre.
 
-\textbf{Expérience 1 - Précision du pointage}
+\textbf{Expérience 1 - Comparaison de la production des cellules mobiles et fixes}
 
-L'azimut du tracker a été comparé à celui du soleil à trois heures de la journée. Le pointage est validé à 13~h et à 16~h, avec des écarts de 0,8° et 1,2° pour une incertitude de 3°. Il ne l'est pas à 11~h, où l'écart atteint 7,6°. La perte de lumière correspondante reste inférieure à 1~\%. L'objectif est donc partiellement atteint, car l'inclinaison n'a pas été contrôlée et l'orientation de la planche reste la principale source d'erreur en extérieur.
+Le suivi du soleil augmente l'énergie produite de $(55 \pm 9)$~\% le 23 décembre et de $(34 \pm 10)$~\% le 28 décembre. Il n'apporte aucun gain par temps couvert. L'objectif est atteint. Ce gain est propre à ce montage, car la tension des cellules plafonne en forte lumière dans une résistance fixe de 1~$\Omega$.
 
-\textbf{Expérience 2 - Gain du suivi du soleil}
+\textbf{Expérience 2 - Consommation du tracker}
 
-Le suivi du soleil augmente l'énergie produite de $(55 \pm 9)$~\% le 23 décembre et de $(34 \pm 10)$~\% le 28 décembre. Il n'apporte aucun gain par temps couvert. L'objectif est atteint. Le modèle théorique en lumière directe prévoit un rapport de $1{,}98 \pm 0{,}16$ entre les deux énergies, contre $1{,}62 \pm 0{,}09$ mesuré. Il n'est pas validé quantitativement, principalement parce que la tension des cellules plafonne dans une résistance fixe de 1~$\Omega$. Le gain mesuré est donc propre à ce montage et serait différent avec un onduleur qui cherche le point de puissance maximale.
+Le tracker a consommé entre 5,4 et 10,3~Wh par jour, bien plus que les 0,79~Wh gagnés au mieux grâce au suivi. L'objectif est atteint. L'ESP32 représente environ 4,2~Wh par jour, une valeur calculée avec un courant supposé, et le reste vient des servomoteurs.
 
-\textbf{Expérience 3 - Bilan énergétique du tracker}
-
-Le tracker a consommé entre 5,4 et 10,3~Wh par jour, bien plus que les 0,79~Wh gagnés au mieux grâce au suivi. Le bilan est négatif chaque jour et le suivi n'est pas rentable à cette échelle. L'objectif est atteint. Avec l'ensoleillement du 23 décembre, il faudrait environ $27 \pm 6$ cellules pour compenser la consommation.
-
-La réponse à la question de départ est donc claire. Suivre le soleil augmente nettement la production lorsqu'il est visible, mais ce gain ne couvre pas la consommation d'un tracker qui ne porte que quatre petites cellules. Pour améliorer le bilan, il faudrait d'abord réduire la consommation, par exemple en mettant l'ESP32 en veille entre deux mouvements et en coupant le signal des servomoteurs lorsqu'ils sont immobiles. Il faudrait aussi mesurer le courant réel de l'ESP32 et répéter les mesures en été, lorsque l'ensoleillement est plus long.
+La réponse à la question de départ est donc claire. Suivre le soleil augmente nettement la production lorsqu'il est visible, mais ce gain ne couvre pas la consommation d'un tracker qui ne porte que quatre petites cellules. Il faudrait d'abord réduire la consommation, par exemple en mettant l'ESP32 en veille entre deux mouvements et en coupant le signal des servomoteurs lorsqu'ils sont immobiles. Il faudrait aussi mesurer le courant réel de l'ESP32 et répéter les mesures en été, lorsque l'ensoleillement est plus long.
