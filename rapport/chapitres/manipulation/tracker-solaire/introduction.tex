@@ -4,11 +4,11 @@ Un panneau photovoltaïque fixe ne reçoit les rayons du soleil de face qu'à un
 
 Cette manipulation est un mini-projet sans notice. Nous avons conçu, construit et programmé le tracker, puis défini nous-mêmes les mesures à réaliser. Le fonctionnement complet de l'appareil est décrit dans son mode d'emploi \citeit{mode_emploi_tracker} et les cellules photovoltaïques sont étudiées dans la manipulation 1 de ce rapport.
 
-\textbf{Principe du tracker}
+\subsubsection{Principe du tracker}
 
 Le tracker ne possède aucun capteur de lumière. Un microcontrôleur ESP32-S3 calcule la position du soleil à partir de la date, de l'heure, de la latitude et de la longitude, avec l'algorithme de la NOAA \citeit{noaa_solcalc}, puis il commande les deux axes du tracker, entraînés chacun par un servomoteur. Le servomoteur de rotation fait tourner l'ensemble d'est en ouest pour suivre la direction du soleil. Le servomoteur d'inclinaison penche plus ou moins les cellules pour suivre la hauteur du soleil dans le ciel. Nous avions seulement six cellules identiques à disposition. Quatre sont montées sur le tracker et les deux autres fixes, sont placées à côté pour connaître l'énergie qu'on obtiendrait sans suivi. La production de chacune des deux cellules fixes est multipliée par 2, ce qui permet de comparer quatre cellules mobiles à l'équivalent de quatre cellules fixes.
 
-\textbf{Réalisation mécanique}
+\subsubsection{Réalisation mécanique}
 
 Toutes les pièces ont été dessinées sous forme paramétrique avec le logiciel OpenSCAD, puis imprimées en 3D. La \figref{fig:tracker-3d} montre leur assemblage. Le socle contient le servomoteur de rotation et porte un plateau tournant. Deux bras fixés sur ce plateau tiennent le support des quatre cellules, et le servomoteur d'inclinaison est monté sur l'un d'eux. Un boîtier protège l'électronique.
 
@@ -31,7 +31,7 @@ Toutes les pièces ont été dessinées sous forme paramétrique avec le logicie
     \label{fig:tracker-3d}
 \end{figure}
 
-Le tracker et les cellules fixes sont vissés sur une même planche en bois, visible sur la \figref{fig:montage-planche}. Cette disposition place les deux groupes de cellules dans les mêmes conditions d'ensoleillement et leur fait garder toujours la même orientation l'un par rapport à l'autre. Les cellules fixes sont tournées vers le sud et inclinées de 35°, comme une installation classique en Suisse.
+Le tracker et les cellules fixes sont vissés sur une même planche en bois, visible sur la \figref{fig:montage-planche}. Cette disposition place les deux groupes de cellules dans les mêmes conditions d'ensoleillement et garde le socle du tracker toujours aligné avec les cellules fixes. Les cellules fixes sont tournées vers le sud et inclinées de 35°, comme une installation classique en Suisse.
 
 \begin{figure}[H]
     \centering
@@ -40,7 +40,7 @@ Le tracker et les cellules fixes sont vissés sur une même planche en bois, vis
     \label{fig:montage-planche}
 \end{figure}
 
-\textbf{Réalisation électrique}
+\subsubsection{Réalisation électrique}
 
 La \figref{fig:schema-cablage} présente le câblage. Chaque cellule débite dans sa propre résistance de charge de 1~$\Omega$ et l'ESP32 lit la tension à ses bornes. Une septième résistance de 1~$\Omega$, placée sur le retour de courant des deux servomoteurs, permet de mesurer leur consommation selon le même principe. Une seule alimentation de 5~V fournit l'énergie aux servomoteurs et à l'ESP32.
 
@@ -51,11 +51,11 @@ La \figref{fig:schema-cablage} présente le câblage. Chaque cellule débite dan
     \label{fig:schema-cablage}
 \end{figure}
 
-\textbf{Programme et commande}
+\subsubsection{Programme et commande}
 
 Le programme de l'ESP32 est écrit en C++. L'ESP32 crée son propre réseau WiFi et propose une page web, ce qui permet de tout commander depuis un téléphone sans connexion internet. La page comporte trois modes. Le mode \textit{Suivi du soleil} effectue la mesure réelle, le mode \textit{Simulation} fait défiler une journée en accéléré pour vérifier les mouvements et le mode \textit{Test moteurs} permet de bouger chaque axe à la main. Pendant une mesure, les énergies sont enregistrées dans la mémoire de l'ESP32, dans un fichier que l'on télécharge le soir depuis la page.
 
-\textbf{Objectifs et tâches}
+\subsubsection{Objectifs et tâches}
 
 \begin{itemize}
   \item Objectif 1 : Comparaison de la production des cellules mobiles et fixes -- déterminer l'énergie supplémentaire apportée par le suivi du soleil.
