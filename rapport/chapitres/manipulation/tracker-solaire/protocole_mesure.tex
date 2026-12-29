@@ -1,7 +1,5 @@
 \subsubsection{Protocole de mesure}
 
-Le protocole suit le mode d'emploi du tracker \citeit{mode_emploi_tracker}, que nous avons rédigé pendant la réalisation du projet.
-
 \noindent\textbf{Matériel}
 \medskip
 
@@ -11,85 +9,49 @@ Le \tabref{tab:materiel-tracker} donne le matériel utilisé pour la manipulatio
     \centering
     \small
     \renewcommand{\arraystretch}{1.1}
-    \begin{tabular}{>{\centering\arraybackslash}m{0.24\linewidth}>{\centering\arraybackslash}m{0.34\linewidth}>{\centering\arraybackslash}m{0.12\linewidth}>{\centering\arraybackslash}m{0.18\linewidth}}
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{>{\centering\arraybackslash}m{0.32\linewidth}>{\centering\arraybackslash}m{0.34\linewidth}>{\centering\arraybackslash}m{0.16\linewidth}>{\centering\arraybackslash}m{0.105\linewidth}}
         \toprule
         \textbf{Description} & \textbf{Type/Matériel} & \textbf{Marque} & \textbf{Modèle} \\
         \midrule
-        Production d'énergie & 6 cellules photovoltaïques, 0,5 V, 850 mA \citeit{elv_sm850} & Sol Expert & SM850 \\
-        Commande et mesure & Microcontrôleur & Espressif & ESP32-S3-DevKitC-1 \\
-        Rotation et inclinaison & 2 servomoteurs, 0° à 180° & --- & SG90 \\
-        Charge des cellules & 6 résistances, 1 $\Omega$, 1 W & --- & --- \\
-        Mesure de la consommation & 1 résistance, 1 $\Omega$, 1 W & --- & --- \\
-        Alimentation & Alimentation 5 V, au moins 2 A & --- & --- \\
-        Orientation & Boussole et rapporteur & --- & --- \\
-        Commande à distance & Téléphone avec WiFi & --- & --- \\
+        Appareil étudié & Tracker solaire 2026 & --- & --- \\
+        Alimentation du tracker & Alimentation 5~V, au moins 2~A & --- & --- \\
+        Orientation vers le sud & Boussole, \textit{Made in Switzerland} & Recta Watch Co., Bienne & --- \\
+        Mise à niveau de la planche & Niveau à bulle & --- & --- \\
+        Calage de la planche & Cales & --- & --- \\
+        Nettoyage des cellules & Chiffon propre & --- & --- \\
+        Serrage des vis & Clé imbus & --- & --- \\
+        Envoi du programme à l'ESP32 & Ordinateur et câble USB & --- & --- \\
+        Ouverture de la page web & Téléphone, tablette ou ordinateur & --- & --- \\
         \bottomrule
     \end{tabular}
     \caption{Matériel utilisé pour le tracker solaire}
     \label{tab:materiel-tracker}
 \end{table}
 
-\noindent\textbf{Montage expérimental}
+\noindent\textbf{Montage}
 
-\textbf{Câblage.} Le montage est câblé selon la \figref{fig:schema-cablage}. Le haut de chaque résistance de charge est relié directement à une entrée analogique de l'ESP32, broches 4 à 7 pour les cellules mobiles, 8 et 9 pour les cellules fixes et 1 pour la consommation. La tension lue doit rester inférieure à 0,95~V, limite de la plage de mesure choisie \citeit{espressif_adc}. Le retour de courant des servomoteurs passe par la résistance de mesure et jamais par l'ESP32, car il fausserait les tensions mesurées. Des fils séparés alimentent l'ESP32 et les servomoteurs, pour éviter que les pics de courant ne fassent redémarrer le microcontrôleur.
+Le tracker est déjà monté. Les étapes ci-dessous sont celles de la partie 7 de son mode d'emploi \citeit{mode_emploi_tracker}. Elles sont à répéter chaque jour de mesure.
 
-\textbf{Disposition.} La \figref{fig:plan-planche} montre l'orientation de la planche et les angles de rotation du tracker. Les cellules fixes sont placées à l'est du tracker, à 120~mm de son axe, alors que les cellules mobiles balaient un cercle de 96~mm de rayon. En position 0, le tracker regarde vers l'est, c'est-à-dire vers les cellules fixes.
-
-\begin{figure}[H]
-    \centering
-    \begin{tikzpicture}[scale=0.021,>=latex,font=\small]
-        \draw[fill=brown!15,draw=brown!70!black,thick] (0,0) rectangle (390,220);
-        \draw[fill=gray!20] (35,35) rectangle (185,185);
-        \draw[dashed,blue] (110,110) circle (96);
-        \fill (110,110) circle (3);
-        \draw[->,very thick,red] (110,110) -- (180,110) node[above left,inner sep=2pt] {0°};
-        \draw[->,very thick,green!50!black] (110,110) -- (110,45) node[right] {90°};
-        \draw[->,very thick,violet] (110,110) -- (40,110) node[above right,inner sep=2pt] {180°};
-        \node at (110,165) {Tracker};
-        \draw[fill=blue!15] (230,50) rectangle (370,170);
-        \node[align=center] at (300,110) {Cellules fixes\\face au sud, 35°};
-        \draw[<->] (110,205) -- node[above] {120 mm} (230,205);
-        \draw[dotted] (230,205) -- (230,170);
-        \node at (195,238) {Nord};
-        \node at (195,-18) {Sud};
-        \node[rotate=90] at (-18,110) {Ouest};
-        \node[rotate=-90] at (408,110) {Est};
-    \end{tikzpicture}
-    \caption{Disposition du tracker et des cellules fixes, vue de dessus}
-    \label{fig:plan-planche}
-\end{figure}
-
-\textbf{Mise en service.}
+\textbf{Avant le lever du soleil}, préparer le tracker :
 \begin{enumerate}
-    \item Poser la planche à plat et tourner son bord est vers l'est à l'aide d'une boussole, loin des servomoteurs et des objets en acier.
-    \item Alimenter le tracker en 5~V et attendre qu'il rejoigne lentement la position 0. Ne pas le tourner à la main hors tension, car il reviendrait brusquement à sa dernière position.
-    \item Connecter le téléphone au réseau WiFi du tracker, puis ouvrir dans le navigateur la page à l'adresse \texttt{192.168.4.1}.
-    \item Dans l'onglet \textit{Test moteurs}, appuyer sur \textit{Position 0} puis sur \textit{Milieu}. Vérifier que le tracker regarde vers l'est, puis vers le sud.
-    \item Étalonner la rotation en comparant au rapporteur l'angle demandé et l'angle réel à l'est, au sud et à l'ouest, puis reporter ces trois points dans le programme.
-    \item Dans l'onglet \textit{Simulation}, lancer une journée accélérée et vérifier que le tracker suit le soleil d'est en ouest, puis revient en position 0. Rien n'est enregistré dans ce mode.
+    \item Nettoyer les cellules mobiles et fixes avec un chiffon propre.
+    \item Mettre la planche en bois de niveau : la caler et contrôler avec un niveau à bulle.
+    \item Orienter les cellules fixes plein sud avec la boussole, en la tenant loin des servos et des objets en acier.
+    \item Alimenter le tracker en 5~V.
+    \item \sloppy Se connecter avec le téléphone, ou un autre moyen listé dans le \tabref{tab:materiel-tracker}, au WiFi \texttt{Tracker-Solaire}, ouvrir \texttt{http://192.168.4.1} et contrôler que le fichier de la veille a bien été effacé.
+    \item Choisir \textbf{Suivi du soleil}, cocher « Utiliser l'heure du téléphone », puis appuyer sur \textbf{Lancer} avant que le soleil se lève.
 \end{enumerate}
 
-\noindent\textbf{Partie expérimentale}
+On peut ensuite partir : le tracker attend le lever du soleil. Lancé plus tard dans la journée, il commence tout de suite, mais la journée mesurée est alors incomplète.
 
-\textbf{Expérience 1 - Comparaison de la production des cellules mobiles et fixes}
+\textbf{Pendant la journée} : du \textbf{lever au coucher du soleil}, le tracker suit le soleil et enregistre toutes les minutes une ligne dans le fichier \texttt{mesures.csv} de sa mémoire. Les énergies (production \textbf{et} consommation) ne sont comptées que sur cette période : elles partent de zéro au lever. Au coucher du soleil, il écrit la ligne \texttt{Total}, revient en position 0 et \textbf{s'arrête tout seul} : le total couvre donc exactement la journée, du lever au coucher.
 
+\textbf{Le soir}, après le coucher du soleil :
 \begin{enumerate}
-    \item Avant le lever du soleil, ouvrir l'onglet \textit{Suivi du soleil} et activer l'heure du téléphone.
-    \item Vérifier la latitude, la longitude et le décalage UTC, qui vaut 1~h en hiver et 2~h en été. Une heure d'erreur décalerait le pointage de 11° à 15° en décembre.
-    \item Saisir la tension réglée sur l'alimentation et appuyer sur \textit{Lancer}. Le téléphone peut ensuite être déconnecté.
-    \item Laisser le tracker fonctionner toute la journée. Il attend le lever du soleil, met les énergies à zéro, recalcule la position du soleil toutes les 30~s et mesure chaque tension toutes les secondes.
-    \item Au coucher du soleil, le tracker écrit le total de la journée et revient en position 0. Télécharger alors le fichier \texttt{mesures.csv}, le contrôler, puis effacer la mémoire.
-    \item Noter la météo du jour et répéter la mesure sur plusieurs journées.
+    \item Laisser l'ESP32 alimenté : arrêté, il garde le WiFi et la page.
+    \item \sloppy Se connecter avec le téléphone, ou un autre moyen listé dans le \tabref{tab:materiel-tracker}, au WiFi \texttt{Tracker-Solaire} et ouvrir \texttt{http://192.168.4.1}.
+    \item Appuyer sur \textbf{Télécharger les mesures (CSV)}. Le fichier \texttt{mesures.csv} arrive dans le dossier \textbf{Téléchargements} de cet appareil.
+    \item Vérifier que le fichier s'ouvre, puis appuyer sur \textbf{Effacer les mesures}, pour que la journée suivante reparte dans un fichier neuf.
+    \item Noter la météo de la journée.
 \end{enumerate}
-
-Le fichier donne l'énergie produite par les cellules mobiles, celle des cellules fixes et la consommation, par tranche de 5~minutes. L'énergie des deux cellules fixes est multipliée par 2 par le programme (\refit{équation}{\eqref}{eq:puissance-fixe}), afin de comparer quatre cellules mobiles à quatre cellules fixes équivalentes.
-
-\textbf{Expérience 2 - Consommation du tracker}
-
-\begin{enumerate}
-    \item Relever la consommation enregistrée pendant les mêmes journées que l'expérience 1. Elle est calculée par le programme avec l'\refit{équation}{\eqref}{eq:puissance-conso}.
-    \item Séparer la part de l'ESP32, calculée avec son courant supposé constant pendant toute la durée du jour, et celle des servomoteurs, qui est le reste.
-    \item Comparer l'énergie consommée à l'énergie supplémentaire produite par les cellules mobiles.
-\end{enumerate}
-
-\textbf{Incertitudes.} L'incertitude des tensions est estimée à $\pm 5$~mV et celle des résistances de 1~$\Omega$ à $\pm 5\,\%$. Le courant de l'ESP32 n'a pas été mesuré, la valeur de 0,10~A est une hypothèse à laquelle nous attribuons une incertitude de $\pm 0{,}02$~A. Toutes ces valeurs sont des estimations et non des écarts-types obtenus par répétition.

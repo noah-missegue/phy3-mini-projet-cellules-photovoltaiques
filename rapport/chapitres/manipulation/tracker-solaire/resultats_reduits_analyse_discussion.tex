@@ -2,6 +2,8 @@
 
 \textbf{Méthode de réduction.} Le gain de chaque journée est calculé à partir des énergies totales. Les incertitudes sont obtenues par propagation des incertitudes sur la tension et sur les résistances, à partir de la tension moyenne de chaque tranche de 5~minutes. L'incertitude relative sur la tension compte double, car la puissance dépend du carré de la tension (\refit{équation}{\eqref}{eq:puissance-cellule}).
 
+L'incertitude des tensions est estimée à $\pm 5$~mV et celle des résistances de 1~$\Omega$ à $\pm 5\,\%$. Le courant de l'ESP32 n'a pas été mesuré, la valeur de 0,10~A est une hypothèse à laquelle nous attribuons une incertitude de $\pm 0{,}02$~A. Toutes ces valeurs sont des estimations et non des écarts-types obtenus par répétition.
+
 L'erreur sur $U$ est considérée comme commune à toutes les cellules d'un groupe. Les erreurs sur les résistances sont indépendantes, elles se compensent donc en partie lorsqu'on additionne plusieurs cellules.
 
 \textbf{Expérience 1 - Comparaison de la production des cellules mobiles et fixes}\nopagebreak[4]

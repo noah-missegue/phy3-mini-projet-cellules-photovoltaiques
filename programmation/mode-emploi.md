@@ -214,16 +214,16 @@ En simulation, rien n'est enregistré.
 
 ## 7. Protocole de mesure
 
-1. **Avant le lever du soleil** (la veille au soir ou le matin), préparer le tracker :
+1. **Avant le lever du soleil**, préparer le tracker :
    1. Nettoyer les cellules mobiles et fixes avec un chiffon propre.
    2. Mettre la planche en bois de niveau : la caler et contrôler avec un niveau à bulle.
    3. Orienter les cellules fixes plein sud avec la boussole, en la tenant loin des servos et des objets en acier.
-   4. Alimenter le tracker en 5 V (broche 5V de l'ESP32).
-   5. Se connecter avec le téléphone au WiFi **`Tracker-Solaire`**, ouvrir **http://192.168.4.1** et contrôler que le fichier de la veille a bien été effacé : appuyer sur **Télécharger les mesures (CSV)**, le téléchargement doit échouer. Si un fichier arrive, le garder, puis appuyer sur **Effacer les mesures**.
+   4. Alimenter le tracker en 5 V.
+   5. Se connecter avec le téléphone, ou un autre moyen (tablette, ordinateur), au WiFi **`Tracker-Solaire`**, ouvrir **http://192.168.4.1** et contrôler que le fichier de la veille a bien été effacé : appuyer sur **Télécharger les mesures (CSV)**, le téléchargement doit échouer. Si un fichier arrive, le garder, puis appuyer sur **Effacer les mesures**.
    6. Choisir **Suivi du soleil**, cocher « Utiliser l'heure du téléphone », puis appuyer sur **Lancer** avant que le soleil se lève.
 
    On peut ensuite partir : le tracker attend le lever du soleil. Lancé plus tard dans la journée, il commence tout de suite, mais la journée mesurée est alors incomplète.
-2. **Pendant la journée** : du **lever au coucher du soleil**, le tracker suit le soleil et enregistre toutes les minutes (`PERIODE_LOG_S`, en secondes) une ligne dans le fichier **`mesures.csv`** de sa mémoire flash. Les énergies (production **et** consommation) ne sont comptées que sur cette période : elles partent de zéro au lever. Au coucher du soleil, il écrit la ligne `Total`, revient en position 0 et **s'arrête tout seul** : le total couvre donc exactement la journée, du lever au coucher.
+2. **Pendant la journée** : du **lever au coucher du soleil**, le tracker suit le soleil et enregistre toutes les minutes (`PERIODE_LOG_S`, en secondes) une ligne dans le fichier **`mesures.csv`** de sa mémoire. Les énergies (production **et** consommation) ne sont comptées que sur cette période : elles partent de zéro au lever. Au coucher du soleil, il écrit la ligne `Total`, revient en position 0 et **s'arrête tout seul** : le total couvre donc exactement la journée, du lever au coucher.
    | Fichier | Contenu (une ligne toutes les minutes) |
    |---|---|
    | `mesures.csv` | `Heure` ; `Production mobile` (Wh, 4 panneaux mobiles) ; `Production fixes` (Wh, cellules fixes, déjà multipliée par 2) ; `Consommation` (Wh, servos + ESP32) |
@@ -245,11 +245,12 @@ En simulation, rien n'est enregistré.
    Les tensions, les angles des servos et le détail par panneau ne sont pas dans le fichier : ils se lisent en direct sur la page.
    ⚠ Avant de téléverser ce firmware sur une carte qui contient encore des mesures d'un ancien format (ou avec une ligne toutes les 5 minutes), récupérer les anciens fichiers. Après, appuyer sur **Effacer les mesures**, sinon les formats se mélangent.
    Le fichier n'est pas perdu si le courant est coupé. La mémoire peut contenir plusieurs jours de mesures.
-3. **Le soir**, après le coucher du soleil (le tracker s'est arrêté tout seul), récupérer le fichier depuis la page web :
+3. **Le soir**, après le coucher du soleil :
    1. Laisser l'ESP32 alimenté : arrêté, il garde le WiFi et la page.
-   2. Se connecter au WiFi **`Tracker-Solaire`** et ouvrir **http://192.168.4.1**.
-   3. Appuyer sur **Télécharger les mesures (CSV)**. Le fichier `mesures.csv` arrive dans le dossier **Téléchargements** du téléphone.
+   2. Se connecter avec le téléphone, ou un autre moyen (tablette, ordinateur), au WiFi **`Tracker-Solaire`** et ouvrir **http://192.168.4.1**.
+   3. Appuyer sur **Télécharger les mesures (CSV)**. Le fichier `mesures.csv` arrive dans le dossier **Téléchargements** de cet appareil.
    4. Vérifier que le fichier s'ouvre, puis appuyer sur **Effacer les mesures**, pour que la journée suivante reparte dans un fichier neuf.
+   5. Noter la météo de la journée.
 
    Télécharger ne vide pas le fichier : sans **Effacer**, chaque journée s'ajoute à la suite (il y a de la place pour plusieurs semaines). **Effacer** supprime toutes les mesures : seulement **après les avoir récupérées**.
 
